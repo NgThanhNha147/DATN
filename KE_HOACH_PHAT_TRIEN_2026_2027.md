@@ -94,6 +94,18 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 **Thời gian đề xuất:** 05/12/2026 – 08/12/2026  
 **Mục tiêu:** Có một mốc hiện trạng trung thực, chạy lại được và không làm mất demo đang hoạt động.
 
+### Tiến độ cập nhật ngày 04/12/2026
+
+* [x] Ghi nhận Python `3.12.16`, phiên bản phụ thuộc trực tiếp và frontend dependency tree.
+* [x] Tạo `requirements.txt`, `.gitignore`, `.gitattributes` và script `verify_project.ps1`.
+* [x] Tạo `BASELINE_2026-12-04.md` với bằng chứng test/build và giới hạn đã xác nhận.
+* [x] Tạo `data/DATA_MANIFEST.md`, checksum và phân loại dữ liệu thật/mô phỏng/dẫn xuất.
+* [x] Thêm API smoke test cho system-info, streams, detail, benchmark và OpenAPI route contract.
+* [x] Chạy gate hợp nhất: 4 kiểm thử lõi qua, API smoke qua, frontend production build qua.
+* [x] Khởi tạo Git cục bộ và lưu commit baseline `9f77b10`.
+* [!] Môi trường hiện tại là `torch 2.15.0+cpu`, `CUDA unavailable`; chưa được dùng để xác nhận FPS/VRAM GTX 1650.
+* [-] Cần thực hiện một lượt cài sạch từ `requirements.txt` trong môi trường tách biệt trước khi đóng gate Giai đoạn A.
+
 ### Công việc
 
 * Ghi lại phiên bản Python, CUDA, PyTorch, Ultralytics, BoxMOT, Rerun và các package frontend.
