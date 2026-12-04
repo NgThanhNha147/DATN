@@ -104,7 +104,8 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 * [x] Chạy gate hợp nhất: 4 kiểm thử lõi qua, API smoke qua, frontend production build qua.
 * [x] Khởi tạo Git cục bộ và lưu commit baseline `9f77b10`.
 * [!] Môi trường hiện tại là `torch 2.15.0+cpu`, `CUDA unavailable`; chưa được dùng để xác nhận FPS/VRAM GTX 1650.
-* [-] Cần thực hiện một lượt cài sạch từ `requirements.txt` trong môi trường tách biệt trước khi đóng gate Giai đoạn A.
+* [x] Tạo `.venv-verify`, cài sạch từ `requirements.txt`, sau đó chạy lại thành công kiểm thử lõi và API smoke.
+* [x] **Gate Giai đoạn A hoàn tất.** Hạn chế CUDA được chuyển thành điều kiện kiểm chứng bắt buộc ở Giai đoạn C, không bị che giấu bằng kết quả CPU.
 
 ### Công việc
 
