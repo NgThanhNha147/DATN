@@ -1,0 +1,21 @@
+# Python 3.12 — top-level runtime dependencies captured on 2026-12-04.
+# PyTorch CUDA wheels may require the index URL matching the target NVIDIA driver.
+
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.5
+scipy==1.18.1
+opencv-python==4.11.0.86
+Pillow==13.0.0
+filterpy==1.4.5
+
+fastapi==0.163.2
+uvicorn[standard]==0.54.0
+pydantic==2.14.3
+python-multipart==0.0.34
+httpx==0.28.1
+
+ultralytics==8.4.215
+boxmot==26.0.0
+rerun-sdk==0.43.2
+imageio-ffmpeg==0.8.1

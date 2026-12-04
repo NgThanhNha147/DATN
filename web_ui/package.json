@@ -1,0 +1,36 @@
+{
+  "name": "datn2026-thanhnha-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.5.1",
+    "@deck.gl/aggregation-layers": "^9.0.35",
+    "@deck.gl/core": "^9.0.35",
+    "@deck.gl/geo-layers": "^9.0.35",
+    "@deck.gl/layers": "^9.0.35",
+    "@deck.gl/maplibre": "^9.0.35",
+    "@react-three/drei": "^9.117.3",
+    "@react-three/fiber": "^8.17.10",
+    "antd": "^5.22.2",
+    "echarts": "^5.5.1",
+    "lucide-react": "^0.460.0",
+    "maplibre-gl": "^4.7.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.3",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

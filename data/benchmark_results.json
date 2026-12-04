@@ -1,0 +1,24 @@
+{
+  "parallax_ablation": {
+    "naive_center_mae_m": 4.811,
+    "parallax_free_mae_m": 1.922,
+    "error_reduction_pct": 60.1
+  },
+  "smoother_ablation": {
+    "standard_kalman_dv_error_pct": 89.8,
+    "piecewise_rts_dv_error_pct": 19.9
+  },
+  "conflict_detection_benchmark": {
+    "linear_1d_ttc_f1": 0.642,
+    "linear_1d_ttc_false_alarm_queue_pct": 38.5,
+    "asymmetric_drpf_fsm_f1": 0.946,
+    "asymmetric_drpf_false_alarm_queue_pct": 0.0,
+    "mean_time_to_accident_mtta_s": 1.48
+  },
+  "pytorch_forensic_solver": {
+    "num_trials": 12,
+    "pre_impact_speed_rmse_kmh": 2.04,
+    "pre_impact_speed_mape_pct": 2.96,
+    "post_impact_traj_ade_m": 0.102
+  }
+}
