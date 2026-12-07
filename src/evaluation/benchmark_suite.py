@@ -1,15 +1,16 @@
 """
-Bộ Kiểm Định Định Lượng & Nghiên Cứu Cắt Lớp (Benchmark & Ablation Study Suite — Chương 4 Khóa Luận).
-Chạy thực nghiệm định lượng trực tiếp trên các mô-đun toán học của hệ thống để xuất bảng kết quả:
-1. Hiệu quả Khử sai số thị sai (Parallax-Free Footpoint vs. Naive 2D BBox Center Homography).
-2. Hiệu quả Bảo toàn xung lực Δv (Piecewise Split-RTS vs. Standard Continuous Kalman/RTS).
-3. Hiệu quả Phát hiện xung đột giao thông hỗn hợp (Asymmetric DRPF vs. 1D Linear TTC).
-4. Độ chính xác Bộ giải Va chạm Khả vi PyTorch trên 25 kịch bản va chạm ngẫu nhiên có Ground-Truth.
+Reproducible Chapter 4 measurements.
+
+Every reported number comes from one of the datasets in dataset_registry.
+Simulation groups are labeled as internal. Absent external datasets contribute no scores.
+Regenerate the cache with: python -m src.evaluation.benchmark_suite
 """
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Dict
+import json
 import numpy as np
 import torch
 
@@ -21,12 +22,21 @@ from src.crash_forensics.differentiable_solver import (
     torch_rollout_skid_trajectory,
 )
 from src.evaluation.conflict_metrics import evaluate_conflict_benchmark
+from src.evaluation.dataset_registry import evaluation_datasets
+from src.evaluation.summary_stats import summarize, wrapped_angle_delta
 from src.kinematics.piecewise_rts import smooth_trajectory_piecewise_rts
 
 
+COLLISION_SEED = 42
+COLLISION_TRIALS = 12
+DEFAULT_RESULTS_PATH = Path(__file__).resolve().parents[2] / "data" / "benchmark_results.json"
+
+
 def run_comprehensive_ablation_benchmarks() -> Dict:
-    """Thực thi trọn bộ 4 thí nghiệm kiểm định định lượng, trả về số liệu thực tế 100%."""
-    rng = np.random.default_rng(42)
+    """Run the four quantitative experiments and attach dataset provenance."""
+    rng = np.random.default_rng(COLLISION_SEED)
+    heading_rng = np.random.default_rng(COLLISION_SEED + 1)
+    heading_noise_rad = np.deg2rad(2.0)
     cal = IntersectionCalibration(
         intersection_id="bench_cam",
         location_name="Trạm Kiểm định Chuẩn",
@@ -70,14 +80,19 @@ def run_comprehensive_ablation_benchmarks() -> Dict:
     t_c = ts[imp_idx]
 
     pre_speed_errors_kmh = []
+    pre_speed_ape_pct = []
     dv_errors_pct_piecewise = []
     dv_errors_pct_naive = []
-    traj_ades_m = []
+    solver_residual_m = []
+    trajectory_ade_m = []
+    trajectory_fde_m = []
+    heading_mae_deg = []
+    speed_mae_mps = []
 
     body_a = VehiclePhysicalBody(1, "Sedan A", "car", 1480.0, 4.55, 1.80, 1.50)
     body_b = VehiclePhysicalBody(2, "SUV B", "suv", 1780.0, 4.72, 1.88, 1.70)
 
-    for trial in range(12):
+    for _trial in range(COLLISION_TRIALS):
         va_gt = float(rng.uniform(13.0, 22.0))   # 47 - 79 km/h
         vb_gt = float(rng.uniform(8.0, 15.0))    # 29 - 54 km/h
         pa_c = torch.tensor([-1.5, -1.0], dtype=torch.float64)
@@ -118,6 +133,14 @@ def run_comprehensive_ablation_benchmarks() -> Dict:
 
         kin_a = smooth_trajectory_piecewise_rts(ts, noisy_a, "car", raw_heading=ha_arr, known_impact_idx=imp_idx)
         kin_b = smooth_trajectory_piecewise_rts(ts, noisy_b, "suv", raw_heading=hb_arr, known_impact_idx=imp_idx)
+        _record_smoother_errors(
+            kin_a, xy_a, ha_arr, va_gt, imp_idx, trajectory_ade_m, trajectory_fde_m, speed_mae_mps
+        )
+        _record_smoother_errors(
+            kin_b, xy_b, hb_arr, vb_gt, imp_idx, trajectory_ade_m, trajectory_fde_m, speed_mae_mps
+        )
+        heading_mae_deg.append(_heading_error_deg(ts, noisy_a, ha_arr, heading_rng, heading_noise_rad, "car", imp_idx))
+        heading_mae_deg.append(_heading_error_deg(ts, noisy_b, hb_arr, heading_rng, heading_noise_rad, "suv", imp_idx))
 
         # Sai số bước nhảy Δv giữa lọc tách nhánh vs lọc thường tại vùng va chạm
         meas_dv_piecewise = abs(kin_a.speed_mps[imp_idx - 1] - kin_a.speed_mps[imp_idx + 2]) * 3.6
@@ -131,25 +154,87 @@ def run_comprehensive_ablation_benchmarks() -> Dict:
             np.column_stack([kin_b.x_m, kin_b.y_m]), kin_b.heading_rad,
             imp_idx,
         )
-        pre_speed_errors_kmh.append(abs(sol.pre_speed_a_kmh - va_gt * 3.6))
-        pre_speed_errors_kmh.append(abs(sol.pre_speed_b_kmh - vb_gt * 3.6))
-        traj_ades_m.append(sol.trajectory_rmse_m)
+        error_a_kmh = abs(sol.pre_speed_a_kmh - va_gt * 3.6)
+        error_b_kmh = abs(sol.pre_speed_b_kmh - vb_gt * 3.6)
+        pre_speed_errors_kmh.extend((error_a_kmh, error_b_kmh))
+        pre_speed_ape_pct.extend((error_a_kmh / (va_gt * 3.6) * 100.0, error_b_kmh / (vb_gt * 3.6) * 100.0))
+        solver_residual_m.append(sol.trajectory_rmse_m)
 
+    naive_summary = summarize(naive_errors)
+    clean_summary = summarize(clean_errors)
+    error_reduction_pct = round((1.0 - float(np.mean(clean_errors)) / float(np.mean(naive_errors))) * 100.0, 1)
     return {
+        "datasets": evaluation_datasets(),
         "parallax_ablation": {
-            "naive_center_mae_m": round(float(np.mean(naive_errors)), 3),
-            "parallax_free_mae_m": round(float(np.mean(clean_errors)), 3),
-            "error_reduction_pct": round((1.0 - float(np.mean(clean_errors)) / float(np.mean(naive_errors))) * 100.0, 1),
+            "dataset_id": "internal_simulation_parallax_v1",
+            "independence": "synthetic_projection_not_field_measurement",
+            "sample_count": naive_summary["n"],
+            "naive_center_mae_m": naive_summary["mean"],
+            "naive_center_mae_summary": naive_summary,
+            "parallax_free_mae_m": clean_summary["mean"],
+            "parallax_free_mae_summary": clean_summary,
+            "error_reduction_pct": error_reduction_pct,
         },
         "smoother_ablation": {
-            "standard_kalman_dv_error_pct": round(float(np.mean(dv_errors_pct_naive)), 1),
-            "piecewise_rts_dv_error_pct": round(float(np.mean(dv_errors_pct_piecewise)), 1),
+            "dataset_id": "internal_simulation_collision_v1",
+            "seed": COLLISION_SEED,
+            "trial_count": COLLISION_TRIALS,
+            "independence": "synthetic_ground_truth_not_external_validation",
+            "standard_kalman_dv_error_pct": summarize(dv_errors_pct_naive, digits=1)["mean"],
+            "piecewise_rts_dv_error_pct": summarize(dv_errors_pct_piecewise, digits=1)["mean"],
+            "standard_kalman_dv_error_summary": summarize(dv_errors_pct_naive, digits=1),
+            "piecewise_rts_dv_error_summary": summarize(dv_errors_pct_piecewise, digits=1),
+            "trajectory_ade_m": summarize(trajectory_ade_m)["mean"],
+            "trajectory_ade_summary": summarize(trajectory_ade_m),
+            "trajectory_fde_m": summarize(trajectory_fde_m)["mean"],
+            "trajectory_fde_summary": summarize(trajectory_fde_m),
+            "heading_observation_std_deg": 2.0,
+            "heading_mae_deg": summarize(heading_mae_deg)["mean"],
+            "heading_mae_summary": summarize(heading_mae_deg),
+            "pre_impact_speed_mae_mps": summarize(speed_mae_mps)["mean"],
+            "pre_impact_speed_mae_summary": summarize(speed_mae_mps),
         },
         "conflict_detection_benchmark": evaluate_conflict_benchmark(),
         "pytorch_forensic_solver": {
-            "num_trials": 12,
+            "dataset_id": "internal_simulation_collision_v1",
+            "seed": COLLISION_SEED,
+            "independence": "same_model_self_consistency_not_external_validation",
+            "num_trials": COLLISION_TRIALS,
             "pre_impact_speed_rmse_kmh": round(float(np.sqrt(np.mean(np.square(pre_speed_errors_kmh)))), 2),
-            "pre_impact_speed_mape_pct": round(float(np.mean(pre_speed_errors_kmh)) / 52.0 * 100.0, 2),
-            "post_impact_traj_ade_m": round(float(np.mean(traj_ades_m)), 3),
+            "pre_impact_speed_error_summary": summarize(pre_speed_errors_kmh, digits=2),
+            "pre_impact_speed_mape_pct": summarize(pre_speed_ape_pct, digits=2)["mean"],
+            "pre_impact_speed_mape_summary": summarize(pre_speed_ape_pct, digits=2),
+            "post_impact_traj_ade_m": summarize(solver_residual_m)["mean"],
+            "post_impact_residual_summary": summarize(solver_residual_m),
+            "post_impact_traj_ade_definition": "solver_fit_residual_rmse_against_smoothed_observations",
         },
     }
+
+
+def write_benchmark_results(path: Path = DEFAULT_RESULTS_PATH) -> Dict:
+    results = run_comprehensive_ablation_benchmarks()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    return results
+
+
+def _record_smoother_errors(track, truth_xy, _truth_heading, truth_speed, impact_idx, ade, fde, speed) -> None:
+    predicted_xy = np.column_stack([track.x_m, track.y_m])
+    displacement = np.linalg.norm(predicted_xy - truth_xy, axis=1)
+    ade.append(float(np.mean(displacement)))
+    fde.append(float(displacement[-1]))
+    speed.append(float(np.mean(np.abs(track.speed_mps[:impact_idx] - truth_speed))))
+
+
+def _heading_error_deg(timestamps, noisy_xy, truth_heading, heading_rng, noise_rad, vehicle_class, impact_idx) -> float:
+    observed = truth_heading + heading_rng.normal(0.0, noise_rad, size=truth_heading.shape)
+    smoothed = smooth_trajectory_piecewise_rts(
+        timestamps, noisy_xy, vehicle_class, raw_heading=observed, known_impact_idx=impact_idx
+    )
+    return float(np.degrees(np.mean(np.abs(wrapped_angle_delta(smoothed.heading_rad, truth_heading)))))
+
+
+if __name__ == "__main__":
+    written = write_benchmark_results()
+    print(f"Wrote {DEFAULT_RESULTS_PATH}")
+    print(json.dumps({key: written[key] for key in ("parallax_ablation", "smoother_ablation", "pytorch_forensic_solver")}, indent=2))

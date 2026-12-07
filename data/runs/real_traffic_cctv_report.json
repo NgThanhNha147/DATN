@@ -1,0 +1,122 @@
+{
+  "source": "data/raw_videos/real_traffic_cctv.mp4",
+  "repeats": 2,
+  "max_frames": 400,
+  "torch": "2.15.0+cpu",
+  "cuda_available": false,
+  "gpu_name": null,
+  "gtx_1650_measured": false,
+  "limits": [
+    "One external sample without ground truth.",
+    "FPS and VRAM are measurements of this machine, not a substitute for a missing GTX 1650.",
+    "The phase gate still requires two further real videos and a congestion/cut-in check."
+  ],
+  "runs": [
+    {
+      "stream_id": "real_traffic_cctv_cpu_r1",
+      "fps": 12.5,
+      "duration_s": 30.08,
+      "calibration": {
+        "mode": "unresolved_metric_withheld",
+        "method": "unresolved",
+        "cam_pos_enu_m": [
+          -26.5,
+          -28.5,
+          8.8
+        ],
+        "look_at_enu_m": [
+          1.5,
+          1.5,
+          0.0
+        ],
+        "fx": 840.0,
+        "fy": 840.0,
+        "confidence": 0.1,
+        "metric_reliable": false,
+        "warnings": [
+          "Không tìm thấy điểm tụ đủ rõ; vận tốc mét/giây không được công bố."
+        ],
+        "scale_samples": 0,
+        "camera_height_m": 8.8
+      },
+      "tracking": {
+        "detector": "yolo11n",
+        "tracker": "boosttrack",
+        "schema": "normalized_track_v1",
+        "device": "cpu",
+        "gpu_target_measured": false,
+        "obb_trial": "deferred_until_cuda",
+        "track_count": 1,
+        "fragmented_tracks": 0,
+        "longest_gap_frames": 0,
+        "processed_frames": 377,
+        "elapsed_s": 25.674,
+        "fps": 14.68,
+        "vram_allocated_mb": 0.0,
+        "vram_total_mb": 0.0,
+        "id_switches": null
+      },
+      "incident_count": 0,
+      "incident_types": {},
+      "cold_path_status": "insufficient_evidence",
+      "cold_path_reasons": [
+        "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+      ],
+      "samurai": "not_enabled",
+      "repeat_index": 1
+    },
+    {
+      "stream_id": "real_traffic_cctv_cpu_r2",
+      "fps": 12.5,
+      "duration_s": 30.08,
+      "calibration": {
+        "mode": "unresolved_metric_withheld",
+        "method": "unresolved",
+        "cam_pos_enu_m": [
+          -26.5,
+          -28.5,
+          8.8
+        ],
+        "look_at_enu_m": [
+          1.5,
+          1.5,
+          0.0
+        ],
+        "fx": 840.0,
+        "fy": 840.0,
+        "confidence": 0.1,
+        "metric_reliable": false,
+        "warnings": [
+          "Không tìm thấy điểm tụ đủ rõ; vận tốc mét/giây không được công bố."
+        ],
+        "scale_samples": 0,
+        "camera_height_m": 8.8
+      },
+      "tracking": {
+        "detector": "yolo11n",
+        "tracker": "boosttrack",
+        "schema": "normalized_track_v1",
+        "device": "cpu",
+        "gpu_target_measured": false,
+        "obb_trial": "deferred_until_cuda",
+        "track_count": 1,
+        "fragmented_tracks": 0,
+        "longest_gap_frames": 0,
+        "processed_frames": 377,
+        "elapsed_s": 24.563,
+        "fps": 15.35,
+        "vram_allocated_mb": 0.0,
+        "vram_total_mb": 0.0,
+        "id_switches": null
+      },
+      "incident_count": 0,
+      "incident_types": {},
+      "cold_path_status": "insufficient_evidence",
+      "cold_path_reasons": [
+        "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+      ],
+      "samurai": "not_enabled",
+      "repeat_index": 2
+    }
+  ]
+}

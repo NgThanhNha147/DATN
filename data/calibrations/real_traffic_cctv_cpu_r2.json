@@ -1,0 +1,24 @@
+{
+  "mode": "unresolved_metric_withheld",
+  "method": "unresolved",
+  "cam_pos_enu_m": [
+    -26.5,
+    -28.5,
+    8.8
+  ],
+  "look_at_enu_m": [
+    1.5,
+    1.5,
+    0.0
+  ],
+  "fx": 840.0,
+  "fy": 840.0,
+  "confidence": 0.1,
+  "metric_reliable": false,
+  "warnings": [
+    "Không tìm thấy điểm tụ đủ rõ; vận tốc mét/giây không được công bố."
+  ],
+  "scale_samples": 0,
+  "camera_height_m": 8.8,
+  "source_id": "real_traffic_cctv_cpu_r2"
+}

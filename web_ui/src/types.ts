@@ -115,6 +115,13 @@ export interface StreamDetail {
   incidents: IncidentRecord[];
   forensics: ForensicsData | null;
   what_if: WhatIfData | null;
+  cold_path?: {
+    status: 'accepted' | 'insufficient_evidence' | 'no_collision' | string;
+    confidence?: number;
+    reasons?: string[];
+    samurai?: string;
+    limitations?: string[];
+  };
   report_markdown: string;
   report_engine: string;
   rrd_url: string;
@@ -125,6 +132,7 @@ export interface BenchmarkData {
     naive_center_mae_m: number;
     parallax_free_mae_m: number;
     error_reduction_pct: number;
+    dataset_id?: string;
   };
   smoother_ablation: {
     standard_kalman_dv_error_pct: number;
@@ -144,5 +152,7 @@ export interface BenchmarkData {
     pre_impact_speed_rmse_kmh: number;
     pre_impact_speed_mape_pct: number;
     post_impact_traj_ade_m: number;
+    dataset_id?: string;
+    independence?: string;
   };
 }

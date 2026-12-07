@@ -174,7 +174,9 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                     <h2 style={{ margin: '8px 0 6px', color: '#1F292D', fontSize: 24, letterSpacing: '-0.02em' }}>
                       {f
                         ? 'BIÊN BẢN GIÁM ĐỊNH KỸ THUẬT & TÁI DỰNG VA CHẠM GIAO THÔNG'
-                        : 'BÁO CÁO GIÁM SÁT AN TOÀN & PHÂN TÍCH XUNG ĐỘT NÚT GIAO'}
+                        : stream.cold_path?.status === 'insufficient_evidence'
+                          ? 'KHÔNG ĐỦ BẰNG CHỨNG ĐỂ GIÁM ĐỊNH VA CHẠM'
+                          : 'BÁO CÁO GIÁM SÁT AN TOÀN & PHÂN TÍCH XUNG ĐỘT NÚT GIAO'}
                     </h2>
                     <div style={{ color: '#657277', fontSize: 14 }}>
                       Địa điểm: <b style={{ color: '#314046' }}>{stream.location_name}</b> • Mã luồng:{' '}
@@ -209,7 +211,9 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                               style={{ width: '100%', borderRadius: 10, border: '1px solid #C98280' }}
                             />
                             <div style={{ textAlign: 'center', fontSize: 13, color: '#9B3E3C', marginTop: 6 }}>
-                              2. Khoảnh khắc truyền xung lực (t_c = {f?.impact_time_s}s)
+                              {f
+                                ? `2. Khoảnh khắc truyền xung lực (t_c = ${f.impact_time_s}s)`
+                                : '2. Khung hình tại mốc được đánh dấu, chưa phải kết luận va chạm'}
                             </div>
                           </Col>
                         )}
@@ -345,6 +349,13 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                         </div>
                       </div>
                     </div>
+                  ) : stream.cold_path?.status === 'insufficient_evidence' ? (
+                    <div style={{ fontSize: 14, color: '#3F4D52', lineHeight: 1.75 }}>
+                      Hệ thống không xuất vận tốc va chạm, năng lượng biến dạng hoặc kết luận What-If.
+                      {(stream.cold_path.reasons ?? []).map((reason) => (
+                        <div key={reason}>{reason}</div>
+                      ))}
+                    </div>
                   ) : (
                     <div style={{ fontSize: 14, color: '#3F4D52', lineHeight: 1.75 }}>
                       Hệ thống đã thực hiện chiếu đế tiếp đất khử sai số thị sai chiều cao phương tiện và lọc động học hai chiều Rauch–Tung–Striebel. Tại các pha ùn tắc dừng chờ tín hiệu đèn, <b>Máy trạng thái Động năng (Kinetic-Gated FSM)</b> triệt tiêu hoàn toàn báo động giả dù khoảng hở giữa xe máy và ô tô nhỏ hơn 0.45m; các tình huống cắt mặt tốc độ cao đều được Trường rủi ro dị hướng <b>DRPF</b> phát hiện sớm và đánh dấu trên dòng thời gian.
@@ -375,6 +386,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                       <div style={{ fontSize: 13, color: '#657277', marginTop: 6 }}>
                         MAE giảm từ {benchmarks.parallax_ablation.naive_center_mae_m}m xuống{' '}
                         {benchmarks.parallax_ablation.parallax_free_mae_m}m
+                        {benchmarks.parallax_ablation.dataset_id ? ' • mô phỏng nội bộ' : ''}
                       </div>
                     </Card>
                   </Col>
@@ -388,6 +400,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                       />
                       <div style={{ fontSize: 13, color: '#657277', marginTop: 6 }}>
                         MAPE = {benchmarks.pytorch_forensic_solver.pre_impact_speed_mape_pct}% ({benchmarks.pytorch_forensic_solver.num_trials} kịch bản)
+                        {benchmarks.pytorch_forensic_solver.dataset_id ? ' • mô phỏng nội bộ' : ''}
                       </div>
                     </Card>
                   </Col>
@@ -417,7 +430,9 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                         valueStyle={{ color: '#77658A', fontWeight: 750 }}
                       />
                       <div style={{ fontSize: 13, color: '#657277', marginTop: 6 }}>
-                        Tối ưu hóa PyTorch Autograd 200 Hz
+                        {benchmarks.pytorch_forensic_solver.independence
+                          ? 'Phần dư khớp quỹ đạo trên mô phỏng cùng mô hình'
+                          : 'Tối ưu hóa PyTorch Autograd'}
                       </div>
                     </Card>
                   </Col>

@@ -67,6 +67,12 @@ Ba luồng dưới đây được sinh bởi `src/perception/vn_streams_generato
 * Kích thước: `960×540`, `12.5 FPS`, `165 frames`, `13.2 giây`.
 * Tên file giữ hậu tố `gpu` theo kịch bản cũ, nhưng baseline ngày 04/12/2026 đang chạy `torch 2.15.0+cpu` và `CUDA unavailable`.
 
+### `runs/real_traffic_cctv_report.json`
+
+* Loại: Báo cáo đo lặp lại ngày 07/12/2026 trên `raw_videos/real_traffic_cctv.mp4`.
+* Thiết bị: `torch 2.15.0+cpu`, CUDA không có, VRAM phân bổ 0 MB. FPS xử lý 14,68 và 15,35 trên 377 khung.
+* Hiệu chuẩn không đạt cổng. Không có ground-truth, không phải số GTX 1650, và không đủ để kết luận va chạm hay độ chính xác.
+
 ### `streams_catalog.json`
 
 * Loại: Cache dữ liệu phục vụ API/giao diện.
@@ -76,8 +82,9 @@ Ba luồng dưới đây được sinh bởi `src/perception/vn_streams_generato
 ### `benchmark_results.json`
 
 * Loại: Đầu ra benchmark mô phỏng hiện tại.
-* SHA256 baseline: `3D96DBBDBCC8E0C954083C10D668789B8326418B0163B7CA603CE153B511C65C`.
-* Nhóm `conflict_detection_benchmark` được tính lại ngày 07/12/2026 bởi `src/evaluation/conflict_metrics.py` trên tập `internal_simulation_conflict_v1`. Đây là mô phỏng nội bộ có nhãn hình học, không phải dữ liệu hiện trường hay bộ dữ liệu quốc tế, và chưa đủ làm bằng chứng Chương 4.
+* File này là đầu ra của `python -m src.evaluation.benchmark_suite`, không phải nguồn số liệu gốc.
+* Ba nhóm trong `src/evaluation/dataset_registry.py`: mô phỏng có ground-truth (`present`), dữ liệu quốc tế có nhãn (`absent`), video Việt Nam `real_traffic_cctv.mp4` (`present_unlabeled`).
+* Nhóm xung đột thuộc `internal_simulation_conflict_v1`. Nhóm va chạm thuộc `internal_simulation_collision_v1` và đo độ tự khớp của cùng mô hình. Chưa đủ làm bằng chứng Chương 4.
 * SHA256 baseline trước khi thay nhóm xung đột: `3D96DBBDBCC8E0C954083C10D668789B8326418B0163B7CA603CE153B511C65C`.
 
 ### `rrd/*.rrd`

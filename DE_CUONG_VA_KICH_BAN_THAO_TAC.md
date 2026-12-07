@@ -3,7 +3,7 @@
 * **Tên đề tài:** Nghiên cứu và xây dựng hệ thống phân tích quỹ đạo phương tiện, tái dựng va chạm và phát hiện tình huống nguy hiểm từ video giám sát giao thông
 * **Mã dự án:** `DATN2026_ThanhNha`
 * **Tác giả thực hiện:** Thanh Nhã
-* **Trạng thái đề tài:** Đã được phê duyệt — Functional prototype giữa Giai đoạn 2–3; đang chờ duyệt kế hoạch nâng cấp UI, pipeline video thật và kiểm định học thuật
+* **Trạng thái đề tài:** Đã được phê duyệt. Đến 07/12/2026, giao diện showroom và cổng từ chối kết luận khi thiếu hiệu chuẩn đã chạy. Kiểm định Chương 4 trên dữ liệu độc lập và số đo GTX 1650 chưa có.
 * **Kế hoạch triển khai:** [`KE_HOACH_PHAT_TRIEN_2026_2027.md`](KE_HOACH_PHAT_TRIEN_2026_2027.md)
 
 ---
@@ -51,7 +51,7 @@ flowchart LR
 ### Chi tiết thao tác người dùng qua 3 Không gian:
 
 #### 1. Không gian 1 — Trung tâm Giám sát & Phân tích Quỹ đạo (Traffic Monitoring & GIS Twin)
-* **Mục đích:** Vận hành giám sát thường trực trên các luồng camera nút giao thông (như Ngã tư Hàng Xanh, Nút giao Phú Nhuận, Nguyễn Trãi – Khuất Duy Tiến) hoặc tải lên tệp video `.mp4` thực tế mới để hệ thống tự động bóc tách quỹ đạo bằng `YOLO + BoostTrack`.
+* **Mục đích:** Vận hành ba case mô phỏng đã gán nhãn, hoặc tải lên một tệp `.mp4` để hệ thống bóc tách quỹ đạo bằng `YOLO + BoostTrack`. Danh sách camera ghi “Mô phỏng”; không trình bày như camera đang đặt tại Phú Nhuận, Khuất Duy Tiến hay Hàng Xanh.
 * **Bố cục hiển thị & Thao tác:**
   - **Khung Trái:** Trình phát Video Giám sát thực tế với bộ công tắc bật/tắt gọn gàng các lớp phủ thị giác (`Khung bao xoay OBB`, `Vệt quỹ đạo`, `Nhãn vận tốc km/h`).
   - **Khung Phải:** **Bản đồ Số Đô thị 3D (`MapLibre GL` + `deck.gl`)** đặt đúng tọa độ địa lý thực tại Việt Nam, hiển thị mô hình phương tiện di chuyển đồng bộ, dải quỹ đạo phát sáng theo tốc độ và bề mặt nhiệt của Trường rủi ro `DRPF`.
@@ -63,7 +63,7 @@ flowchart LR
   - **Sân khấu Pháp y 3D Chi tiết Cao (68% diện tích bên trái):**
     - Mô hình 3D chi tiết của Ô tô con, SUV, Xe tải và Xe máy có người lái (có bánh xe quay, kính xe, đèn phanh đỏ tự sáng khi giảm tốc, đèn cảnh báo nháy sau tai nạn; phương tiện đã va chạm giữ nguyên trạng thái hư hỏng hậu va chạm thay vì quay về trạng thái an toàn).
     - Hiển thị trực tiếp trên mặt đường nhựa: **vệt lốp trượt đen (`tire skid marks`)**, **tâm chấn điểm đâm**, **mũi tên vector xung lực `+J / -J`**, **nón tầm nhìn từ mắt tài xế (Driver Sightline)** và **phương tiện bóng mờ màu xanh ngọc của kịch bản giả định *What-If*** kèm vạch dừng an toàn.
-    - Thanh chọn góc máy nhanh nổi gọn trong khung 3D: `Tự do 360°`, `Góc Camera CCTV`, `Góc nhìn Tài xế Xe A`, `Góc nhìn Tài xế Xe B`, `Chiếu bằng Pháp y BEV`, cùng 3 nút nhảy mốc thời gian: `Trước va chạm`, `Khoảnh khắc Đâm (t_c)`, `Vị trí Dừng cuối`.
+    - Một ô chọn góc máy trong khung 3D: `Tự do 360°`, `Góc Camera CCTV`, `Góc nhìn Tài xế Xe A`, `Góc nhìn Tài xế Xe B`, `Chiếu bằng Pháp y BEV`, cùng 3 mốc thời gian: `Trước va chạm`, `Khoảnh khắc Đâm (t_c)`, `Vị trí Dừng cuối`.
   - **Ngăn Điều tra Pháp y & Giả định "What-If" (32% bên phải):**
     - Hiển thị thẻ thông số khôi phục từ Bộ giải `PyTorch` ($v_A^-, v_B^-, \Delta v, \text{PDOF}, \mu_{\text{tire}}^*, E_{\text{crush}}, \text{RMSE}$).
     - Cung cấp thanh trượt **Kiểm chứng Phản thực tế Nhân quả ("What-If")** (*Tốc độ giới hạn tuân thủ*, *Thời gian phản xạ phanh sớm*) để tính toán lại trong `< 0.2 giây` và quan sát sự thay đổi tức thì trên sân khấu 3D.
@@ -71,4 +71,16 @@ flowchart LR
 
 #### 3. Không gian 3 — Biên bản Giám định Hiện trường & Đánh giá Thực nghiệm
 * **Tab Biên bản Giám định Kỹ thuật:** Trình bày trang văn bản chuẩn khổ báo cáo nghiệp vụ tiếng Việt (kèm dải 3 ảnh cắt thời điểm trước – trong – sau va chạm, bảng thông số vật lý, kết luận nhân quả *What-If*, nút Tải xuống `.md` / In PDF, và nút phụ mở **`Rerun 3D Deep Inspector (.rrd)`** khi cần kiểm tra kỹ thuật sâu).
-* **Tab Kiểm định Thực nghiệm & Ablation Study:** Hiển thị trực quan bảng số liệu và biểu đồ đối sánh sai số định lượng phục vụ trực tiếp việc bảo vệ Chương 4 của khóa luận.
+* **Tab Kiểm định Thực nghiệm & Ablation Study:** Hiển thị bảng số liệu và biểu đồ đối sánh. Mỗi thẻ ghi “mô phỏng nội bộ” khi số liệu đến từ tập sinh trong repo. Tab này chưa phải kết quả Chương 4 trên dữ liệu độc lập.
+
+---
+
+## Phần III: Lời Thoại Được Phép Khi Bảo Vệ
+
+Chỉ nói những câu dưới đây khi chỉ vào phần mềm. Không thêm số FPS của GTX 1650 và không gọi ba case mô phỏng là camera Việt Nam.
+
+1. **Giám sát mô phỏng.** “Ba luồng đầu là kịch bản sinh trong máy. Hai case va chạm qua cổng kiểm tra. Case giờ cao điểm bị đánh dấu va chạm nhưng nghiệm bị loại vì sai số quỹ đạo 3,59 m, nên không có vận tốc pháp y.”
+2. **Va chạm mô phỏng.** “Bộ giải và What-If chạy trên quỹ đạo có đáp án thiết kế. Sai số trên màn hình là độ tự khớp của cùng mô hình, chưa phải giám định một vụ thật.”
+3. **Video tải lên.** “Video mẫu ngoài repo đã chạy hai lần trên CPU, khoảng 15 khung mỗi giây, VRAM bằng 0. Hệ thống không tìm được điểm tụ nên không công bố vận tốc mét/giây và không kết luận có va chạm.”
+4. **Ablation.** “Bảng này sinh lại bằng một lệnh, seed 42. F1 xung đột đo trên 10 tình huống hình học nội bộ. Chưa có tập quốc tế có nhãn.”
+5. **Việc chưa làm.** “Còn thiếu hai video giao thông thật có cảnh ùn và cắt mặt, ba clip va chạm thật, một lần đối chiếu thủ công, và một lần đo trên GTX 1650. SAMURAI chưa bật vì chưa có thử nghiệm chứng minh cần dùng.”

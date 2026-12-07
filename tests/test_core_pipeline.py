@@ -30,6 +30,9 @@ from src.reporting.forensic_reporter import build_forensic_report
 from tests.test_calibration_gate import run_calibration_gate_tests
 from tests.test_cold_path import run_cold_path_tests
 from tests.test_conflict_metrics import run_conflict_metric_tests
+from tests.test_evaluation_provenance import run_evaluation_provenance_tests
+from tests.test_demo_labels import run_demo_label_tests
+from tests.test_real_video_report import run_real_video_report_tests
 from tests.test_track_quality import run_track_quality_tests
 from src.risk_engine.conflict_analyzer import analyze_scene_timeline_with_post_crash_lock
 
@@ -170,8 +173,14 @@ if __name__ == "__main__":
     run_track_quality_tests()
     run_cold_path_tests()
     run_conflict_metric_tests()
+    run_evaluation_provenance_tests()
+    run_real_video_report_tests()
+    run_demo_label_tests()
     print("ALL 4 CORE MATHEMATICAL & FORENSIC TESTS PASSED 100%!")
     print("CALIBRATION GATE TESTS PASSED")
     print("TRACK QUALITY TESTS PASSED")
     print("COLD PATH TESTS PASSED")
     print("CONFLICT METRIC TESTS PASSED")
+    print("EVALUATION PROVENANCE TESTS PASSED")
+    print("REAL VIDEO REPORT TESTS PASSED")
+    print("DEMO LABEL TESTS PASSED")

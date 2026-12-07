@@ -101,6 +101,26 @@ def test_accepted_solution_runs_what_if_and_saves_window() -> None:
         assert result["window"]["start"] < 20 < result["window"]["end"]
 
 
+def test_gate_marks_trusted_tracks_before_sampling() -> None:
+    from src.crash_forensics.cold_path import gate_collision_tracks
+
+    frames = _continuous_frames()
+    for frame in frames:
+        for vehicle in frame:
+            vehicle.pop("derivative_valid", None)
+    result = gate_collision_tracks(frames, _timestamps(), [_collision()], True, 10.0, "sample")
+    assert frames[0][0]["derivative_valid"] is True
+    assert result["status"] in {"accepted", "insufficient_evidence"}
+    assert result["samurai"] == "not_enabled"
+
+
+def test_unreliable_scene_without_incident_is_not_called_clear() -> None:
+    result = run_collision_cold_path(_continuous_frames(), _timestamps(), [], False)
+    assert result["status"] == "insufficient_evidence"
+    assert result["forensics"] is None
+    assert "Hiệu chuẩn" in result["reasons"][0]
+
+
 def test_no_collision_keeps_monitoring_path() -> None:
     result = run_collision_cold_path(_continuous_frames(), _timestamps(), [], True)
     assert result["status"] == "no_collision"
@@ -173,6 +193,8 @@ def run_cold_path_tests() -> None:
     test_gap_inside_window_is_not_interpolated()
     test_rejected_solution_does_not_run_what_if()
     test_accepted_solution_runs_what_if_and_saves_window()
+    test_gate_marks_trusted_tracks_before_sampling()
+    test_unreliable_scene_without_incident_is_not_called_clear()
     test_no_collision_keeps_monitoring_path()
 
 

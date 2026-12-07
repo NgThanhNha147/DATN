@@ -5,17 +5,16 @@
 
 ---
 
-## Trạng Thái Dự Án — 04/12/2026
+## Trạng Thái Dự Án — 07/12/2026
 
-Dự án hiện là **functional prototype nằm giữa Giai đoạn 2 và Giai đoạn 3**:
+* Giai đoạn A và B đã khóa: baseline tái lập, giao diện showroom trắng–xám, và kiểm thử lõi.
+* `real_traffic_cctv.mp4` đã được xử lý hai lần bằng YOLO11n + BoostTrack trên CPU. Hiệu chuẩn không đạt cổng nên vận tốc mét/giây không được công bố. Báo cáo: `data/runs/real_traffic_cctv_report.json`.
+* Máy đo hiện tại dùng `torch 2.15.0+cpu`, không có CUDA. GTX 1650 vẫn là cấu hình mục tiêu, chưa phải số đã đo.
+* Ba case trên giao diện là mô phỏng nội bộ. Tên Phú Nhuận, Khuất Duy Tiến và Hàng Xanh không phải camera thật tại các địa điểm đó.
+* Bảng ablation sinh lại bằng `python -m src.evaluation.benchmark_suite`. Số liệu thuộc mô phỏng có nhãn, chưa có tập quốc tế.
+* SAMURAI chưa được bật.
 
-* Đã chạy được luồng demo từ giám sát, phân tích rủi ro, tái dựng 3D, What-If đến xuất biên bản.
-* Đã có YOLO11n + BoostTrack trên video thật và ba case mô phỏng toàn trình.
-* Chưa hoàn tất pipeline pháp y tự động cho video upload, YOLO-OBB, cold-path SAMURAI và kiểm định độc lập trên dữ liệu có ground-truth.
-* Giao diện hiện tại là bản demo kỹ thuật; định hướng tiếp theo là thiết kế showroom trắng–xám nhẹ, giảm mật độ chữ và mở dần thông tin theo ngữ cảnh.
-* Các kết quả mô phỏng không được xem là bằng chứng thay thế cho kiểm định trên dữ liệu độc lập.
-
-Kế hoạch triển khai chi tiết đang chờ phê duyệt tại [`KE_HOACH_PHAT_TRIEN_2026_2027.md`](KE_HOACH_PHAT_TRIEN_2026_2027.md). Chưa thực thi các hạng mục trong kế hoạch trước khi tác giả đồ án duyệt.
+Kế hoạch, cổng chưa đạt và giới hạn bằng chứng nằm ở [`KE_HOACH_PHAT_TRIEN_2026_2027.md`](KE_HOACH_PHAT_TRIEN_2026_2027.md).
 
 ---
 
@@ -84,4 +83,9 @@ D:\DATN2026_ThanhNha\
 * **Chỉ chạy kiểm thử tự động các định luật toán học & vật lý:**
   ```powershell
   D:\DATN2026_ThanhNha\.venv\Scripts\python.exe tests\test_core_pipeline.py
+  ```
+* **Sinh lại bảng ablation và đo video thật đang có:**
+  ```powershell
+  D:\DATN2026_ThanhNha\.venv\Scripts\python.exe -m src.evaluation.benchmark_suite
+  D:\DATN2026_ThanhNha\.venv\Scripts\python.exe -m src.perception.real_video_report
   ```

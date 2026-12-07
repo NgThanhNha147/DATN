@@ -32,8 +32,15 @@ def run_api_smoke_checks() -> dict:
         detail_response = client.get(f"/api/streams/{first_stream_id}")
         assert detail_response.status_code == 200
         detail = detail_response.json()
-        for required_key in ("timestamps", "frames", "incidents", "video_url", "calibration"):
+        for required_key in ("timestamps", "frames", "incidents", "video_url", "calibration", "cold_path"):
             assert required_key in detail
+        for stream in streams:
+            item = client.get(f"/api/streams/{stream['stream_id']}")
+            assert item.status_code == 200
+            body = item.json()
+            assert body["cold_path"]["status"] in {"accepted", "insufficient_evidence", "no_collision"}
+            if body["cold_path"]["status"] != "accepted":
+                assert body["forensics"] is None
 
         benchmark_response = client.get("/api/benchmarks")
         assert benchmark_response.status_code == 200

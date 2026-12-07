@@ -279,10 +279,19 @@ Giai đoạn B đã hoàn thành cổng giao diện:
 * Báo cáo tracking ghi FPS và VRAM đo được. YOLO-OBB chưa chạy vì máy hiện tại không có CUDA; không lấy số GTX 1650 khi chưa đo trên card đó.
 * `tests/test_track_quality.py` kiểm tra schema, khoảng trống, ID switch, fragmentation và nhãn vận tốc.
 
+Đã đo một video thật hai lần trên máy hiện tại. Cổng giai đoạn chưa đạt:
+
+* Lệnh `python -m src.perception.real_video_report` xử lý `data/raw_videos/real_traffic_cctv.mp4` đủ 377 khung, lặp lại hai lần. Báo cáo nằm ở `data/runs/real_traffic_cctv_report.json`.
+* Torch `2.15.0+cpu`, CUDA không có, `gtx_1650_measured` là false. FPS đo được 14,68 và 15,35; VRAM phân bổ 0 MB. Đây không phải số của GTX 1650.
+* Hiệu chuẩn tự động không tìm được điểm tụ, `metric_reliable` là false, độ tin cậy 0,1. Không có vận tốc mét/giây và không có sự kiện DRPF.
+* YOLO11n + BoostTrack chỉ giữ một track liên tục. Không có nhãn để tính ID switch.
+* Khi hiệu chuẩn thất bại và không có sự kiện, cold-path trả `insufficient_evidence` thay vì `no_collision`.
+* Case mô phỏng trong catalog đi qua cùng cổng `gate_collision_tracks`. Hai case va chạm được chấp nhận; case giờ cao điểm bị loại vì RMSE quỹ đạo 3,59 m. Video mẫu ngoài vẫn `insufficient_evidence` vì chưa hiệu chuẩn. Đây không thay ba clip va chạm thật.
+
 Chưa hoàn thành:
 
 * Số liệu FPS/VRAM thực tế trên GTX 1650 và quyết định YOLO-OBB.
-* Ba video thật lặp lại, gồm cảnh ùn tắc và cắt mặt.
+* Còn thiếu hai video thật nữa, gồm cảnh ùn tắc và cắt mặt.
 * C4 vẫn cần đối chiếu DRPF/FSM trên các video thật đó.
 
 ---
@@ -378,10 +387,17 @@ Chưa hoàn thành:
 * `data/benchmark_results.json` chỉ lưu đầu ra của nhóm này. Nhãn là `internal_simulation_conflict_v1`, không phải dữ liệu hiện trường hay bộ dữ liệu quốc tế.
 * Giao diện ghi “mô phỏng nội bộ” và không in `null` khi không có mTTA.
 
+Đã gắn nguồn và khoảng tin cậy cho các nhóm mô phỏng. Giai đoạn chưa kết thúc:
+
+* `dataset_registry.py` tách ba nhóm: mô phỏng có ground-truth, dữ liệu quốc tế có nhãn, và video Việt Nam thực tiễn. Nhóm quốc tế ở trạng thái `absent`. Video `real_traffic_cctv.mp4` là `present_unlabeled`.
+* Thị sai, Piecewise RTS và bộ giải trả số mẫu, độ lệch chuẩn và khoảng tin cậy 95%. ADE, FDE và sai số tốc độ trước va chạm được tính từ quỹ đạo ground-truth. Sai số hướng dùng nhiễu quan sát 2 độ, tách khỏi thí nghiệm vị trí.
+* MAPE dùng vận tốc ground-truth của từng thử nghiệm. Phần dư quỹ đạo của bộ giải được ghi là phần dư khớp trên cùng mô hình, không phải kiểm định độc lập.
+* Lệnh sinh lại bảng: `python -m src.evaluation.benchmark_suite`.
+
 Chưa hoàn thành:
 
-* Chưa tách dữ liệu quốc tế có nhãn và video Việt Nam.
-* ADE/FDE, sai số tốc độ, FPS/VRAM và khoảng tin cậy vẫn chưa được tính từ tập dữ liệu độc lập.
+* Chưa có tập quốc tế có nhãn và chưa có nhãn độc lập cho video Việt Nam.
+* FPS, độ trễ, RAM và VRAM chưa có số đo trên GTX 1650.
 * Điểm trên tập mô phỏng nội bộ không phải kết quả Chương 4 cuối cùng.
 
 ---
@@ -412,6 +428,19 @@ Chưa hoàn thành:
 * Demo chính hoàn thành ổn định trong thời lượng dự kiến.
 * Có bản ghi sẵn thay thế cho mọi bước tính toán dài.
 * Luận văn, slide, UI và số liệu không mâu thuẫn.
+
+### Tiến độ 07/12/2026
+
+Đã bắt đầu đồng bộ lời thoại với những gì repo chứng minh được. Giai đoạn chưa kết thúc:
+
+* `README.md` và đề cương ghi trạng thái 07/12/2026: showroom đã có, video thật bị giữ vận tốc vì hiệu chuẩn thất bại, ba case giao diện là mô phỏng, GTX 1650 chưa được đo.
+* Danh sách camera trên giao diện ghi “Mô phỏng” thay cho tên đường thật. Catalog và bộ sinh luồng dùng cùng nhãn.
+* Lời thoại bảo vệ được phép nằm ở cuối `DE_CUONG_VA_KICH_BAN_THAO_TAC.md`.
+
+Chưa hoàn thành:
+
+* Chưa có năm chương thuyết minh, slide, sơ đồ kiến trúc chốt và diễn tập ngoại tuyến.
+* Chưa đủ ba clip va chạm thật cho case demo pháp y.
 
 ---
 

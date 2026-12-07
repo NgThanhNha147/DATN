@@ -28,6 +28,31 @@ RMSE_LIMIT_M = 1.25
 SPEED_LIMIT_KMH = 130.0
 
 
+def gate_collision_tracks(
+    frames_vehicles: Sequence[Sequence[dict]],
+    timestamps: np.ndarray,
+    incidents: Sequence,
+    metric_reliable: bool,
+    fps: float,
+    stream_id: str,
+) -> dict:
+    """Run the evidence gate. Trusted metric tracks are marked before sampling."""
+    if metric_reliable:
+        for frame in frames_vehicles:
+            for vehicle in frame:
+                if vehicle.get("speed_mps") is not None:
+                    vehicle["derivative_valid"] = True
+                    vehicle.setdefault("track_quality", "continuous")
+    return run_collision_cold_path(
+        frames_vehicles,
+        timestamps,
+        incidents,
+        metric_reliable,
+        stream_id=stream_id,
+        fps=fps,
+    )
+
+
 def run_collision_cold_path(
     frames_vehicles: Sequence[Sequence[dict]],
     timestamps: np.ndarray,
@@ -42,6 +67,20 @@ def run_collision_cold_path(
 ) -> dict:
     incident = _select_collision(incidents)
     if incident is None:
+        if not metric_reliable:
+            reasons = ["Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."]
+            return _result(
+                "insufficient_evidence",
+                0.0,
+                reasons,
+                None,
+                None,
+                None,
+                None,
+                None,
+                {},
+                _insufficient_markdown(reasons),
+            )
         return _result("no_collision", 0.0, [], None, None, None, None, None, {}, None)
 
     pair = _pair_ids(incident)

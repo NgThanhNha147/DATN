@@ -422,23 +422,33 @@ export const App: React.FC = () => {
             /* ================= KHÔNG GIAN 2: PHÒNG TÁI DỰNG PHÁP Y VA CHẠM 3D & WHAT-IF ================= */
             <div className="vf-forensics">
               {!detail.forensics ? (
-                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
                   <Empty
                     description={
                       <span style={{ color: '#657277' }}>
-                        Luồng hiện tại không có sự kiện va chạm cần tái dựng.
+                        {detail.cold_path?.status === 'insufficient_evidence'
+                          ? 'Chưa đủ bằng chứng để tái dựng va chạm.'
+                          : 'Luồng hiện tại không có sự kiện va chạm cần tái dựng.'}
                       </span>
                     }
                   >
-                    <Button
-                      type="primary"
-                      onClick={() => {
-                        const crashStream = streams.find((s) => s.has_collision);
-                        if (crashStream) setSelectedId(crashStream.stream_id);
-                      }}
-                    >
-                      Mở hồ sơ có va chạm
-                    </Button>
+                    {detail.cold_path?.status === 'insufficient_evidence' ? (
+                      <div style={{ maxWidth: 460, color: '#46575D', fontSize: 14, lineHeight: 1.6 }}>
+                        {(detail.cold_path.reasons ?? []).map((reason) => (
+                          <div key={reason}>{reason}</div>
+                        ))}
+                      </div>
+                    ) : (
+                      <Button
+                        type="primary"
+                        onClick={() => {
+                          const crashStream = streams.find((s) => s.has_collision);
+                          if (crashStream) setSelectedId(crashStream.stream_id);
+                        }}
+                      >
+                        Mở hồ sơ có va chạm
+                      </Button>
+                    )}
                   </Empty>
                 </div>
               ) : (

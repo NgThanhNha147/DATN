@@ -17,10 +17,9 @@ import torch
 
 from src.calibration.hybrid_calibrator import VEHICLE_DIMENSIONS_VN, IntersectionCalibration
 from src.core.vram_guard import render_unicode_overlays_bgr
+from src.crash_forensics.cold_path import gate_collision_tracks
 from src.crash_forensics.differentiable_solver import (
     VehiclePhysicalBody,
-    run_counterfactual_what_if,
-    solve_collision_forensics_pytorch,
     torch_kudlich_slibar_step,
     torch_rollout_skid_trajectory,
 )
@@ -263,40 +262,27 @@ def _assemble_vn_intersection_stream(
         timestamps, frames_vehicles, known_impact_frame=impact_idx, crashed_pair=crashed_pair
     )
 
-    forensic_dict = None
-    what_if_dict = None
-    body_a = body_b = None
+    fps = round(1.0 / float(np.median(np.diff(timestamps))), 2)
+    cold = gate_collision_tracks(
+        frames_vehicles,
+        timestamps,
+        [incident.__dict__ for incident in incidents],
+        True,
+        fps,
+        stream_id,
+    )
+    forensic_dict = cold["forensics"]
+    what_if_dict = cold["what_if"]
     all_skids: List[List[Tuple[float, float]]] = []
     imp_xy: Optional[Tuple[float, float]] = None
-
-    if impact_idx is not None and crashed_pair is not None:
-        id_a, id_b = crashed_pair
-        ag_a = next(a for a in raw_agents if a["id"] == id_a)
-        ag_b = next(a for a in raw_agents if a["id"] == id_b)
-        da, db = VEHICLE_DIMENSIONS_VN[ag_a["cls"]], VEHICLE_DIMENSIONS_VN[ag_b["cls"]]
-
-        body_a = VehiclePhysicalBody(id_a, f"{ag_a.get('custom_label', da['label'])} #{id_a}", ag_a["cls"], da["mass"], da["length"], da["width"], da["height"])
-        body_b = VehiclePhysicalBody(id_b, f"{ag_b.get('custom_label', db['label'])} #{id_b}", ag_b["cls"], db["mass"], db["length"], db["width"], db["height"])
-
-        ka, kb = kin_map[id_a], kin_map[id_b]
-        xy_a = np.column_stack([ka.x_m, ka.y_m])
-        xy_b = np.column_stack([kb.x_m, kb.y_m])
-
-        f_res = solve_collision_forensics_pytorch(
-            body_a, body_b, timestamps, xy_a, ka.heading_rad, xy_b, kb.heading_rad, impact_idx
-        )
-        w_res = run_counterfactual_what_if(
-            body_a, body_b, f_res, timestamps, xy_a, ka.heading_rad, xy_b, kb.heading_rad,
-            speed_limit_kmh=50.0, early_brake_s=0.5,
-        )
-        forensic_dict = f_res.to_dict()
-        what_if_dict = w_res.to_dict()
-        all_skids = f_res.skid_marks_a + f_res.skid_marks_b
-        imp_xy = f_res.impact_point_xy
+    if forensic_dict is not None:
+        all_skids = list(forensic_dict.get("skid_marks_a") or []) + list(forensic_dict.get("skid_marks_b") or [])
+        point = forensic_dict.get("impact_point_xy")
+        if point is not None:
+            imp_xy = (float(point[0]), float(point[1]))
 
     # Xuất Video MP4 + Ảnh cắt bằng chứng hiện trường (Trước - Trong - Sau va chạm)
     output_dir.mkdir(parents=True, exist_ok=True)
-    fps = round(1.0 / float(np.median(np.diff(timestamps))), 2)
     video_path = output_dir / f"{stream_id}.mp4"
     writer = _create_browser_mp4_writer(video_path, fps, cal.image_width, cal.image_height)
 
@@ -333,18 +319,25 @@ def _assemble_vn_intersection_stream(
     writer.release()
 
     inc_dicts = [inc.__dict__ for inc in incidents]
-    rep = build_forensic_report(
-        stream_title=title_vi,
-        location_name=cal.location_name,
-        incidents=inc_dicts,
-        forensics=forensic_dict,
-        what_if=what_if_dict,
-        body_a_name=body_a.name if body_a else None,
-        body_b_name=body_b.name if body_b else None,
-        body_a_mass=body_a.mass_kg if body_a else None,
-        body_b_mass=body_b.mass_kg if body_b else None,
-        enable_vlm=False,
-    )
+    if cold["status"] == "insufficient_evidence" and cold["markdown"]:
+        report_markdown = cold["markdown"]
+        report_engine = "Cold-path evidence gate"
+    else:
+        name_a, name_b, mass_a, mass_b = _body_fields(frames_vehicles, cold["pair"])
+        rep = build_forensic_report(
+            stream_title=title_vi,
+            location_name=cal.location_name,
+            incidents=inc_dicts,
+            forensics=forensic_dict,
+            what_if=what_if_dict,
+            body_a_name=name_a,
+            body_b_name=name_b,
+            body_a_mass=mass_a,
+            body_b_mass=mass_b,
+            enable_vlm=False,
+        )
+        report_markdown = rep["markdown"]
+        report_engine = rep["engine_used"]
 
     bundle = {
         "stream_id": stream_id,
@@ -371,8 +364,16 @@ def _assemble_vn_intersection_stream(
         "incidents": inc_dicts,
         "forensics": forensic_dict,
         "what_if": what_if_dict,
-        "report_markdown": rep["markdown"],
-        "report_engine": rep["engine_used"],
+        "cold_path": {
+            "status": cold["status"],
+            "confidence": cold["confidence"],
+            "reasons": cold["reasons"],
+            "window": cold["window"],
+            "samurai": cold["samurai"],
+            "limitations": cold["limitations"] + ["Kịch bản mô phỏng nội bộ, không phải hiện trường."],
+        },
+        "report_markdown": report_markdown,
+        "report_engine": report_engine,
         "rrd_url": f"/media/rrd/{stream_id}.rrd",
     }
 
@@ -403,7 +404,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     # --- LUỒNG 1: Nút giao Phú Nhuận (TP.HCM) — Va chạm vuông góc T-Bone & Tái dựng Pháp y ---
     cal_pn = IntersectionCalibration(
         intersection_id="CAM-HCM-PHUNHUAN",
-        location_name="Ngã tư Phú Nhuận (Phan Đăng Lưu – Nguyễn Kiệm, TP.HCM)",
+        location_name="Kịch bản mô phỏng, không phải camera Phú Nhuận",
         origin_lat=10.79918,
         origin_lon=106.68028,
     )
@@ -445,7 +446,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     ]
     b_pn = _assemble_vn_intersection_stream(
         "cam_hcm_phunhuan",
-        "CAM-01 • Ngã tư Phú Nhuận, TP.HCM (Va chạm Giao cắt)",
+        "CAM-01 • Mô phỏng va chạm giao cắt",
         cal_pn,
         agents_pn,
         {101: gt_101, 202: gt_202, 303: gt_303, 304: gt_304},
@@ -459,7 +460,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     # --- LUỒNG 2: Nút giao Nguyễn Trãi – Khuất Duy Tiến (Hà Nội) — Ô tô ép làn va chạm Xe máy ---
     cal_hn = IntersectionCalibration(
         intersection_id="CAM-HN-KHUATDUYTIEN",
-        location_name="Nút giao Nguyễn Trãi – Khuất Duy Tiến, Hà Nội",
+        location_name="Kịch bản mô phỏng, không phải camera Khuất Duy Tiến",
         origin_lat=20.99338,
         origin_lon=105.80425,
     )
@@ -495,7 +496,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     gt_33 = np.column_stack([np.linspace(-25.0, 22.0, n), np.full(n, 2.5), np.zeros(n)])
     b_hn = _assemble_vn_intersection_stream(
         "cam_hn_khuatduytien",
-        "CAM-02 • Nguyễn Trãi – Khuất Duy Tiến, Hà Nội (Va chạm Ô tô – Xe máy)",
+        "CAM-02 • Mô phỏng va chạm ô tô và xe máy",
         cal_hn,
         [
             {"id": 11, "cls": "car", "custom_label": "Ô tô con"},
@@ -513,7 +514,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     # --- LUỒNG 3: Nút giao Hàng Xanh (TP.HCM) — Đàn xe máy chờ đèn đỏ + Cảnh báo sớm Near-Miss ---
     cal_hx = IntersectionCalibration(
         intersection_id="CAM-HCM-HANGXANH",
-        location_name="Ngã tư Hàng Xanh – Điện Biên Phủ, TP.HCM",
+        location_name="Kịch bản mô phỏng, không phải camera Hàng Xanh",
         origin_lat=10.80122,
         origin_lon=106.71142,
     )
@@ -541,7 +542,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
 
     b_hx = _assemble_vn_intersection_stream(
         "cam_hcm_hangxanh",
-        "CAM-03 • Ngã tư Hàng Xanh, TP.HCM (Giờ cao điểm & Suýt va chạm)",
+        "CAM-03 • Mô phỏng giờ cao điểm và suýt va",
         cal_hx,
         [
             {"id": 51, "cls": "car", "custom_label": "Ô tô Sedan"},
@@ -584,15 +585,18 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
             b_real = process_real_mp4_with_yolo_boosttrack(
                 video_path=real_vid,
                 stream_id="cam_real_yolo_gpu",
-                title_vi="CAM-04 • Video Thực Tế (YOLO11 + BoostTrack trên GTX 1650)",
+                title_vi="CAM-04 • Video mẫu ngoài, đo trên thiết bị hiện có",
                 output_dir=streams_dir,
                 max_frames=165,
             )
-            rep_real = build_forensic_report(
-                b_real["title"], b_real["location_name"], b_real["incidents"], None, None, enable_vlm=False
-            )
-            b_real["report_markdown"] = rep_real["markdown"]
-            b_real["report_engine"] = rep_real["engine_used"]
+            if b_real.get("cold_path", {}).get("status") == "insufficient_evidence" and b_real.get("report_markdown"):
+                b_real["report_engine"] = "Cold-path evidence gate"
+            else:
+                rep_real = build_forensic_report(
+                    b_real["title"], b_real["location_name"], b_real["incidents"], None, None, enable_vlm=False
+                )
+                b_real["report_markdown"] = rep_real["markdown"]
+                b_real["report_engine"] = rep_real["engine_used"]
             rrd_real = data_root / "rrd" / "cam_real_yolo_gpu.rrd"
             export_stream_to_rrd(b_real, rrd_real)
             b_real["rrd_url"] = "/media/rrd/cam_real_yolo_gpu.rrd"
@@ -603,3 +607,97 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
 
     catalog_file.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
     return catalog
+
+
+def _body_fields(frames, pair):
+    if not pair:
+        return None, None, None, None
+    found = {}
+    wanted = {int(pair[0]), int(pair[1])}
+    for frame in frames:
+        for vehicle in frame:
+            vehicle_id = int(vehicle["id"])
+            if vehicle_id in wanted and vehicle_id not in found:
+                found[vehicle_id] = vehicle
+        if len(found) == len(wanted):
+            break
+    first = found[int(pair[0])]
+    second = found[int(pair[1])]
+    mass_a = VEHICLE_DIMENSIONS_VN[first["cls"]]["mass"]
+    mass_b = VEHICLE_DIMENSIONS_VN[second["cls"]]["mass"]
+    return first.get("cls_label"), second.get("cls_label"), mass_a, mass_b
+
+
+def refresh_cached_demo_gates(catalog_path: Path) -> dict[str, str]:
+    """Apply the collision gate to the cached demo catalog without rendering video again."""
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    summary: dict[str, str] = {}
+    for bundle in catalog.values():
+        reliable = "Mô phỏng" in str(bundle.get("title", ""))
+        if not reliable:
+            reliable = bool((bundle.get("calibration") or {}).get("metric_reliable"))
+        cold = gate_collision_tracks(
+            bundle["frames"],
+            np.array(bundle["timestamps"], dtype=np.float64),
+            bundle.get("incidents") or [],
+            reliable,
+            float(bundle.get("fps") or 25.0),
+            bundle["stream_id"],
+        )
+        limitations = list(cold["limitations"])
+        if "Mô phỏng" in str(bundle.get("title", "")):
+            limitations.append("Kịch bản mô phỏng nội bộ, không phải hiện trường.")
+        bundle["cold_path"] = {
+            "status": cold["status"],
+            "confidence": cold["confidence"],
+            "reasons": cold["reasons"],
+            "window": cold["window"],
+            "samurai": cold["samurai"],
+            "limitations": limitations,
+        }
+        if cold["status"] == "accepted":
+            bundle["forensics"] = cold["forensics"]
+            bundle["what_if"] = cold["what_if"]
+            bundle["crashed_pair"] = cold["pair"]
+            bundle["impact_frame_idx"] = cold["impact_frame_idx"]
+            name_a, name_b, mass_a, mass_b = _body_fields(bundle["frames"], cold["pair"])
+            report = build_forensic_report(
+                bundle["title"],
+                bundle["location_name"],
+                bundle.get("incidents") or [],
+                cold["forensics"],
+                cold["what_if"],
+                body_a_name=name_a,
+                body_b_name=name_b,
+                body_a_mass=mass_a,
+                body_b_mass=mass_b,
+                enable_vlm=False,
+            )
+            bundle["report_markdown"] = report["markdown"]
+            bundle["report_engine"] = report["engine_used"]
+        elif cold["status"] == "insufficient_evidence":
+            bundle["forensics"] = None
+            bundle["what_if"] = None
+            bundle["report_markdown"] = cold["markdown"]
+            bundle["report_engine"] = "Cold-path evidence gate"
+        else:
+            bundle["forensics"] = None
+            bundle["what_if"] = None
+            report = build_forensic_report(
+                bundle["title"],
+                bundle["location_name"],
+                bundle.get("incidents") or [],
+                None,
+                None,
+                enable_vlm=False,
+            )
+            bundle["report_markdown"] = report["markdown"]
+            bundle["report_engine"] = report["engine_used"]
+        summary[bundle["stream_id"]] = cold["status"]
+    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+    return summary
+
+
+if __name__ == "__main__":
+    catalog_file = Path(__file__).resolve().parents[2] / "data" / "streams_catalog.json"
+    print(refresh_cached_demo_gates(catalog_file))
