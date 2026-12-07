@@ -145,44 +145,45 @@ export const ForensicScene3D: React.FC<ForensicSceneProps> = ({
       <div
         style={{
           position: 'absolute',
-          top: 12,
-          left: 12,
+          top: 16,
+          left: 16,
           zIndex: 10,
           display: 'flex',
-          gap: 6,
-          background: 'rgba(15, 23, 42, 0.85)',
-          padding: '5px 8px',
-          borderRadius: 8,
-          border: '1px solid #1e293b',
-          backdropFilter: 'blur(8px)',
+          alignItems: 'center',
+          gap: 10,
+          background: 'rgba(255, 255, 255, 0.88)',
+          padding: '8px 10px',
+          borderRadius: 14,
+          border: '1px solid rgba(255, 255, 255, 0.62)',
+          boxShadow: '0 12px 30px rgba(20, 32, 36, 0.16)',
+          backdropFilter: 'blur(12px)',
         }}
       >
-        {(
-          [
-            ['free', '🎥 Tự do 360°'],
-            ['cctv', '📹 Góc CCTV'],
-            ['driver_a', '🛞 Ghế lái Xe A'],
-            ['driver_b', '🛞 Ghế lái Xe B'],
-            ['bev', '📐 Chiếu bằng BEV'],
-          ] as [CameraPreset, string][]
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => setCamPreset(key)}
-            style={{
-              background: camPreset === key ? '#2563eb' : 'transparent',
-              color: camPreset === key ? '#ffffff' : '#cbd5e1',
-              border: '1px solid ' + (camPreset === key ? '#3b82f6' : '#334155'),
-              borderRadius: 6,
-              padding: '4px 9px',
-              fontSize: 11.5,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {label}
-          </button>
-        ))}
+        <span style={{ color: '#657277', fontSize: 13, fontWeight: 650 }}>Góc quan sát</span>
+        <select
+          aria-label="Góc quan sát hiện trường"
+          value={camPreset}
+          onChange={(event) => setCamPreset(event.target.value as CameraPreset)}
+          style={{
+            height: 36,
+            minWidth: 168,
+            padding: '0 34px 0 12px',
+            border: '1px solid #DCE2E3',
+            borderRadius: 10,
+            outline: 'none',
+            color: '#1F292D',
+            background: '#FFFFFF',
+            fontSize: 14,
+            fontWeight: 650,
+            cursor: 'pointer',
+          }}
+        >
+          <option value="free">Tự do 360°</option>
+          <option value="cctv">Góc camera CCTV</option>
+          <option value="driver_a">Góc nhìn tài xế A</option>
+          <option value="driver_b">Góc nhìn tài xế B</option>
+          <option value="bev">Chiếu bằng hiện trường</option>
+        </select>
       </div>
 
       <Canvas shadows dpr={[1, 2]}>

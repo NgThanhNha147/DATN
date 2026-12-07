@@ -11,7 +11,7 @@ interface ChartProps {
 
 /**
  * Biểu đồ Động học & Trường Rủi ro bằng Apache ECharts:
- * Thiết kế nền tối đồng bộ, chú thích nằm gọn trên đỉnh (tuyệt đối không che khuất đường cong biểu đồ),
+ * Thiết kế nền sáng trung tính, chú thích nằm gọn trên đỉnh (không che khuất đường cong biểu đồ),
  * có vạch con trỏ thời gian chạy đồng bộ theo từng khung hình Video & 3D.
  */
 export const KinematicsCharts: React.FC<ChartProps> = ({
@@ -78,12 +78,12 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           data: seriesBundle.rtsSpeed,
           smooth: false,
           showSymbol: false,
-          lineStyle: { width: 2.5, color: '#f87171' },
-          itemStyle: { color: '#f87171' },
+          lineStyle: { width: 2.5, color: '#B94A48' },
+          itemStyle: { color: '#B94A48' },
           markLine: {
             symbol: 'none',
             animation: false,
-            lineStyle: { color: '#facc15', width: 1.5, type: 'dashed' },
+            lineStyle: { color: '#B47A3C', width: 1.5, type: 'dashed' },
             label: { show: false },
             data: [{ xAxis: curLabel }],
           },
@@ -94,8 +94,8 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           data: seriesBundle.naiveSpeed,
           smooth: true,
           showSymbol: false,
-          lineStyle: { width: 1.5, type: 'dotted', color: '#94a3b8' },
-          itemStyle: { color: '#94a3b8' },
+          lineStyle: { width: 1.5, type: 'dotted', color: '#879398' },
+          itemStyle: { color: '#879398' },
         },
       ];
 
@@ -106,8 +106,8 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           data: seriesBundle.whatIfSpeed,
           smooth: false,
           showSymbol: false,
-          lineStyle: { width: 2.2, color: '#22d3ee' },
-          itemStyle: { color: '#22d3ee' },
+          lineStyle: { width: 2.2, color: '#4F8793' },
+          itemStyle: { color: '#4F8793' },
         });
       }
 
@@ -116,14 +116,14 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           backgroundColor: 'transparent',
           tooltip: {
             trigger: 'axis',
-            backgroundColor: '#0f172a',
-            borderColor: '#334155',
-            textStyle: { color: '#f1f5f9', fontSize: 12 },
+            backgroundColor: 'rgba(255,255,255,0.96)',
+            borderColor: '#DCE2E3',
+            textStyle: { color: '#1F292D', fontSize: 13 },
           },
           legend: {
             top: 2,
             left: 'center',
-            textStyle: { color: '#cbd5e1', fontSize: 10.5 },
+            textStyle: { color: '#526167', fontSize: 12 },
             itemWidth: 12,
             itemHeight: 8,
           },
@@ -131,13 +131,13 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           xAxis: {
             type: 'category',
             data: seriesBundle.times,
-            axisLabel: { color: '#94a3b8', fontSize: 10 },
-            axisLine: { lineStyle: { color: '#334155' } },
+            axisLabel: { color: '#758186', fontSize: 11 },
+            axisLine: { lineStyle: { color: '#D5DDDF' } },
           },
           yAxis: {
             type: 'value',
-            axisLabel: { color: '#94a3b8', fontSize: 10, formatter: '{value}' },
-            splitLine: { lineStyle: { color: '#1e293b' } },
+            axisLabel: { color: '#758186', fontSize: 11, formatter: '{value}' },
+            splitLine: { lineStyle: { color: '#E9EDEE' } },
           },
           series,
         },
@@ -149,29 +149,29 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
           backgroundColor: 'transparent',
           tooltip: {
             trigger: 'axis',
-            backgroundColor: '#0f172a',
-            borderColor: '#334155',
-            textStyle: { color: '#f1f5f9', fontSize: 12 },
+            backgroundColor: 'rgba(255,255,255,0.96)',
+            borderColor: '#DCE2E3',
+            textStyle: { color: '#1F292D', fontSize: 13 },
           },
           legend: {
             top: 2,
             left: 'center',
-            textStyle: { color: '#cbd5e1', fontSize: 11 },
+            textStyle: { color: '#526167', fontSize: 12 },
             itemWidth: 14,
           },
           grid: { top: 34, left: 42, right: 16, bottom: 26 },
           xAxis: {
             type: 'category',
             data: seriesBundle.times,
-            axisLabel: { color: '#94a3b8', fontSize: 10.5 },
-            axisLine: { lineStyle: { color: '#334155' } },
+            axisLabel: { color: '#758186', fontSize: 11 },
+            axisLine: { lineStyle: { color: '#D5DDDF' } },
           },
           yAxis: {
             type: 'value',
             min: 0,
             max: 1.05,
-            axisLabel: { color: '#94a3b8', fontSize: 10.5 },
-            splitLine: { lineStyle: { color: '#1e293b' } },
+            axisLabel: { color: '#758186', fontSize: 11 },
+            splitLine: { lineStyle: { color: '#E9EDEE' } },
           },
           series: [
             {
@@ -182,29 +182,29 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
               showSymbol: false,
               areaStyle: {
                 color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: 'rgba(245, 158, 11, 0.42)' },
-                  { offset: 1, color: 'rgba(245, 158, 11, 0.02)' },
+                  { offset: 0, color: 'rgba(180, 122, 60, 0.30)' },
+                  { offset: 1, color: 'rgba(180, 122, 60, 0.02)' },
                 ]),
               },
-              lineStyle: { width: 2.4, color: '#f59e0b' },
-              itemStyle: { color: '#f59e0b' },
+              lineStyle: { width: 2.4, color: '#B47A3C' },
+              itemStyle: { color: '#B47A3C' },
               markLine: {
                 symbol: 'none',
                 animation: false,
                 data: [
                   {
                     yAxis: 0.62,
-                    lineStyle: { color: '#ef4444', width: 1.3, type: 'dashed' },
+                    lineStyle: { color: '#B94A48', width: 1.3, type: 'dashed' },
                     label: {
                       position: 'insideEndTop',
                       formatter: 'Ngưỡng 0.62',
-                      color: '#fca5a5',
-                      fontSize: 10,
+                      color: '#9B3E3C',
+                      fontSize: 11,
                     },
                   },
                   {
                     xAxis: curLabel,
-                    lineStyle: { color: '#facc15', width: 1.5, type: 'dashed' },
+                    lineStyle: { color: '#B47A3C', width: 1.5, type: 'dashed' },
                     label: { show: false },
                   },
                 ],

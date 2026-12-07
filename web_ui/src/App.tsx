@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   ConfigProvider,
+  Drawer,
   Empty,
   Progress,
   Segmented,
@@ -16,10 +17,10 @@ import {
   Tooltip,
   Upload,
   message,
-  theme,
 } from 'antd';
 import {
   AlertOutlined,
+  BarChartOutlined,
   CaretRightOutlined,
   CompassOutlined,
   FileSearchOutlined,
@@ -30,10 +31,19 @@ import {
   VideoCameraOutlined,
 } from '@ant-design/icons';
 import { BenchmarkData, IncidentRecord, StreamDetail, StreamSummary } from './types';
-import { UrbanMapTwin } from './components/UrbanMapTwin';
-import { ForensicScene3D } from './components/ForensicScene3D';
-import { KinematicsCharts } from './components/KinematicsCharts';
-import { ReportAndBenchmarks } from './components/ReportAndBenchmarks';
+const UrbanMapTwin = React.lazy(() =>
+  import('./components/UrbanMapTwin').then((module) => ({ default: module.UrbanMapTwin })),
+);
+const ForensicScene3D = React.lazy(() =>
+  import('./components/ForensicScene3D').then((module) => ({ default: module.ForensicScene3D })),
+);
+const KinematicsCharts = React.lazy(() =>
+  import('./components/KinematicsCharts').then((module) => ({ default: module.KinematicsCharts })),
+);
+const ReportAndBenchmarks = React.lazy(() =>
+  import('./components/ReportAndBenchmarks').then((module) => ({ default: module.ReportAndBenchmarks })),
+);
+import { showroomTheme } from './theme';
 
 type WorkspaceTab = 'monitoring' | 'forensics' | 'report';
 
@@ -49,6 +59,7 @@ export const App: React.FC = () => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [frameIdx, setFrameIdx] = useState<number>(0);
   const [uploading, setUploading] = useState<boolean>(false);
+  const [showAnalytics, setShowAnalytics] = useState<boolean>(false);
 
   // Điều khiển riêng cho Phòng Pháp y 3D (Chỉ xuất hiện trong Không gian 2!)
   const [whatIfSpeed, setWhatIfSpeed] = useState<number>(50);
@@ -174,70 +185,30 @@ export const App: React.FC = () => {
   const hasCollision = Boolean(detail?.forensics);
 
   return (
-    <ConfigProvider
-      theme={{
-        algorithm: theme.darkAlgorithm,
-        token: {
-          colorPrimary: '#2563eb',
-          colorBgBase: '#090d16',
-          colorBgContainer: '#111827',
-          borderRadius: 8,
-          fontFamily: "'Segoe UI', system-ui, -apple-system, sans-serif",
-        },
-      }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', background: '#090d16' }}>
+    <ConfigProvider theme={showroomTheme}>
+      <div className="vf-app">
         {/* THANH ĐIỀU HƯỚNG HỆ THỐNG ĐỒNG NHẤT (0% lạc quẻ, không bày nút bài mẫu) */}
-        <header
-          style={{
-            height: 54,
-            background: '#0f172a',
-            borderBottom: '1px solid #1e293b',
-            padding: '0 14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', flexShrink: 0 }}>
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 7,
-                  background: 'linear-gradient(135deg, #2563eb, #06b6d4)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontWeight: 800,
-                  color: '#fff',
-                  fontSize: 13,
-                }}
-              >
-                VF
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 13.5, color: '#f8fafc', lineHeight: 1.15 }}>
-                  V-ForensicTwin
-                </div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>ĐATN 2026 • Thanh Nhã</div>
-              </div>
+        <header className="vf-topbar">
+          <div className="vf-brand">
+            <div className="vf-brand-mark">VF</div>
+            <div>
+              <div className="vf-brand-title">V-ForensicTwin</div>
+              <div className="vf-brand-subtitle">An toàn giao thông & pháp y số</div>
             </div>
+          </div>
 
+          <div className="vf-topbar-tools">
             <Select
-              style={{ width: 325 }}
+              style={{ width: 360 }}
               value={selectedId}
               onChange={(val) => setSelectedId(val)}
-              placeholder="Chọn nguồn luồng Camera giám sát..."
+              placeholder="Chọn nguồn camera hoặc hồ sơ"
               options={streams.map((s) => ({
                 value: s.stream_id,
                 label: (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      <VideoCameraOutlined style={{ marginRight: 6, color: '#60a5fa' }} />
+                      <VideoCameraOutlined style={{ marginRight: 8, color: '#476C78' }} />
                       {s.title}
                     </span>
                     {s.has_collision ? (
@@ -265,7 +236,7 @@ export const App: React.FC = () => {
                 const formData = new FormData();
                 formData.append('file', file);
                 setUploading(true);
-                message.loading({ content: 'Đang chạy YOLO11 + BoostTrack trên GPU GTX 1650...', key: 'up', duration: 0 });
+                message.loading({ content: 'Đang phân tích video và khôi phục quỹ đạo...', key: 'up', duration: 0 });
                 fetch('/api/upload-mp4', { method: 'POST', body: formData })
                   .then((r) => r.json())
                   .then((res) => {
@@ -278,7 +249,7 @@ export const App: React.FC = () => {
               }}
             >
               <Button icon={<UploadOutlined />} loading={uploading} size="middle">
-                Tải Video (.MP4)
+                Phân tích video
               </Button>
             </Upload>
           </div>
@@ -286,7 +257,7 @@ export const App: React.FC = () => {
           {/* 3 KHÔNG GIAN NGHIỆP VỤ THEO NGỮ CẢNH */}
           <Segmented
             size="middle"
-            style={{ flexShrink: 0 }}
+            className="vf-workspace-switch"
             value={activeTab}
             onChange={(v) => setActiveTab(v as WorkspaceTab)}
             options={[
@@ -295,7 +266,7 @@ export const App: React.FC = () => {
                 label: (
                   <Space size={5}>
                     <CompassOutlined />
-                    <span>1. Giám Sát 3D</span>
+                    <span>Giám sát</span>
                   </Space>
                 ),
               },
@@ -303,8 +274,8 @@ export const App: React.FC = () => {
                 value: 'forensics',
                 label: (
                   <Space size={5}>
-                    <AlertOutlined style={{ color: hasCollision ? '#f87171' : undefined }} />
-                    <span>2. Pháp Y Va Chạm 3D</span>
+                    <AlertOutlined style={{ color: hasCollision ? '#B94A48' : undefined }} />
+                    <span>Pháp y</span>
                     {hasCollision && <Badge status="error" />}
                   </Space>
                 ),
@@ -314,7 +285,7 @@ export const App: React.FC = () => {
                 label: (
                   <Space size={5}>
                     <FileSearchOutlined />
-                    <span>3. Biên Bản & Thực Nghiệm</span>
+                    <span>Hồ sơ</span>
                   </Space>
                 ),
               },
@@ -323,31 +294,27 @@ export const App: React.FC = () => {
         </header>
 
         {/* PHẦN THÂN CHÍNH */}
-        <main style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <main className="vf-main">
           {!detail ? (
             <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Progress type="circle" percent={75} status="active" />
             </div>
           ) : activeTab === 'report' ? (
-            <ReportAndBenchmarks stream={detail} benchmarks={benchmarks} />
+            <React.Suspense fallback={<div className="vf-loading-panel">Đang mở hồ sơ…</div>}>
+              <ReportAndBenchmarks stream={detail} benchmarks={benchmarks} />
+            </React.Suspense>
           ) : activeTab === 'monitoring' ? (
             /* ================= KHÔNG GIAN 1: TRUNG TÂM GIÁM SÁT & BẢN ĐỒ SỐ 3D ================= */
-            <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+            <div className="vf-monitoring">
               {/* Khung trái + giữa: Chia đôi cân đối Video CCTV Thực tế & Bản đồ Số Đô thị 3D */}
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: 10, overflow: 'hidden' }}>
+              <div className="vf-monitoring-stage">
+                <div className="vf-media-grid">
                   {/* Ô Trái: Video Giám sát */}
-                  <div
-                    style={{
-                      background: '#05080f',
-                      borderRadius: 10,
-                      border: '1px solid #1e293b',
-                      overflow: 'hidden',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      position: 'relative',
-                    }}
-                  >
+                  <div className="vf-media-card">
+                    <div className="vf-media-label">
+                      <VideoCameraOutlined />
+                      Camera hiện trường
+                    </div>
                     <video
                       ref={videoRef}
                       src={detail.video_url}
@@ -367,58 +334,30 @@ export const App: React.FC = () => {
                   </div>
 
                   {/* Ô Phải: Bản đồ Số Đô thị GIS 3D (MapLibre GL + deck.gl) */}
-                  <div
-                    style={{
-                      background: '#0b0f19',
-                      borderRadius: 10,
-                      border: '1px solid #1e293b',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <UrbanMapTwin stream={detail} frameIdx={frameIdx} />
+                  <div className="vf-media-card">
+                    <React.Suspense fallback={<div className="vf-loading-panel">Đang mở bản đồ…</div>}>
+                      <UrbanMapTwin stream={detail} frameIdx={frameIdx} />
+                    </React.Suspense>
                   </div>
-                </div>
-
-                {/* Dải Đồ thị Giám sát Trực tiếp gọn thoáng dưới đáy (Không bị đè Legend) */}
-                <div
-                  style={{
-                    height: 195,
-                    margin: '0 10px 10px',
-                    background: '#111827',
-                    borderRadius: 10,
-                    border: '1px solid #1e293b',
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    padding: '4px 8px',
-                  }}
-                >
-                  <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="risk" height={182} />
-                  <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="speed" height={182} />
                 </div>
               </div>
 
               {/* Cột Phải (310px): Nhật ký Sự kiện Tự động Phát hiện trên Dòng thời gian */}
-              <aside
-                style={{
-                  width: 320,
-                  background: '#0f172a',
-                  borderLeft: '1px solid #1e293b',
-                  padding: 12,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 10,
-                  overflowY: 'auto',
-                }}
-              >
-                <div style={{ fontWeight: 700, fontSize: 13, color: '#e2e8f0' }}>
-                  Sự Kiện Xung Đột Phát Hiện Tự Động ({detail.incidents.length})
+              <aside className="vf-event-panel">
+                <div>
+                  <h2 className="vf-panel-heading">Sự kiện gần đây</h2>
+                  <div className="vf-panel-caption">
+                    {detail.incidents.length > 0
+                      ? `${detail.incidents.length} tình huống cần xem lại`
+                      : 'Luồng đang vận hành ổn định'}
+                  </div>
                 </div>
 
                 {detail.incidents.length === 0 ? (
-                  <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
+                  <Card size="small" className="vf-event-card">
                     <Tag color="success">Lưu thông an toàn</Tag>
-                    <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 6 }}>
-                      Không phát hiện xung đột vượt ngưỡng rủi ro DRPF (0.62) trong luồng này.
+                    <div style={{ fontSize: 14, color: '#657277', marginTop: 8, lineHeight: 1.55 }}>
+                      Chưa ghi nhận tình huống cần điều tra trong đoạn video này.
                     </div>
                   </Card>
                 ) : (
@@ -430,24 +369,21 @@ export const App: React.FC = () => {
                         size="small"
                         hoverable
                         onClick={() => seekToTime(inc.timestamp_s)}
-                        style={{
-                          background: isCrash ? 'rgba(127, 29, 29, 0.22)' : '#111827',
-                          borderColor: isCrash ? '#ef4444' : '#f59e0b',
-                        }}
+                        className={`vf-event-card ${isCrash ? 'vf-event-card--danger' : ''}`}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
                           <Tag color={isCrash ? 'error' : 'warning'}>
                             {isCrash ? 'VA CHẠM CƠ HỌC' : 'SUÝT VA CHẠM'}
                           </Tag>
-                          <span style={{ fontSize: 12, color: '#cbd5e1', fontWeight: 600 }}>
-                            t = {inc.timestamp_s.toFixed(2)}s
+                          <span style={{ fontSize: 13, color: '#657277', fontWeight: 650 }}>
+                            {inc.timestamp_s.toFixed(2)} giây
                           </span>
                         </div>
-                        <div style={{ fontSize: 12.5, color: '#f1f5f9', marginBottom: 8 }}>
+                        <div style={{ fontSize: 14, color: '#1F292D', lineHeight: 1.5, marginBottom: 8 }}>
                           {inc.summary_vi}
                         </div>
-                        <div style={{ fontSize: 11.5, color: '#94a3b8', marginBottom: isCrash ? 10 : 0 }}>
-                          Đỉnh DRPF: <b style={{ color: '#fbbf24' }}>{inc.peak_drpf}</b>
+                        <div style={{ fontSize: 13, color: '#657277', marginBottom: isCrash ? 12 : 0 }}>
+                          Mức rủi ro: <b style={{ color: '#B47A3C' }}>{inc.peak_drpf}</b>
                           {inc.min_mttc_s !== null && ` • MTTC: ${inc.min_mttc_s}s`}
                         </div>
                         {isCrash && (
@@ -462,7 +398,7 @@ export const App: React.FC = () => {
                               setActiveTab('forensics');
                             }}
                           >
-                            Điều tra tại Phòng Pháp y 3D →
+                            Mở hồ sơ điều tra
                           </Button>
                         )}
                       </Card>
@@ -470,33 +406,25 @@ export const App: React.FC = () => {
                   })
                 )}
 
-                <Card size="small" style={{ marginTop: 'auto', background: '#111827', borderColor: '#1e293b' }}>
-                  <div style={{ fontSize: 11.5, color: '#94a3b8', lineHeight: 1.6 }}>
-                    <div>
-                      <b style={{ color: '#10b981' }}>● Xanh lá:</b> Lưu thông an toàn
-                    </div>
-                    <div>
-                      <b style={{ color: '#38bdf8' }}>● Xanh dương:</b> Chờ đèn đỏ sát nhau (0% báo giả)
-                    </div>
-                    <div>
-                      <b style={{ color: '#f59e0b' }}>● Vàng cam:</b> Xung đột suýt đâm (Near-Miss)
-                    </div>
-                    <div>
-                      <b style={{ color: '#ef4444' }}>● Đỏ khóa cứng:</b> Phương tiện tai nạn & hậu tai nạn
-                    </div>
-                  </div>
-                </Card>
+                <Button
+                  className="vf-analytics-trigger"
+                  icon={<BarChartOutlined />}
+                  onClick={() => setShowAnalytics(true)}
+                  block
+                >
+                  Mở phân tích chi tiết
+                </Button>
               </aside>
             </div>
           ) : (
             /* ================= KHÔNG GIAN 2: PHÒNG TÁI DỰNG PHÁP Y VA CHẠM 3D & WHAT-IF ================= */
-            <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+            <div className="vf-forensics">
               {!detail.forensics ? (
                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Empty
                     description={
-                      <span style={{ color: '#94a3b8' }}>
-                        Luồng giám sát hiện tại chỉ có lưu thông thường / Near-Miss, không có sự kiện Va chạm cơ học cần tái dựng pháp y.
+                      <span style={{ color: '#657277' }}>
+                        Luồng hiện tại không có sự kiện va chạm cần tái dựng.
                       </span>
                     }
                   >
@@ -507,14 +435,15 @@ export const App: React.FC = () => {
                         if (crashStream) setSelectedId(crashStream.stream_id);
                       }}
                     >
-                      Chuyển sang Hồ sơ Có Va chạm để Điều tra 3D
+                      Mở hồ sơ có va chạm
                     </Button>
                   </Empty>
                 </div>
               ) : (
                 <>
                   {/* Sân khấu Pháp y 3D Chi tiết Cao (67% bên trái) */}
-                  <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+                  <div className="vf-forensic-stage">
+                    <React.Suspense fallback={<div className="vf-loading-panel">Đang dựng hiện trường…</div>}>
                     <ForensicScene3D
                       stream={detail}
                       frameIdx={frameIdx}
@@ -522,6 +451,7 @@ export const App: React.FC = () => {
                       showCameraFrustum={showFrustum}
                       showWhatIfGhost={showGhost}
                     />
+                    </React.Suspense>
 
                     {/* Cụm nút Nhảy Nhanh Tới 3 Mốc Pháp Y Quan Trọng Nhất */}
                     <div
@@ -532,10 +462,12 @@ export const App: React.FC = () => {
                         transform: 'translateX(-50%)',
                         display: 'flex',
                         gap: 8,
-                        background: 'rgba(15, 23, 42, 0.9)',
-                        padding: '6px 12px',
-                        borderRadius: 8,
-                        border: '1px solid #334155',
+                        background: 'rgba(255, 255, 255, 0.88)',
+                        padding: '8px 10px',
+                        borderRadius: 14,
+                        border: '1px solid rgba(225, 230, 231, 0.9)',
+                        boxShadow: '0 12px 30px rgba(20, 32, 36, 0.14)',
+                        backdropFilter: 'blur(12px)',
                       }}
                     >
                       <Button
@@ -545,7 +477,7 @@ export const App: React.FC = () => {
                           seekToTime(Math.max(0, detail.forensics!.impact_time_s - 1.2));
                         }}
                       >
-                        ⏪ Trước lúc đâm (-1.2s)
+                        Trước va chạm
                       </Button>
                       <Button
                         size="small"
@@ -556,7 +488,7 @@ export const App: React.FC = () => {
                           seekToTime(detail.forensics!.impact_time_s);
                         }}
                       >
-                        💥 Đúng Điểm Va Chạm ({detail.forensics.impact_time_s}s)
+                        Điểm va chạm
                       </Button>
                       <Button
                         size="small"
@@ -565,57 +497,46 @@ export const App: React.FC = () => {
                           seekToTime(detail.duration_s);
                         }}
                       >
-                        ⏹ Vị trí Văng Dừng Cuối
+                        Vị trí dừng
                       </Button>
                     </div>
                   </div>
 
                   {/* Ngăn Inspector Điều Tra Pháp Y & Mô Phỏng Nhân Quả What-If (33% bên phải — ĐÚNG NGỮ CẢNH!) */}
-                  <aside
-                    style={{
-                      width: 410,
-                      background: '#0f172a',
-                      borderLeft: '1px solid #1e293b',
-                      padding: '10px 14px',
-                      overflowY: 'auto',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
+                  <aside className="vf-inspector">
                     <Tabs
                       size="small"
                       items={[
                         {
                           key: 'inspector',
-                          label: 'Thông Số & What-If',
+                          label: 'Tóm tắt & What-If',
                           children: (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                               {/* 4 Thẻ KPI Vật lý Khôi phục */}
-                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                                <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
-                                  <div style={{ fontSize: 11, color: '#94a3b8' }}>Vận tốc trước đâm (Xe A / B)</div>
-                                  <div style={{ fontSize: 17, fontWeight: 700, color: '#f87171' }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                                <Card size="small" className="vf-kpi-card">
+                                  <div style={{ fontSize: 13, color: '#657277' }}>Vận tốc trước va chạm</div>
+                                  <div style={{ fontSize: 20, fontWeight: 750, color: '#B94A48', marginTop: 4 }}>
                                     {detail.forensics.pre_speed_a_kmh} / {detail.forensics.pre_speed_b_kmh}{' '}
-                                    <span style={{ fontSize: 11, fontWeight: 400 }}>km/h</span>
+                                    <span style={{ fontSize: 12, fontWeight: 500 }}>km/h</span>
                                   </div>
                                 </Card>
-                                <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
-                                  <div style={{ fontSize: 11, color: '#94a3b8' }}>Độ giật vận tốc Δv (Xe A / B)</div>
-                                  <div style={{ fontSize: 17, fontWeight: 700, color: '#fbbf24' }}>
+                                <Card size="small" className="vf-kpi-card">
+                                  <div style={{ fontSize: 13, color: '#657277' }}>Biến thiên vận tốc Δv</div>
+                                  <div style={{ fontSize: 20, fontWeight: 750, color: '#B47A3C', marginTop: 4 }}>
                                     {detail.forensics.delta_v_a_kmh} / {detail.forensics.delta_v_b_kmh}{' '}
-                                    <span style={{ fontSize: 11, fontWeight: 400 }}>km/h</span>
+                                    <span style={{ fontSize: 12, fontWeight: 500 }}>km/h</span>
                                   </div>
                                 </Card>
-                                <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
-                                  <div style={{ fontSize: 11, color: '#94a3b8' }}>Năng lượng biến dạng E_crush</div>
-                                  <div style={{ fontSize: 16, fontWeight: 700, color: '#e2e8f0' }}>
+                                <Card size="small" className="vf-kpi-card">
+                                  <div style={{ fontSize: 13, color: '#657277' }}>Năng lượng biến dạng</div>
+                                  <div style={{ fontSize: 18, fontWeight: 750, color: '#1F292D', marginTop: 4 }}>
                                     {detail.forensics.crush_energy_kj} kJ • μ={detail.forensics.tire_friction_mu}
                                   </div>
                                 </Card>
-                                <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
-                                  <div style={{ fontSize: 11, color: '#94a3b8' }}>Hướng xung lực PDOF & RMSE</div>
-                                  <div style={{ fontSize: 16, fontWeight: 700, color: '#34d399' }}>
+                                <Card size="small" className="vf-kpi-card">
+                                  <div style={{ fontSize: 13, color: '#657277' }}>Hướng lực & độ khớp</div>
+                                  <div style={{ fontSize: 18, fontWeight: 750, color: '#3F7D68', marginTop: 4 }}>
                                     {detail.forensics.pdof_a_deg}° • {detail.forensics.trajectory_rmse_m}m
                                   </div>
                                 </Card>
@@ -625,14 +546,14 @@ export const App: React.FC = () => {
                               <Card
                                 size="small"
                                 title={
-                                  <span style={{ color: '#22d3ee', fontSize: 13 }}>
-                                    Mô Phỏng Phản Thực Tế Nhân Quả ("What-If")
+                                  <span style={{ color: '#314F59', fontSize: 15 }}>
+                                    Mô phỏng giả định
                                   </span>
                                 }
-                                style={{ background: '#0b192c', borderColor: '#0e7490' }}
+                                className="vf-whatif-card"
                               >
-                                <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 4 }}>
-                                  Giả sử Xe A tuân thủ tốc độ tối đa: <b>{whatIfSpeed} km/h</b>
+                                <div style={{ fontSize: 14, color: '#46575D', marginBottom: 4 }}>
+                                  Tốc độ giới hạn của xe A: <b>{whatIfSpeed} km/h</b>
                                 </div>
                                 <Slider
                                   min={30}
@@ -642,8 +563,8 @@ export const App: React.FC = () => {
                                   onChange={(val) => setWhatIfSpeed(val)}
                                 />
 
-                                <div style={{ fontSize: 12, color: '#cbd5e1', marginBottom: 4 }}>
-                                  Giả sử phản ứng đạp phanh sớm hơn: <b>{whatIfBrake.toFixed(2)} giây</b>
+                                <div style={{ fontSize: 14, color: '#46575D', marginBottom: 4 }}>
+                                  Phản ứng phanh sớm hơn: <b>{whatIfBrake.toFixed(2)} giây</b>
                                 </div>
                                 <Slider
                                   min={0}
@@ -659,9 +580,9 @@ export const App: React.FC = () => {
                                   loading={solvingWhatIf}
                                   block
                                   onClick={handleRunWhatIf}
-                                  style={{ background: '#0891b2', marginTop: 4 }}
+                                  style={{ marginTop: 6 }}
                                 >
-                                  Tính Toán Lại Phương Trình Vật Lý 200 Hz
+                                  Chạy lại mô phỏng
                                 </Button>
 
                                 {detail.what_if && (
@@ -675,18 +596,19 @@ export const App: React.FC = () => {
                                         : 'rgba(245, 158, 11, 0.16)',
                                       border:
                                         '1px solid ' +
-                                        (detail.what_if.collision_avoided ? '#10b981' : '#f59e0b'),
-                                      fontSize: 12,
+                                        (detail.what_if.collision_avoided ? '#8DB7A7' : '#D7B180'),
+                                      fontSize: 13,
+                                      lineHeight: 1.5,
                                     }}
                                   >
                                     {detail.what_if.collision_avoided ? (
-                                      <span style={{ color: '#6ee7b7', fontWeight: 600 }}>
-                                        ✓ TRÁNH ĐƯỢC 100% VA CHẠM — Xe dừng an toàn cách vùng giao cắt{' '}
+                                      <span style={{ color: '#2F6755', fontWeight: 650 }}>
+                                        Tránh được va chạm — xe dừng cách vùng giao cắt{' '}
                                         {detail.what_if.min_clearance_m} mét!
                                       </span>
                                     ) : (
-                                      <span style={{ color: '#fcd34d', fontWeight: 600 }}>
-                                        ⚡ Vẫn chạm nhẹ nhưng giảm {detail.what_if.severity_reduction_pct}% xung lực Δv (còn {detail.what_if.residual_delta_v_a_kmh} km/h).
+                                      <span style={{ color: '#8D5C2D', fontWeight: 650 }}>
+                                        Vẫn còn va chạm, mức Δv giảm {detail.what_if.severity_reduction_pct}% (còn {detail.what_if.residual_delta_v_a_kmh} km/h).
                                       </span>
                                     )}
                                   </div>
@@ -694,41 +616,43 @@ export const App: React.FC = () => {
                               </Card>
 
                               {/* Công tắc bật/tắt Lớp hỗ trợ Pháp y trên Sân khấu 3D */}
-                              <Card size="small" title="Lớp Hiển Thị Kỹ Thuật 3D" style={{ background: '#111827', borderColor: '#1e293b' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
+                              <Card size="small" title="Lớp hiển thị" className="vf-kpi-card">
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span>Hiển thị bản sao giả định What-If (Xanh ngọc)</span>
+                                    <span>Bản sao giả định</span>
                                     <Switch size="small" checked={showGhost} onChange={setShowGhost} />
                                   </div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span>Đường kiểm tra tầm nhìn tài xế (Sightline)</span>
+                                    <span>Tầm nhìn tài xế</span>
                                     <Switch size="small" checked={showSightline} onChange={setShowSightline} />
                                   </div>
                                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <span>Chóp tia chiếu Camera CCTV (Frustum)</span>
+                                    <span>Chóp chiếu camera</span>
                                     <Switch size="small" checked={showFrustum} onChange={setShowFrustum} />
                                   </div>
                                 </div>
                               </Card>
 
                               <Button block onClick={() => setActiveTab('report')}>
-                                Mở Xem Biên Bản Giám Định Hoàn Chỉnh →
+                                Mở biên bản đầy đủ
                               </Button>
                             </div>
                           ),
                         },
                         {
                           key: 'charts',
-                          label: 'Đồ Thị Động Học',
+                          label: 'Động học',
                           children: (
+                            <React.Suspense fallback={<div className="vf-loading-panel">Đang mở biểu đồ…</div>}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                              <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
+                              <Card size="small" className="vf-kpi-card">
                                 <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="speed" height={225} />
                               </Card>
-                              <Card size="small" style={{ background: '#111827', borderColor: '#1e293b' }}>
+                              <Card size="small" className="vf-kpi-card">
                                 <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="risk" height={215} />
                               </Card>
                             </div>
+                            </React.Suspense>
                           ),
                         },
                       ]}
@@ -740,20 +664,32 @@ export const App: React.FC = () => {
           )}
         </main>
 
+        <Drawer
+          title="Phân tích động học & rủi ro"
+          placement="bottom"
+          height="52vh"
+          open={showAnalytics}
+          onClose={() => setShowAnalytics(false)}
+          className="vf-analytics-drawer"
+          destroyOnClose
+        >
+          {detail && (
+            <React.Suspense fallback={<div className="vf-loading-panel">Đang mở phân tích…</div>}>
+            <div className="vf-analytics-grid">
+              <div className="vf-chart-card">
+                <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="risk" height={300} />
+              </div>
+              <div className="vf-chart-card">
+                <KinematicsCharts stream={detail} frameIdx={frameIdx} mode="speed" height={300} />
+              </div>
+            </div>
+            </React.Suspense>
+          )}
+        </Drawer>
+
         {/* THANH TIMELINE ĐIỀU KHIỂN THỜI GIAN ĐỒNG BỘ CHUNG CHO KHÔNG GIAN 1 & 2 */}
         {detail && activeTab !== 'report' && (
-          <footer
-            style={{
-              height: 48,
-              background: '#0f172a',
-              borderTop: '1px solid #1e293b',
-              padding: '0 18px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 14,
-              flexShrink: 0,
-            }}
-          >
+          <footer className="vf-playback">
             <Space size={6}>
               <Tooltip title="Về đầu luồng">
                 <Button
@@ -775,7 +711,7 @@ export const App: React.FC = () => {
               </Button>
             </Space>
 
-            <span style={{ fontSize: 12, fontFamily: 'Consolas, monospace', color: '#cbd5e1', width: 115 }}>
+            <span className="vf-timecode">
               {currentTime.toFixed(2)}s / {detail.duration_s.toFixed(2)}s
             </span>
 
@@ -793,7 +729,7 @@ export const App: React.FC = () => {
               />
             </div>
 
-            <span style={{ fontSize: 11.5, color: '#94a3b8' }}>
+            <span className="vf-frame-meta">
               Frame {frameIdx + 1}/{detail.frames.length} ({detail.fps} FPS)
             </span>
           </footer>

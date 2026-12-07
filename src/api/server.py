@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import uuid
 import shutil
 import time
 from typing import Dict
@@ -27,6 +28,12 @@ from src.crash_forensics.differentiable_solver import (
     run_counterfactual_what_if,
 )
 from src.evaluation.benchmark_suite import run_comprehensive_ablation_benchmarks
+from src.perception.video_intake import (
+    VideoValidationError,
+    create_analysis_job,
+    load_analysis_job,
+    mark_job_state,
+)
 from src.perception.video_tracker import process_real_mp4_with_yolo_boosttrack
 from src.perception.vn_streams_generator import build_all_initial_streams
 from src.reporting.forensic_reporter import build_forensic_report
@@ -179,30 +186,53 @@ def recompute_what_if(stream_id: str, req: WhatIfRequest) -> Dict:
 @app.post("/api/upload-mp4")
 def upload_and_analyze_mp4(file: UploadFile = File(...)) -> Dict:
     upload_dir = DATA_DIR / "uploads"
+    jobs_dir = DATA_DIR / "jobs"
     upload_dir.mkdir(parents=True, exist_ok=True)
-    sid = f"upload_{int(time.time())}"
-    raw_path = upload_dir / f"{sid}_{file.filename}"
+    safe_name = Path(file.filename or "video.mp4").name
+    raw_path = upload_dir / f"incoming_{uuid.uuid4().hex[:12]}_{safe_name}"
     with raw_path.open("wb") as out_f:
         shutil.copyfileobj(file.file, out_f)
 
-    bundle = process_real_mp4_with_yolo_boosttrack(
-        video_path=raw_path,
-        stream_id=sid,
-        title_vi=f"Video Tải Lên • {file.filename}",
-        output_dir=DATA_DIR / "streams",
-        max_frames=180,
-    )
-    rep = build_forensic_report(
+    try:
+        job = create_analysis_job(raw_path, jobs_dir)
+    except VideoValidationError as exc:
+        raw_path.unlink(missing_ok=True)
+        raise HTTPException(status_code=422, detail={"state": "failed", "message": str(exc)}) from exc
+
+    mark_job_state(job, jobs_dir, "processing")
+    sid = job.stream_id
+    try:
+        bundle = process_real_mp4_with_yolo_boosttrack(
+            video_path=raw_path,
+            stream_id=sid,
+            title_vi=f"Video Tải Lên • {file.filename}",
+            output_dir=DATA_DIR / "streams",
+            max_frames=180,
+        )
+        rep = build_forensic_report(
         bundle["title"], bundle["location_name"], bundle["incidents"], None, None, enable_vlm=True
     )
-    bundle["report_markdown"] = rep["markdown"]
-    bundle["report_engine"] = rep["engine_used"]
-    rrd_file = DATA_DIR / "rrd" / f"{sid}.rrd"
-    export_stream_to_rrd(bundle, rrd_file)
-    bundle["rrd_url"] = f"/media/rrd/{sid}.rrd"
-    bundle["evidence_snapshots"] = {"overview": f"/media/streams/{sid}_thumb.jpg"}
-    STREAMS_DB[sid] = bundle
-    return {"ok": True, "stream_id": sid}
+        bundle["report_markdown"] = rep["markdown"]
+        bundle["report_engine"] = rep["engine_used"]
+        rrd_file = DATA_DIR / "rrd" / f"{sid}.rrd"
+        export_stream_to_rrd(bundle, rrd_file)
+        bundle["rrd_url"] = f"/media/rrd/{sid}.rrd"
+        bundle["evidence_snapshots"] = {"overview": f"/media/streams/{sid}_thumb.jpg"}
+        STREAMS_DB[sid] = bundle
+    except Exception as exc:
+        mark_job_state(job, jobs_dir, "failed", error={"message": str(exc)})
+        raise HTTPException(status_code=500, detail={"job_id": job.job_id, "state": "failed", "message": str(exc)}) from exc
+
+    mark_job_state(job, jobs_dir, "completed", result_stream_id=sid)
+    return {"ok": True, "stream_id": sid, "job_id": job.job_id, "state": "completed"}
+
+
+@app.get("/api/jobs/{job_id}")
+def get_analysis_job(job_id: str) -> Dict:
+    try:
+        return load_analysis_job(job_id, DATA_DIR / "jobs").to_dict()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tiến trình phân tích.") from exc
 
 
 @app.post("/api/streams/{stream_id}/push-rerun")

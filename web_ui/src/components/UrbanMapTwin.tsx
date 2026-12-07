@@ -50,7 +50,7 @@ export const UrbanMapTwin: React.FC<UrbanMapTwinProps> = ({ stream, frameIdx }) 
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+      style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
       center: [stream.origin_lon, stream.origin_lat],
       zoom: 18.4,
       pitch: 56,
@@ -135,20 +135,20 @@ export const UrbanMapTwin: React.FC<UrbanMapTwinProps> = ({ stream, frameIdx }) 
       <div
         style={{
           position: 'absolute',
-          top: 10,
-          left: 10,
-          background: 'rgba(9, 13, 22, 0.86)',
-          border: '1px solid #1e293b',
-          borderRadius: 7,
-          padding: '6px 11px',
-          fontSize: 12,
-          color: '#e2e8f0',
-          backdropFilter: 'blur(6px)',
+          top: 14,
+          left: 14,
+          background: 'rgba(255, 255, 255, 0.88)',
+          border: '1px solid rgba(255, 255, 255, 0.7)',
+          borderRadius: 14,
+          padding: '8px 12px',
+          color: '#1F292D',
+          boxShadow: '0 10px 24px rgba(29, 47, 54, 0.12)',
+          backdropFilter: 'blur(12px)',
           pointerEvents: 'none',
         }}
       >
-        <div style={{ fontWeight: 700, color: '#60a5fa' }}>Bản Sao Số Đô Thị 3D (MapLibre + deck.gl)</div>
-        <div style={{ fontSize: 11, color: '#94a3b8' }}>{stream.location_name}</div>
+        <div style={{ fontWeight: 720, fontSize: 14, color: '#314F59' }}>Bản đồ hiện trường</div>
+        <div style={{ marginTop: 2, fontSize: 12, color: '#657277' }}>{stream.location_name}</div>
       </div>
     </div>
   );

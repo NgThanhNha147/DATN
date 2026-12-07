@@ -7,6 +7,18 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 2500,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('/three/') || id.includes('@react-three')) return 'scene-3d';
+          if (id.includes('/maplibre-gl/') || id.includes('/@deck.gl/')) return 'map';
+          if (id.includes('/echarts/') || id.includes('/zrender/')) return 'charts';
+          if (id.includes('/antd/') || id.includes('/@ant-design/')) return 'ui';
+          return undefined;
+        },
+      },
+    },
   },
   server: {
     port: 5173,

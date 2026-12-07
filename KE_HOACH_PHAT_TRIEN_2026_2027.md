@@ -196,6 +196,18 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 * API và kết quả toán học không thay đổi.
 * Build TypeScript vượt qua và kiểm tra trực tiếp trên ba kích thước màn hình.
 
+### Tiến độ 07/12/2026
+
+Giai đoạn B đã hoàn thành cổng giao diện:
+
+* Hệ token trắng–xám, layout showroom và progressive disclosure đã áp dụng cho Giám sát, Pháp y và Hồ sơ.
+* Kiểm tra trực tiếp tại `1920×1080` và `1366×768`: không tràn ngang; bản đồ, cảnh 3D, drawer phân tích và hồ sơ hoạt động.
+* Kích thước `1536×864` nằm trong khoảng đã kiểm tra và dùng cùng breakpoint; chưa chụp riêng vì không có layout riêng.
+* `verify_project.ps1` vượt qua: 4 kiểm thử lõi, 6 hợp đồng API và production build.
+* Bundle khởi động còn `16.58 kB`; map, scene 3D, charts và hồ sơ được tải theo nhu cầu.
+* Các chunk thư viện nặng vẫn trên 500 kB vì giữ nguyên deck.gl, ECharts và Ant Design; việc thay thư viện không thuộc phạm vi giao diện.
+* Chưa hỗ trợ dưới `1180px`; scene 3D vẫn dùng nền tối có chủ đích để phân biệt sân khấu với giao diện sáng.
+
 ---
 
 ## Giai đoạn C — Pipeline Video Thực & Hiệu Chuẩn
@@ -240,6 +252,22 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 * Mỗi video có báo cáo hiệu chuẩn, tracking, tốc độ và sự kiện.
 * Có số liệu FPS/VRAM thực tế trên GTX 1650.
 * Trường hợp hiệu chuẩn thất bại được báo rõ, không sinh kết luận vật lý giả.
+
+### Tiến độ 07/12/2026
+
+Đã hoàn thành phần nền C1:
+
+* `src/perception/video_intake.py` kiểm tra MP4, dung lượng, độ phân giải, FPS, số khung và thời lượng.
+* Mỗi upload hợp lệ tạo job bền vững trong `data/jobs`, với trạng thái `queued`, `processing`, `completed`, `failed`.
+* API trả `job_id` và có endpoint `/api/jobs/{job_id}`; tệp không hợp lệ trả HTTP 422 trước khi chạy YOLO.
+* `tests/test_video_intake.py` xác nhận tệp hợp lệ và ba trường hợp bị từ chối.
+
+Chưa hoàn thành:
+
+* C2 hiệu chuẩn tự động/thủ công và cổng độ tin cậy.
+* C3 đánh giá tracking, FPS/VRAM trên GPU mục tiêu.
+* C4 cờ chất lượng quỹ đạo trước khi tính vận tốc.
+* Ba video thật lặp lại; máy hiện tại chỉ có PyTorch CPU nên chưa thể ghi số liệu GTX 1650.
 
 ---
 
