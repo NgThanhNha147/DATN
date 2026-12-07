@@ -347,9 +347,11 @@ export const App: React.FC = () => {
                 <div>
                   <h2 className="vf-panel-heading">Sự kiện gần đây</h2>
                   <div className="vf-panel-caption">
-                    {detail.incidents.length > 0
-                      ? `${detail.incidents.length} tình huống cần xem lại`
-                      : 'Luồng đang vận hành ổn định'}
+                    {detail.calibration.metric_reliable === false
+                      ? 'Chưa đủ hiệu chuẩn để kết luận vận tốc theo mét/giây'
+                      : detail.incidents.length > 0
+                        ? `${detail.incidents.length} tình huống cần xem lại`
+                        : 'Luồng đang vận hành ổn định'}
                   </div>
                 </div>
 

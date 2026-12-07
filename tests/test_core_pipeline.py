@@ -27,6 +27,10 @@ from src.crash_forensics.differentiable_solver import (
 )
 from src.kinematics.piecewise_rts import smooth_trajectory_piecewise_rts
 from src.reporting.forensic_reporter import build_forensic_report
+from tests.test_calibration_gate import run_calibration_gate_tests
+from tests.test_cold_path import run_cold_path_tests
+from tests.test_conflict_metrics import run_conflict_metric_tests
+from tests.test_track_quality import run_track_quality_tests
 from src.risk_engine.conflict_analyzer import analyze_scene_timeline_with_post_crash_lock
 
 
@@ -162,4 +166,12 @@ if __name__ == "__main__":
     test_piecewise_rts_preserves_impact_delta_v()
     test_dense_queue_no_false_alarm_and_post_crash_lock()
     test_pytorch_differentiable_solver_and_what_if()
+    run_calibration_gate_tests()
+    run_track_quality_tests()
+    run_cold_path_tests()
+    run_conflict_metric_tests()
     print("ALL 4 CORE MATHEMATICAL & FORENSIC TESTS PASSED 100%!")
+    print("CALIBRATION GATE TESTS PASSED")
+    print("TRACK QUALITY TESTS PASSED")
+    print("COLD PATH TESTS PASSED")
+    print("CONFLICT METRIC TESTS PASSED")

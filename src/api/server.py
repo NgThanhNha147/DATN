@@ -13,7 +13,7 @@ import uuid
 import shutil
 import time
 from typing import Dict
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -184,7 +184,10 @@ def recompute_what_if(stream_id: str, req: WhatIfRequest) -> Dict:
 
 
 @app.post("/api/upload-mp4")
-def upload_and_analyze_mp4(file: UploadFile = File(...)) -> Dict:
+def upload_and_analyze_mp4(
+    file: UploadFile = File(...),
+    calibration_json: str | None = Form(default=None),
+) -> Dict:
     upload_dir = DATA_DIR / "uploads"
     jobs_dir = DATA_DIR / "jobs"
     upload_dir.mkdir(parents=True, exist_ok=True)
@@ -193,6 +196,11 @@ def upload_and_analyze_mp4(file: UploadFile = File(...)) -> Dict:
     with raw_path.open("wb") as out_f:
         shutil.copyfileobj(file.file, out_f)
 
+    try:
+        calibration_hint = _parse_calibration_hint(calibration_json)
+    except HTTPException:
+        raw_path.unlink(missing_ok=True)
+        raise
     try:
         job = create_analysis_job(raw_path, jobs_dir)
     except VideoValidationError as exc:
@@ -208,16 +216,28 @@ def upload_and_analyze_mp4(file: UploadFile = File(...)) -> Dict:
             title_vi=f"Video Tải Lên • {file.filename}",
             output_dir=DATA_DIR / "streams",
             max_frames=180,
+            calibration_hint=calibration_hint,
+            profiles_dir=DATA_DIR / "calibrations",
         )
-        rep = build_forensic_report(
-        bundle["title"], bundle["location_name"], bundle["incidents"], None, None, enable_vlm=True
-    )
-        bundle["report_markdown"] = rep["markdown"]
-        bundle["report_engine"] = rep["engine_used"]
+        if bundle.get("cold_path", {}).get("status") == "insufficient_evidence" and bundle.get("report_markdown"):
+            bundle["report_engine"] = "Cold-path evidence gate"
+        else:
+            rep = build_forensic_report(
+                bundle["title"],
+                bundle["location_name"],
+                bundle["incidents"],
+                bundle.get("forensics"),
+                bundle.get("what_if"),
+                enable_vlm=True,
+            )
+            bundle["report_markdown"] = rep["markdown"]
+            bundle["report_engine"] = rep["engine_used"]
         rrd_file = DATA_DIR / "rrd" / f"{sid}.rrd"
         export_stream_to_rrd(bundle, rrd_file)
         bundle["rrd_url"] = f"/media/rrd/{sid}.rrd"
-        bundle["evidence_snapshots"] = {"overview": f"/media/streams/{sid}_thumb.jpg"}
+        evidence = dict(bundle.get("evidence_snapshots") or {})
+        evidence.setdefault("overview", f"/media/streams/{sid}_thumb.jpg")
+        bundle["evidence_snapshots"] = evidence
         STREAMS_DB[sid] = bundle
     except Exception as exc:
         mark_job_state(job, jobs_dir, "failed", error={"message": str(exc)})
@@ -225,6 +245,18 @@ def upload_and_analyze_mp4(file: UploadFile = File(...)) -> Dict:
 
     mark_job_state(job, jobs_dir, "completed", result_stream_id=sid)
     return {"ok": True, "stream_id": sid, "job_id": job.job_id, "state": "completed"}
+
+
+def _parse_calibration_hint(payload: str | None) -> Dict | None:
+    if not payload:
+        return None
+    try:
+        hint = json.loads(payload)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=422, detail={"state": "failed", "message": "JSON hiệu chuẩn không hợp lệ."}) from exc
+    if not isinstance(hint, dict):
+        raise HTTPException(status_code=422, detail={"state": "failed", "message": "Gợi ý hiệu chuẩn phải là một đối tượng JSON."})
+    return hint
 
 
 @app.get("/api/jobs/{job_id}")

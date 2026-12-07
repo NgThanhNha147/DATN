@@ -140,6 +140,9 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                     <Space wrap style={{ marginTop: 10 }}>
                       <Tag>{stream.report_engine}</Tag>
                       <Tag>Hiệu chuẩn: {stream.calibration.mode}</Tag>
+                      {stream.calibration.metric_reliable === false && (
+                        <Tag color="warning">Chưa đủ tin cậy để kết luận m/s</Tag>
+                      )}
                       <Button
                         size="small"
                         type="text"
@@ -397,7 +400,11 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                         valueStyle={{ color: '#B47A3C', fontWeight: 750 }}
                       />
                       <div style={{ fontSize: 13, color: '#657277', marginTop: 6 }}>
-                        Vượt 1D-TTC ({(benchmarks.conflict_detection_benchmark.linear_1d_ttc_f1 * 100).toFixed(1)}%) • mTTA = {benchmarks.conflict_detection_benchmark.mean_time_to_accident_mtta_s}s
+                        1D-TTC {(benchmarks.conflict_detection_benchmark.linear_1d_ttc_f1 * 100).toFixed(1)}% • mTTA ={' '}
+                        {benchmarks.conflict_detection_benchmark.mean_time_to_accident_mtta_s == null
+                          ? 'không có cảnh báo sớm'
+                          : `${benchmarks.conflict_detection_benchmark.mean_time_to_accident_mtta_s}s`}
+                        {benchmarks.conflict_detection_benchmark.dataset_id ? ' • mô phỏng nội bộ' : ''}
                       </div>
                     </Card>
                   </Col>

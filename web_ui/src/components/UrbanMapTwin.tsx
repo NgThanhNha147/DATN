@@ -95,7 +95,7 @@ export const UrbanMapTwin: React.FC<UrbanMapTwinProps> = ({ stream, frameIdx }) 
         id: 'drpf-risk-aura',
         data: vehs.filter((v) => v.fsm_state !== 'SAFE' && v.fsm_state !== 'DENSE_QUEUE'),
         getPosition: (d: VehicleFrameState) => [d.lon, d.lat],
-        getRadius: (d: VehicleFrameState) => Math.max(3.5, d.speed_mps * 0.45 + 2.5),
+        getRadius: (d: VehicleFrameState) => Math.max(3.5, (d.speed_mps ?? 0) * 0.45 + 2.5),
         radiusUnits: 'meters',
         getFillColor: (d: VehicleFrameState) =>
           d.fsm_state === 'NEAR_MISS' ? [245, 158, 11, 75] : [239, 68, 68, 95],

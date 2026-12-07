@@ -77,7 +77,8 @@ Ba luồng dưới đây được sinh bởi `src/perception/vn_streams_generato
 
 * Loại: Đầu ra benchmark mô phỏng hiện tại.
 * SHA256 baseline: `3D96DBBDBCC8E0C954083C10D668789B8326418B0163B7CA603CE153B511C65C`.
-* Cảnh báo: Nhóm `conflict_detection_benchmark` hiện chứa một số giá trị gán sẵn trong code; chưa đủ làm bằng chứng Chương 4.
+* Nhóm `conflict_detection_benchmark` được tính lại ngày 07/12/2026 bởi `src/evaluation/conflict_metrics.py` trên tập `internal_simulation_conflict_v1`. Đây là mô phỏng nội bộ có nhãn hình học, không phải dữ liệu hiện trường hay bộ dữ liệu quốc tế, và chưa đủ làm bằng chứng Chương 4.
+* SHA256 baseline trước khi thay nhóm xung đột: `3D96DBBDBCC8E0C954083C10D668789B8326418B0163B7CA603CE153B511C65C`.
 
 ### `rrd/*.rrd`
 

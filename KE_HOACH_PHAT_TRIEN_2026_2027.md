@@ -262,12 +262,28 @@ Giai đoạn B đã hoàn thành cổng giao diện:
 * API trả `job_id` và có endpoint `/api/jobs/{job_id}`; tệp không hợp lệ trả HTTP 422 trước khi chạy YOLO.
 * `tests/test_video_intake.py` xác nhận tệp hợp lệ và ba trường hợp bị từ chối.
 
+Đã nối cổng hiệu chuẩn C2:
+
+* `src/calibration/quality_gate.py` gọi `auto_calibrate_from_vanishing_points`, chấm tiêu cự, độ nhất quán chiều dài xe và khóa tỉ lệ mét.
+* Có nhánh đối chiếu thủ công qua `calibration_json` khi tự hiệu chuẩn không đủ tin cậy.
+* Hồ sơ camera được lưu theo nguồn trong `data/calibrations`.
+* Nếu cổng thất bại, vận tốc mét/giây bị xóa, không chạy kết luận xung đột, và giao diện báo “chưa đủ hiệu chuẩn”.
+* `tests/test_calibration_gate.py` nằm trong cổng `tests/test_core_pipeline.py`.
+
+Đã bắt đầu C3/C4 trên mã, chưa đủ điều kiện kết thúc giai đoạn:
+
+* Kết quả BoxMOT đi qua `normalize_boxmot_rows`; động học không đọc chỉ số cột của tracker.
+* Quỹ đạo bị tách khi mất dấu hơn 5 khung. Đoạn ngắn không được tính đạo hàm.
+* Mỗi điểm lưu tọa độ đo, tọa độ lọc và phần dư vị trí khi hệ mét đáng tin.
+* Ghi chú video nằm ở `video_annotator.py`, tách khỏi vòng YOLO.
+* Báo cáo tracking ghi FPS và VRAM đo được. YOLO-OBB chưa chạy vì máy hiện tại không có CUDA; không lấy số GTX 1650 khi chưa đo trên card đó.
+* `tests/test_track_quality.py` kiểm tra schema, khoảng trống, ID switch, fragmentation và nhãn vận tốc.
+
 Chưa hoàn thành:
 
-* C2 hiệu chuẩn tự động/thủ công và cổng độ tin cậy.
-* C3 đánh giá tracking, FPS/VRAM trên GPU mục tiêu.
-* C4 cờ chất lượng quỹ đạo trước khi tính vận tốc.
-* Ba video thật lặp lại; máy hiện tại chỉ có PyTorch CPU nên chưa thể ghi số liệu GTX 1650.
+* Số liệu FPS/VRAM thực tế trên GTX 1650 và quyết định YOLO-OBB.
+* Ba video thật lặp lại, gồm cảnh ùn tắc và cắt mặt.
+* C4 vẫn cần đối chiếu DRPF/FSM trên các video thật đó.
 
 ---
 
@@ -302,6 +318,20 @@ SAMURAI/SAM2 chỉ được tích hợp nếu baseline cho thấy đổi ID ho�
 * Ít nhất một clip được đối chiếu thủ công từng bước.
 * Mọi hồ sơ có confidence, cảnh báo hạn chế và nguồn bằng chứng.
 * Không khẳng định pháp lý vượt quá dữ liệu camera cung cấp.
+
+### Tiến độ 07/12/2026
+
+Đã nối cổng cold-path trong mã, chưa đủ điều kiện kết thúc giai đoạn:
+
+* `src/crash_forensics/cold_path.py` cắt cửa sổ 2 giây trước/sau sự kiện và chỉ gọi bộ giải khi cả hai quỹ đạo liên tục, đủ 8 mẫu mỗi phía và hiệu chuẩn đạt cổng.
+* Nghiệm có RMSE trên 1,25 m, vận tốc ngoài 0–130 km/h, năng lượng âm hoặc hệ số đàn hồi ngoài 0–1 bị loại. What-If không chạy khi nghiệm bị loại.
+* Ảnh `pre`, `impact`, `post` được cắt từ khung video nguồn. SAMURAI giữ trạng thái `not_enabled`.
+* `tests/test_cold_path.py` kiểm tra từ chối hiệu chuẩn, khoảng trống, nghiệm xấu và trường hợp được chấp nhận bằng nghiệm giả lập.
+
+Chưa hoàn thành:
+
+* Ba clip va chạm thật đi qua cold-path và một clip đối chiếu thủ công.
+* Chưa được xem là bằng chứng pháp lý hay kết quả hiện trường thật.
 
 ---
 
@@ -338,6 +368,21 @@ SAMURAI/SAM2 chỉ được tích hợp nếu baseline cho thấy đổi ID ho�
 * Xóa toàn bộ chỉ số kết luận gán cứng.
 * Có một lệnh sinh lại bảng và biểu đồ Chương 4.
 * Mỗi số liệu trong luận văn truy được về dataset, script và cấu hình.
+
+### Tiến độ 07/12/2026
+
+Đã bỏ số gán sẵn của nhóm phát hiện xung đột. Giai đoạn chưa kết thúc:
+
+* `src/evaluation/conflict_metrics.py` dựng 10 tình huống mô phỏng có nhãn hình học: hàng chờ, xe đi song song, suýt va cắt ngang và va chạm.
+* F1, tỷ lệ báo giả trong hàng chờ và mTTA được tính từ `evaluate_pair_conflict` và baseline TTC theo khe hở bumper. `benchmark_suite.py` gọi hàm này thay cho các hằng số cũ.
+* `data/benchmark_results.json` chỉ lưu đầu ra của nhóm này. Nhãn là `internal_simulation_conflict_v1`, không phải dữ liệu hiện trường hay bộ dữ liệu quốc tế.
+* Giao diện ghi “mô phỏng nội bộ” và không in `null` khi không có mTTA.
+
+Chưa hoàn thành:
+
+* Chưa tách dữ liệu quốc tế có nhãn và video Việt Nam.
+* ADE/FDE, sai số tốc độ, FPS/VRAM và khoảng tin cậy vẫn chưa được tính từ tập dữ liệu độc lập.
+* Điểm trên tập mô phỏng nội bộ không phải kết quả Chương 4 cuối cùng.
 
 ---
 

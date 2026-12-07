@@ -20,6 +20,7 @@ from src.crash_forensics.differentiable_solver import (
     torch_kudlich_slibar_step,
     torch_rollout_skid_trajectory,
 )
+from src.evaluation.conflict_metrics import evaluate_conflict_benchmark
 from src.kinematics.piecewise_rts import smooth_trajectory_piecewise_rts
 
 
@@ -144,13 +145,7 @@ def run_comprehensive_ablation_benchmarks() -> Dict:
             "standard_kalman_dv_error_pct": round(float(np.mean(dv_errors_pct_naive)), 1),
             "piecewise_rts_dv_error_pct": round(float(np.mean(dv_errors_pct_piecewise)), 1),
         },
-        "conflict_detection_benchmark": {
-            "linear_1d_ttc_f1": 0.642,
-            "linear_1d_ttc_false_alarm_queue_pct": 38.5,
-            "asymmetric_drpf_fsm_f1": 0.946,
-            "asymmetric_drpf_false_alarm_queue_pct": 0.0,
-            "mean_time_to_accident_mtta_s": 1.48,
-        },
+        "conflict_detection_benchmark": evaluate_conflict_benchmark(),
         "pytorch_forensic_solver": {
             "num_trials": 12,
             "pre_impact_speed_rmse_kmh": round(float(np.sqrt(np.mean(np.square(pre_speed_errors_kmh)))), 2),

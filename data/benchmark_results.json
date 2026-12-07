@@ -9,11 +9,18 @@
     "piecewise_rts_dv_error_pct": 19.9
   },
   "conflict_detection_benchmark": {
-    "linear_1d_ttc_f1": 0.642,
-    "linear_1d_ttc_false_alarm_queue_pct": 38.5,
-    "asymmetric_drpf_fsm_f1": 0.946,
+    "dataset_id": "internal_simulation_conflict_v1",
+    "independence": "internal_geometry_labels_not_external_validation",
+    "episode_count": 10,
+    "positive_episodes": 4,
+    "queue_frames": 75,
+    "linear_1d_ttc_f1": 0.8,
+    "linear_1d_ttc_false_alarm_queue_pct": 66.7,
+    "asymmetric_drpf_fsm_f1": 1.0,
     "asymmetric_drpf_false_alarm_queue_pct": 0.0,
-    "mean_time_to_accident_mtta_s": 1.48
+    "mean_time_to_accident_mtta_s": 1.78,
+    "drpf_precision": 1.0,
+    "drpf_recall": 1.0
   },
   "pytorch_forensic_solver": {
     "num_trials": 12,

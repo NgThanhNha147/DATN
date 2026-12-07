@@ -29,9 +29,9 @@ export const ArticulatedVehicle3D: React.FC<VehicleMeshProps> = ({
   badgeElevationOffset = 0,
 }) => {
   const bodyColor = STATE_PALETTE[veh.fsm_state] || '#10b981';
-  const isBraking = veh.accel_mps2 < -2.2;
+  const isBraking = (veh.accel_mps2 ?? 0) < -2.2;
   const isCrashed = veh.fsm_state === 'COLLISION' || veh.fsm_state === 'POST_CRASH';
-  const speedKmh = Math.round(veh.speed_mps * 3.6);
+  const speedLabel = veh.speed_mps == null ? '—' : `${Math.round(veh.speed_mps * 3.6)} km/h`;
 
   // Chuyển đổi từ hệ ENU (x_east, y_north, heading từ trục +X ngược chiều kim đồng hồ) sang Three.js (x, y_up, z = -y_north)
   const posX = veh.x;
@@ -95,7 +95,7 @@ export const ArticulatedVehicle3D: React.FC<VehicleMeshProps> = ({
                 pointerEvents: 'none',
               }}
             >
-              #{veh.id} {veh.cls_label} • {speedKmh} km/h
+              #{veh.id} {veh.cls_label} • {speedLabel}
             </div>
           </Html>
         )}
@@ -205,7 +205,7 @@ export const ArticulatedVehicle3D: React.FC<VehicleMeshProps> = ({
               boxShadow: '0 2px 8px rgba(0,0,0,0.45)',
             }}
           >
-            #{veh.id} {veh.cls_label} • {speedKmh} km/h
+            #{veh.id} {veh.cls_label} • {speedLabel}
           </div>
         </Html>
       )}

@@ -30,16 +30,14 @@ export const KinematicsCharts: React.FC<ChartProps> = ({
         ? stream.crashed_pair[0]
         : stream.frames[0]?.[0]?.id;
 
-    const rtsSpeed: number[] = [];
-    const naiveSpeed: number[] = [];
+    const rtsSpeed: Array<number | null> = [];
+    const naiveSpeed: Array<number | null> = [];
     for (const fVehs of stream.frames) {
       const target = fVehs.find((v) => v.id === primaryId) || fVehs[0];
-      rtsSpeed.push(target ? +(target.speed_mps * 3.6).toFixed(1) : 0);
-      naiveSpeed.push(
-        target
-          ? +(((target.naive_speed_mps ?? target.speed_mps) * 3.6).toFixed(1))
-          : 0
-      );
+      const metricSpeed = target?.speed_mps;
+      const naiveMetric = target?.naive_speed_mps ?? metricSpeed;
+      rtsSpeed.push(metricSpeed == null ? null : +(metricSpeed * 3.6).toFixed(1));
+      naiveSpeed.push(naiveMetric == null ? null : +(naiveMetric * 3.6).toFixed(1));
     }
 
     const whatIfSpeed = stream.what_if

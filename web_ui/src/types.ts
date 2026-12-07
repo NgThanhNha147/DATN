@@ -23,9 +23,9 @@ export interface VehicleFrameState {
   lon: number;
   lat: number;
   heading: number;
-  speed_mps: number;
-  naive_speed_mps?: number;
-  accel_mps2: number;
+  speed_mps: number | null;
+  naive_speed_mps?: number | null;
+  accel_mps2: number | null;
   yaw_rate?: number;
   fsm_state: 'SAFE' | 'DENSE_QUEUE' | 'NEAR_MISS' | 'COLLISION' | 'POST_CRASH';
   bbox?: [number, number, number, number];
@@ -101,6 +101,10 @@ export interface StreamDetail {
     cam_pos_enu_m: [number, number, number];
     look_at_enu_m: [number, number, number];
     fx: number;
+    fy?: number;
+    confidence?: number;
+    metric_reliable?: boolean;
+    warnings?: string[];
   };
   crashed_pair: [number, number] | null;
   impact_frame_idx: number | null;
@@ -131,7 +135,9 @@ export interface BenchmarkData {
     linear_1d_ttc_false_alarm_queue_pct: number;
     asymmetric_drpf_fsm_f1: number;
     asymmetric_drpf_false_alarm_queue_pct: number;
-    mean_time_to_accident_mtta_s: number;
+    mean_time_to_accident_mtta_s: number | null;
+    dataset_id?: string;
+    independence?: string;
   };
   pytorch_forensic_solver: {
     num_trials: number;
