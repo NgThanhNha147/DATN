@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chốt phạm vi GCP + Chương 4</title>
+  <style>
+    :root { --bg:#f6f7f7; --ink:#1f292d; --muted:#5a6a70; --accent:#476c78; --line:#dce2e3; --warn:#8a5a2b; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:40px 20px 64px; }
+    main { max-width:720px; margin:0 auto; }
+    h1 { font-size:28px; margin:0 0 8px; }
+    .lead { color:var(--muted); margin:0 0 20px; line-height:1.45; }
+    .warn { color:var(--warn); font-size:14px; margin:0 0 18px; }
+    fieldset {
+      border:1px solid var(--line); border-radius:12px; background:#fff;
+      padding:14px 16px 16px; margin:0 0 16px;
+    }
+    legend { font-weight:650; padding:0 6px; }
+    .opt { margin:10px 0; line-height:1.4; }
+    .opt label { cursor:pointer; }
+    .hint { color:var(--muted); font-size:13px; margin:4px 0 0 1.6em; }
+    label.field { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input[type=text], textarea {
+      width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; box-sizing:border-box;
+    }
+    .confirm-box {
+      border:2px solid var(--accent); border-radius:12px; background:#fff; padding:14px 16px; margin:18px 0;
+      font-size:15px; line-height:1.4;
+    }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button, a.btn {
+      border:0; border-radius:8px; padding:10px 14px; font-size:14px; cursor:pointer; text-decoration:none;
+      background:var(--accent); color:#fff;
+    }
+    a.btn.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
+    .msg { margin-top:12px; font-size:14px; }
+    .msg.err { color:#8a3b2b; }
+    .msg.ok { color:#2f6b4f; }
+    #extras-wrap { display:none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Chốt phạm vi — GCP + Chương 4</h1>
+    <p class="lead">Chọn Option A hoặc B cho từng mục. Agent không tự khoanh giúp. Chỉ bấm Ghi SIGNED khi thầy/tác giả đã chốt thật.</p>
+    <p class="warn">File SIGNED chỉ được tạo khi hộp xác nhận bên dưới được tích và gửi thành công.</p>
+
+    <fieldset>
+      <legend>GCP (surveyed prior)</legend>
+      <div class="opt">
+        <label><input type="radio" name="gcp" value="A" /> Option A — Giữ assumed 3.5 m (out of thesis scope for surveyed GCP)</label>
+        <p class="hint">Không nói “GCP khảo sát” / mét hiệu chuẩn hiện trường trên CADP accepted.</p>
+      </div>
+      <div class="opt">
+        <label><input type="radio" name="gcp" value="B" /> Option B — Bắt buộc khảo sát GCP / đo bề rộng làn</label>
+        <p class="hint">Cần artifacts trong <code>data/calibrations/</code> trước khi claim metric field.</p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Chương 4 quốc tế</legend>
+      <div class="opt">
+        <label><input type="radio" name="ch4" value="A" /> Option A — Chấp nhận phạm vi Accid3nD train1–5 + CADP coverage</label>
+        <p class="hint">Không bảng CADP box P/R hay VN field CCTV accuracy.</p>
+      </div>
+      <div class="opt">
+        <label><input type="radio" name="ch4" value="B" /> Option B — Bắt buộc bổ sung trước khi khóa</label>
+        <p class="hint">Ghi rõ hạng mục bắt buộc ở ô bên dưới.</p>
+      </div>
+      <div id="extras-wrap">
+        <label class="field" for="ch4_extras">Extras bắt buộc (Option B)</label>
+        <textarea id="ch4_extras" rows="3" placeholder="VD: CADP HD boxes, nhãn VN, …"></textarea>
+      </div>
+    </fieldset>
+
+    <label class="field" for="author">Tác giả</label>
+    <input type="text" id="author" autocomplete="name" />
+    <label class="field" for="advisor">Thầy / advisor</label>
+    <input type="text" id="advisor" autocomplete="organization" />
+    <label class="field" for="date">Ngày</label>
+    <input type="text" id="date" />
+
+    <div class="confirm-box">
+      <label>
+        <input type="checkbox" id="confirm" />
+        Tôi xác nhận đây là quyết định thật, không phải agent tự điền.
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="save" type="button">Ghi GCP + Ch.4 SIGNED</button>
+      <a class="btn secondary" href="/advisor">← Hub advisor</a>
+      <a class="btn secondary" href="/advisor/sign-sheets">In phiếu giấy</a>
+    </div>
+    <p class="msg" id="msg"></p>
+  </main>
+  <script>
+    const msg = document.getElementById('msg');
+    const extrasWrap = document.getElementById('extras-wrap');
+    const dateInput = document.getElementById('date');
+    dateInput.value = new Date().toISOString().slice(0, 10);
+
+    function selected(name) {
+      const el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+
+    function syncExtras() {
+      extrasWrap.style.display = selected('ch4') === 'B' ? 'block' : 'none';
+    }
+    document.querySelectorAll('input[name="ch4"]').forEach((el) => el.addEventListener('change', syncExtras));
+
+    document.getElementById('save').onclick = async () => {
+      const gcp = selected('gcp');
+      const ch4 = selected('ch4');
+      const author = document.getElementById('author').value.trim();
+      const advisor = document.getElementById('advisor').value.trim();
+      const date = document.getElementById('date').value.trim();
+      const confirm = document.getElementById('confirm').checked;
+      const ch4_extras = document.getElementById('ch4_extras').value.trim();
+      msg.className = 'msg';
+      msg.textContent = '';
+      if (!gcp || !ch4) {
+        msg.className = 'msg err';
+        msg.textContent = 'Chọn Option A hoặc B cho cả GCP và Chương 4.';
+        return;
+      }
+      if (!author || !advisor || !date) {
+        msg.className = 'msg err';
+        msg.textContent = 'Điền tác giả, thầy và ngày.';
+        return;
+      }
+      if (!confirm) {
+        msg.className = 'msg err';
+        msg.textContent = 'Phải tích xác nhận quyết định thật trước khi ghi.';
+        return;
+      }
+      if (ch4 === 'B' && !ch4_extras) {
+        msg.className = 'msg err';
+        msg.textContent = 'Option B Chương 4 cần ghi extras.';
+        return;
+      }
+      const btn = document.getElementById('save');
+      btn.disabled = true;
+      msg.textContent = 'Đang ghi…';
+      try {
+        const res = await fetch('/api/advisor/scope', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ confirm, gcp, ch4, author, advisor, date, ch4_extras }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = body.detail || body.message || ('HTTP ' + res.status);
+          throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+        }
+        msg.className = 'msg ok';
+        msg.textContent = 'Đã ghi SIGNED: GCP=' + body.gcp_option + ', Ch.4=' + body.chapter4_option
+          + '. Vẫn cần diễn tập có đồng hồ nếu chưa log.';
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = String(err.message || err);
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

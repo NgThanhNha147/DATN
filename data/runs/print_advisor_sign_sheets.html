@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Phiếu ký thầy — GCP + Chương 4</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; color: #1F292D; line-height: 1.35; font-size: 12.5px; }
+    h1 { font-size: 16px; margin: 0 0 6px; }
+    h2 { font-size: 13px; margin: 14px 0 6px; border-bottom: 1px solid #DCE2E3; padding-bottom: 3px; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .box { border: 1px solid #C9D1D4; border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+    .muted { color: #657277; font-size: 11.5px; }
+    .sig { margin-top: 10px; }
+    .sig span { display: inline-block; min-width: 140px; border-bottom: 1px solid #1F292D; margin: 0 8px; }
+    .selected { font-weight: 700; margin-top: 8px; }
+    @media print { .noprint { display: none; } }
+  </style>
+</head>
+<body>
+  <p class="noprint muted">In 2 trang (Ctrl+P). Sau buổi: lưu nội dung đã chọn vào <code>GCP_SCOPE_DECISION_SIGNED.md</code> / <code>CHAPTER4_SCOPE_DECISION_SIGNED.md</code> kèm dòng <code>SELECTED: A</code> hoặc <code>B</code>.</p>
+
+  <section class="sheet">
+    <h1>Phiếu 1 — Phạm vi GCP (11/12/2026)</h1>
+    <p class="muted">Cold-path CADP đang dùng prior làn <strong>3,5 m giả định</strong> — chưa có GCP khảo sát trong repo.</p>
+    <div class="box">
+      <h2>Option A — Giữ assumed (khuyến nghị nếu không đi đo sớm)</h2>
+      <p>Giữ nhãn assumed 3,5 m. Không nói “GCP khảo sát”. Gate surveyed-GCP = out of thesis scope.</p>
+      <p>□ Chọn Option A</p>
+    </div>
+    <div class="box">
+      <h2>Option B — Đi đo GCP / bề rộng làn</h2>
+      <p>Đo ≥1 camera; lưu <code>data/calibrations/</code>; chạy lại cold-path (surveyed).</p>
+      <p>□ Chọn Option B &nbsp; Hạn đo: ______________</p>
+    </div>
+    <p class="selected">Dòng máy đọc (bắt buộc sau khi chọn): SELECTED: _____</p>
+    <p class="sig">Tác giả: <span></span> Thầy: <span></span> Ngày: <span></span></p>
+  </section>
+
+  <section class="sheet">
+    <h1>Phiếu 2 — Phạm vi Chương 4 quốc tế (11/12/2026)</h1>
+    <p class="muted">Accid3nD train1–5 đã eval: <strong>67209</strong> frame, F1≈<strong>0,71</strong>. CADP không có box HD. Nhãn VN độc lập: chưa có. <code>international_accuracy_complete=false</code>.</p>
+    <div class="box">
+      <h2>Option A — Chấp nhận phạm vi luận văn</h2>
+      <p>Ch.4 quốc tế = Accid3nD train1–5 + CADP coverage/practice + mô phỏng. Không công bố CADP box P/R hay VN field accuracy.</p>
+      <p>□ Chọn Option A</p>
+    </div>
+    <div class="box">
+      <h2>Option B — Bắt buộc bổ sung</h2>
+      <p>Hạng mục: _______________________________________________</p>
+      <p>Hạn: ______________ &nbsp; □ Chọn Option B</p>
+    </div>
+    <p class="selected">Dòng máy đọc: SELECTED: _____</p>
+    <p class="sig">Tác giả: <span></span> Thầy: <span></span> Ngày: <span></span></p>
+  </section>
+</body>
+</html>

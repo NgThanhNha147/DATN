@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diễn tập tay có đồng hồ</title>
+  <style>
+    :root { --bg:#f6f7f7; --ink:#1f292d; --muted:#5a6a70; --accent:#476c78; --line:#dce2e3; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); padding:40px 20px 64px; }
+    main { max-width:720px; margin:0 auto; }
+    h1 { font-size:28px; margin:0 0 8px; }
+    .lead { color:var(--muted); margin:0 0 20px; }
+    .clock { font-size:56px; font-variant-numeric:tabular-nums; letter-spacing:0.04em; margin:12px 0 18px; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+    button, a.btn {
+      border:0; border-radius:8px; padding:10px 14px; font-size:14px; cursor:pointer; text-decoration:none;
+      background:var(--accent); color:#fff;
+    }
+    button.secondary, a.btn.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
+    .script { border:1px solid var(--line); border-radius:12px; background:#fff; padding:14px 16px; white-space:pre-wrap; line-height:1.45; font-size:14px; }
+    .note { color:var(--muted); font-size:13px; margin-top:14px; }
+    .msg { margin-top:12px; font-size:14px; }
+    .msg.err { color:#8a3b2b; }
+    .msg.ok { color:#2f6b4f; }
+    label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+    input, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Diễn tập tay — đồng hồ</h1>
+    <p class="lead">Bấm Bắt đầu, đọc script to, bấm Dừng, rồi xác nhận ghi log. Agent không bịa thời gian giúp bạn.</p>
+    <div class="clock" id="clock">00:00</div>
+    <div class="actions">
+      <button id="start" type="button">Bắt đầu</button>
+      <button id="stop" type="button" class="secondary" disabled>Dừng</button>
+      <button id="save" type="button" disabled>Xác nhận ghi HUMAN_REHEARSAL_LOG</button>
+      <a class="btn secondary" href="/advisor">← Hub advisor</a>
+    </div>
+    <label for="slips">Lỗi chính / ghi chú</label>
+    <input id="slips" value="OK" />
+    <label for="next">Việc sửa tiếp</label>
+    <input id="next" value="none" />
+    <p class="note">Mục tiêu khoảng 10:00 ± 0:30. Script rút gọn bên dưới — bản đủ: <code>ADVISOR_SPEAKING_SCRIPT_10MIN.md</code>.</p>
+    <div class="script" id="script">Đang tải script…</div>
+    <p class="msg" id="msg"></p>
+  </main>
+  <script>
+    const clock = document.getElementById('clock');
+    const startBtn = document.getElementById('start');
+    const stopBtn = document.getElementById('stop');
+    const saveBtn = document.getElementById('save');
+    const msg = document.getElementById('msg');
+    let startedAt = null;
+    let elapsedMs = 0;
+    let tick = null;
+    let running = false;
+
+    function fmt(ms) {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function render() {
+      const ms = running && startedAt ? (Date.now() - startedAt) : elapsedMs;
+      clock.textContent = fmt(ms);
+    }
+
+    startBtn.onclick = () => {
+      msg.textContent = '';
+      msg.className = 'msg';
+      elapsedMs = 0;
+      startedAt = Date.now();
+      running = true;
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      saveBtn.disabled = true;
+      tick = setInterval(render, 200);
+      render();
+    };
+
+    stopBtn.onclick = () => {
+      if (!running) return;
+      elapsedMs = Date.now() - startedAt;
+      running = false;
+      startedAt = null;
+      clearInterval(tick);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      saveBtn.disabled = elapsedMs < 60000;
+      render();
+      if (elapsedMs < 60000) {
+        msg.className = 'msg err';
+        msg.textContent = 'Cần ≥ 1 phút đồng hồ chạy trước khi ghi log (tránh bấm nhầm).';
+      }
+    };
+
+    saveBtn.onclick = async () => {
+      const duration = fmt(elapsedMs);
+      saveBtn.disabled = true;
+      msg.className = 'msg';
+      msg.textContent = 'Đang ghi…';
+      try {
+        const res = await fetch('/api/advisor/rehearsal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            confirm: true,
+            duration,
+            slips: document.getElementById('slips').value,
+            next_fix: document.getElementById('next').value,
+            script: 'ADVISOR_SPEAKING_SCRIPT_10MIN.md',
+          }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.detail || body.message || 'save failed');
+        msg.className = 'msg ok';
+        msg.textContent = 'Đã ghi: ' + (body.row || duration) + '. Vẫn cần phiếu GCP + Ch.4 SIGNED để đóng goal.';
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = String(err.message || err);
+        saveBtn.disabled = false;
+      }
+    };
+
+    fetch('/media/runs/ADVISOR_SPEAKING_SCRIPT_10MIN.md')
+      .then((r) => r.text())
+      .then((t) => { document.getElementById('script').textContent = t; })
+      .catch(() => { document.getElementById('script').textContent = 'Không tải được script markdown.'; });
+  </script>
+</body>
+</html>

@@ -148,6 +148,12 @@
 - [ ] Làm xuất hồ sơ sự kiện.
 - [ ] Giữ MP4 làm nguồn thử nghiệm.
 
+Các phần có thể làm song song trong P0:
+
+- [ ] Backend chuẩn hóa sự kiện theo nguồn và lưu quyết định duyệt cùng ghi chú.
+- [ ] Frontend dọn màn hình giám sát và dựng luồng **Nguồn video → Sự kiện → Hồ sơ** theo cấu trúc dữ liệu đã thống nhất.
+- [ ] Kiểm thử nối hai phần bằng MP4 hiện có. Kiểm tra lưu quyết định sau khi tải lại trang và xem hồ sơ đúng mốc thời gian.
+
 ### P1 — Chạy với camera nội bộ
 
 - [ ] Thêm RTSP.
@@ -177,3 +183,9 @@
 - [ ] Hệ thống xuất được gói bằng chứng.
 - [ ] Màn hình chính không hiển thị số liệu mô phỏng như kết quả camera thật.
 - [ ] MP4 demo và RTSP thật dùng chung một quy trình giao diện.
+
+## Commit và cập nhật GitHub
+
+- Commit riêng từng phần công việc đã kiểm tra, kèm cập nhật các ô checklist tương ứng.
+- Push các commit lên nhánh làm việc trên [NgThanhNha147/DATN](https://github.com/NgThanhNha147/DATN).
+- Giữ video bên thứ ba chưa rõ quyền phân phối lại, video người dùng tải lên và bộ dữ liệu lớn ở máy cục bộ. Các môi trường demo khác cần chuẩn bị đúng tệp media theo catalog và nguồn được phép sử dụng. [Nguồn dữ liệu](data/DATA_MANIFEST.md)

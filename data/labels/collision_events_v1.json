@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "collision_events_v1",
+  "description": "Human-reviewed collision event labels and an unlabeled review queue. Accuracy metrics exclude pending clips and navigation windows.",
+  "samples": [
+    {
+      "sample_id": "vivu_tbone",
+      "stream_id": "demo_cadp_vivu_tbone",
+      "video_path": "data/streams/demo_cadp_vivu_tbone.mp4",
+      "annotation_status": "review_window_only",
+      "has_collision": true,
+      "impact_time_s": null,
+      "crash_pair_track_ids": null,
+      "review_window_s": [
+        7.5,
+        9.5
+      ],
+      "provenance": {
+        "source": "human_review",
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "notes": "Window supplied for manual demo navigation only. Exact impact time and crash pair still require frame-by-frame review."
+      }
+    },
+    {
+      "sample_id": "cadp_ptz423",
+      "stream_id": "demo_cadp_ptz423",
+      "video_path": "data/raw_videos/cadp_clip_p8e_ptz423_crash.mp4",
+      "duration_s": 27.027,
+      "analysis_end_s": 9.3,
+      "annotation_status": "pending_review",
+      "has_collision": null,
+      "impact_time_s": null,
+      "crash_pair_track_ids": null,
+      "provenance": {
+        "source": null,
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "notes": "CADP p8eC0tzGJYQ. Review the original first pass at 0–9.3 s on the extract timeline. Inspect 5.1–7.8 s frame by frame. The old estimate at frame 605 belongs to the replay of frame 226."
+      }
+    },
+    {
+      "sample_id": "motor_weaving",
+      "stream_id": "demo_motor_weaving",
+      "video_path": "data/raw_videos/motor_weaving_01_027.mp4",
+      "duration_s": 7.0,
+      "annotation_status": "pending_review",
+      "has_collision": null,
+      "impact_time_s": null,
+      "crash_pair_track_ids": null,
+      "provenance": {
+        "source": null,
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "notes": "MOTOR weaving through traffic (MOTOR_NOTICE.md). Review the entire unoverlaid clip, including close passes at 1.0–3.5 s and 4.0–6.5 s."
+      }
+    }
+  ],
+  "annotation_requirements": {
+    "collision_clip": "Set annotation_status=verified_exact, exact impact_time_s, reviewer and review timestamp.",
+    "no_collision_clip": "Set annotation_status=verified_no_collision, has_collision=false, reviewer and review timestamp.",
+    "pair_accuracy": "When both track IDs are independently confirmed on a specific tracker output, record crash_pair_track_ids and the tracker_run_id from its review packet.",
+    "minimum_evaluation_mix": "Include independently reviewed collision and no-collision clips."
+  }
+}

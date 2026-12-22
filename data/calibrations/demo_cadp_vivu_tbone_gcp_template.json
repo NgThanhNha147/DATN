@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "source_id": "demo_cadp_vivu_tbone",
+  "status": "pending_field_measurement",
+  "surveyed": false,
+  "image_size": {
+    "width": 960,
+    "height": 540
+  },
+  "ground_control_points": [],
+  "requirements": {
+    "minimum_fit_points": 4,
+    "minimum_independent_validation_points": 2,
+    "fit_point_role": "fit",
+    "validation_point_role": "validation",
+    "pixel_format": [
+      "u_px",
+      "v_px"
+    ],
+    "ground_format": [
+      "x_m",
+      "y_m"
+    ],
+    "ground_rmse_limit_m": 1.0,
+    "reprojection_rmse_limit_px": 12.0
+  },
+  "point_template": {
+    "id": "gcp_01",
+    "pixel": null,
+    "ground": null,
+    "role": "fit",
+    "measurement_source": null
+  },
+  "notes": [
+    "Mo cong cu: python scripts/collect_gcp.py data/calibrations/demo_cadp_vivu_tbone_gcp_template.json data/streams/demo_cadp_vivu_tbone_thumb.jpg",
+    "Do not copy the assumed 3.5 m lane prior into this file as surveyed truth.",
+    "Fill pixel and ground coordinates only after an independent measurement or a documented map/survey source.",
+    "Metric speed remains disabled until held-out validation passes both error gates."
+  ]
+}

@@ -1,0 +1,3263 @@
+{
+  "generated_by": "python -m src.perception.real_video_report",
+  "torch": "2.15.0+cpu",
+  "cuda_available": false,
+  "gpu_name": null,
+  "gtx_1650_measured": false,
+  "phase_c_notes": [
+    "These are external practice clips, not Vietnamese intersection CCTV.",
+    "Zenodo day/night signalized clips are used as signal-queue congestion practice.",
+    "MOTOR near-collision and weaving clips are used as cut-in / cut-across practice (CC BY-NC).",
+    "Zenodo video3 can unlock metric DRPF with an assumed 3.5 m lane-width prior; that prior is not a surveyed control length.",
+    "Real collision clips include aftermath-only footage (A1 collage, Hughes response, LV scene stills), ego rear-end (hood blown), dashcam pile-up (400 SB), and CADP fixed CCTV (Ac4k T-bone, Sector5, MnDOT). ConfVE Dreamview UI clips are rejected.",
+    "CADP clips are research/non-commercial; temporal labels live under data/labels/cadp/. See data/raw_videos/CADP_NOTICE.md.",
+    "Manual step-through: data/runs/MANUAL_COLLISION_STEPTHROUGH.md.",
+    "GTX 1650 numbers are only allowed when that GPU is measured."
+  ],
+  "missing_for_phase_c_exit": [
+    "gtx_1650_fps_vram"
+  ],
+  "missing_for_phase_d_exit": [
+    "cold_path_accepted_on_real_collision"
+  ],
+  "videos": [
+    {
+      "key": "parking_lot_cctv",
+      "relative_path": "data/raw_videos/real_traffic_cctv.mp4",
+      "title_vi": "Video mẫu ngoài — bãi đỗ / lối đi, không phải nút giao Việt Nam",
+      "scene_class": "parking_lot_overhead",
+      "intended_gate_role": "baseline_perception_smoke",
+      "license_note": "Intel IoT DevKit sample / OpenCV vtest fallback; see DATA_MANIFEST.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "source": "data/raw_videos/real_traffic_cctv.mp4",
+      "bytes": 2811553,
+      "sha256": "D31E0EBF194CC16E50EEA784E7C3B0B1BB7976A4FB9B3FEC26CB92A6704CCA34",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "real_traffic_cctv_cpu_r1",
+          "fps": 12.5,
+          "duration_s": 30.08,
+          "calibration": {
+            "mode": "unresolved_metric_withheld",
+            "method": "unresolved",
+            "cam_pos_enu_m": [
+              -26.5,
+              -28.5,
+              8.8
+            ],
+            "look_at_enu_m": [
+              1.5,
+              1.5,
+              0.0
+            ],
+            "fx": 840.0,
+            "fy": 840.0,
+            "confidence": 0.1,
+            "metric_reliable": false,
+            "warnings": [
+              "Không tìm thấy điểm tụ đủ rõ; vận tốc mét/giây không được công bố."
+            ],
+            "scale_samples": 0,
+            "camera_height_m": 8.8
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 1,
+            "fragmented_tracks": 0,
+            "longest_gap_frames": 0,
+            "processed_frames": 377,
+            "elapsed_s": 25.674,
+            "fps": 14.68,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "real_traffic_cctv_cpu_r2",
+          "fps": 12.5,
+          "duration_s": 30.08,
+          "calibration": {
+            "mode": "unresolved_metric_withheld",
+            "method": "unresolved",
+            "cam_pos_enu_m": [
+              -26.5,
+              -28.5,
+              8.8
+            ],
+            "look_at_enu_m": [
+              1.5,
+              1.5,
+              0.0
+            ],
+            "fx": 840.0,
+            "fy": 840.0,
+            "confidence": 0.1,
+            "metric_reliable": false,
+            "warnings": [
+              "Không tìm thấy điểm tụ đủ rõ; vận tốc mét/giây không được công bố."
+            ],
+            "scale_samples": 0,
+            "camera_height_m": 8.8
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 1,
+            "fragmented_tracks": 0,
+            "longest_gap_frames": 0,
+            "processed_frames": 377,
+            "elapsed_s": 24.563,
+            "fps": 15.35,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "parking_lot_mixed_agents",
+      "relative_path": "data/raw_videos/person_bicycle_car_detection.mp4",
+      "title_vi": "Video mẫu ngoài — người, xe đạp, ô tô trên bãi đỗ",
+      "scene_class": "parking_lot_mixed_agents",
+      "intended_gate_role": "second_external_practice",
+      "license_note": "Intel IoT DevKit person-bicycle-car-detection.mp4, CC BY 4.0.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "source": "data/raw_videos/person_bicycle_car_detection.mp4",
+      "bytes": 6031199,
+      "sha256": "452B11B7E0EFBD019F1D9570D0C790E90416AD4AD29EEC6003872D08443140EF",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "parking_lot_mixed_agents_r1",
+          "fps": 12.0,
+          "duration_s": 33.25,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.037,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chưa đủ xe con để khóa tỉ lệ mét.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 1,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 2,
+            "fragmented_tracks": 0,
+            "longest_gap_frames": 0,
+            "processed_frames": 400,
+            "elapsed_s": 34.884,
+            "fps": 11.47,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "parking_lot_mixed_agents_r2",
+          "fps": 12.0,
+          "duration_s": 33.25,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.037,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chưa đủ xe con để khóa tỉ lệ mét.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 1,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 2,
+            "fragmented_tracks": 0,
+            "longest_gap_frames": 0,
+            "processed_frames": 400,
+            "elapsed_s": 34.983,
+            "fps": 11.43,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "motorway_multi_vehicle",
+      "relative_path": "data/raw_videos/motorway_a40_bridge.mp4",
+      "title_vi": "Video mẫu ngoài — cao tốc nhiều xe nhìn từ cầu",
+      "scene_class": "motorway_bridge_overview",
+      "intended_gate_role": "dense_multi_vehicle_practice",
+      "license_note": "CC BY 3.0 Motorway A40 excerpt via trafficlens NOTICE; not urban signal-queue congestion.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "source": "data/raw_videos/motorway_a40_bridge.mp4",
+      "bytes": 2010867,
+      "sha256": "187A32530CC72F2F1C186E69521B1E7ED3EE039BCE20F46A52915EE6A0E820DE",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "motorway_multi_vehicle_r1",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 166.226,
+            "fy": 166.226,
+            "confidence": 0.508,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 39,
+            "fragmented_tracks": 23,
+            "longest_gap_frames": 81,
+            "processed_frames": 400,
+            "elapsed_s": 36.294,
+            "fps": 11.02,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "motorway_multi_vehicle_r2",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 166.226,
+            "fy": 166.226,
+            "confidence": 0.508,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 39,
+            "fragmented_tracks": 23,
+            "longest_gap_frames": 81,
+            "processed_frames": 400,
+            "elapsed_s": 36.559,
+            "fps": 10.94,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "urban_signal_intersection_day_a",
+      "relative_path": "data/raw_videos/zenodo_traffic_video3.mp4",
+      "title_vi": "Video mẫu ngoài — nút giao có đèn đỏ ban ngày (Zenodo video3)",
+      "scene_class": "urban_signalized_intersection",
+      "intended_gate_role": "signal_queue_congestion_practice",
+      "license_note": "CC BY 4.0 Zenodo Dataset for Traffic Evaluation; see ZENODO_TRAFFIC_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "source": "data/raw_videos/zenodo_traffic_video3.mp4",
+      "bytes": 9367695,
+      "sha256": "100A49369DD642C5C460EDA0354AB2CA85C0975DE104322F69F76E29C7EEFE90",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "urban_signal_intersection_day_a_r1",
+          "fps": 30.0,
+          "duration_s": 8.33,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.437
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.437
+            ],
+            "fx": 140.398,
+            "fy": 140.398,
+            "confidence": 0.387,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.437
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 26,
+            "fragmented_tracks": 12,
+            "longest_gap_frames": 43,
+            "processed_frames": 251,
+            "elapsed_s": 24.999,
+            "fps": 10.04,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "urban_signal_intersection_day_a_r2",
+          "fps": 30.0,
+          "duration_s": 8.33,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.437
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.437
+            ],
+            "fx": 140.398,
+            "fy": 140.398,
+            "confidence": 0.387,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.437
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 26,
+            "fragmented_tracks": 12,
+            "longest_gap_frames": 43,
+            "processed_frames": 251,
+            "elapsed_s": 24.371,
+            "fps": 10.3,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "urban_signal_intersection_day_b",
+      "relative_path": "data/raw_videos/zenodo_traffic_video6.mp4",
+      "title_vi": "Video mẫu ngoài — nút giao có đèn đỏ và mật độ cao (Zenodo video6)",
+      "scene_class": "urban_signalized_intersection_dense",
+      "intended_gate_role": "signal_queue_congestion_practice",
+      "license_note": "CC BY 4.0 Zenodo Dataset for Traffic Evaluation; see ZENODO_TRAFFIC_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "source": "data/raw_videos/zenodo_traffic_video6.mp4",
+      "bytes": 9829975,
+      "sha256": "6DEF01721EE8D53FAE4327DBC220558B735AAF8C4091D21BD1263C1E15FAB901",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "urban_signal_intersection_day_b_r1",
+          "fps": 30.0,
+          "duration_s": 8.83,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 51.965,
+            "fy": 51.965,
+            "confidence": 0.237,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 40,
+            "fragmented_tracks": 17,
+            "longest_gap_frames": 180,
+            "processed_frames": 266,
+            "elapsed_s": 25.9,
+            "fps": 10.27,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "urban_signal_intersection_day_b_r2",
+          "fps": 30.0,
+          "duration_s": 8.83,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 51.965,
+            "fy": 51.965,
+            "confidence": 0.237,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 40,
+            "fragmented_tracks": 17,
+            "longest_gap_frames": 180,
+            "processed_frames": 266,
+            "elapsed_s": 26.144,
+            "fps": 10.17,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "urban_signal_intersection_night_rlr",
+      "relative_path": "data/raw_videos/zenodo_rlr_occasions.mp4",
+      "title_vi": "Video mẫu ngoài — nút giao đêm, hàng xe trước đèn đỏ (Zenodo rlr)",
+      "scene_class": "urban_signalized_intersection_night",
+      "intended_gate_role": "signal_queue_congestion_practice",
+      "license_note": "CC BY 4.0 Zenodo Dataset for Traffic Evaluation; see ZENODO_TRAFFIC_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "source": "data/raw_videos/zenodo_rlr_occasions.mp4",
+      "bytes": 50894047,
+      "sha256": "58B953698121E06C43A4F6398B11BAB7485782F8B82C91A556B6D32923D7BD78",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "urban_signal_intersection_night_rlr_r1",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.86
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.86
+            ],
+            "fx": 81.007,
+            "fy": 81.007,
+            "confidence": 0.387,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.86
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 37,
+            "fragmented_tracks": 11,
+            "longest_gap_frames": 47,
+            "processed_frames": 400,
+            "elapsed_s": 40.145,
+            "fps": 9.96,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "urban_signal_intersection_night_rlr_r2",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.86
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.86
+            ],
+            "fx": 81.007,
+            "fy": 81.007,
+            "confidence": 0.387,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.86
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 37,
+            "fragmented_tracks": 11,
+            "longest_gap_frames": 47,
+            "processed_frames": 400,
+            "elapsed_s": 38.117,
+            "fps": 10.49,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "mixed_traffic_near_collision_cutin",
+      "relative_path": "data/raw_videos/motor_near_collision_01_034.mp4",
+      "title_vi": "Video mẫu ngoài — dòng hỗn hợp, gần va / cắt mặt (MOTOR 01_034)",
+      "scene_class": "dashcam_mixed_traffic_near_collision",
+      "intended_gate_role": "cut_in_practice",
+      "license_note": "CC BY-NC 4.0 MOTOR dataset; Event=near collision; see MOTOR_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": true,
+      "source": "data/raw_videos/motor_near_collision_01_034.mp4",
+      "bytes": 6615714,
+      "sha256": "05B08038E71C3FA8DAEFA5EDC7E72FC5EFB56F41FC365CE1CAA68CFDA27B0677",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "mixed_traffic_near_collision_cutin_r1",
+          "fps": 30.0,
+          "duration_s": 1.97,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 177.016,
+            "fy": 177.016,
+            "confidence": 0.237,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 6,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 16,
+            "fragmented_tracks": 4,
+            "longest_gap_frames": 16,
+            "processed_frames": 60,
+            "elapsed_s": 7.545,
+            "fps": 7.95,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "mixed_traffic_near_collision_cutin_r2",
+          "fps": 30.0,
+          "duration_s": 1.97,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 177.016,
+            "fy": 177.016,
+            "confidence": 0.237,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 6,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 16,
+            "fragmented_tracks": 4,
+            "longest_gap_frames": 16,
+            "processed_frames": 60,
+            "elapsed_s": 5.665,
+            "fps": 10.59,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "mixed_traffic_weaving_cutin",
+      "relative_path": "data/raw_videos/motor_weaving_01_027.mp4",
+      "title_vi": "Video mẫu ngoài — len lỏi cắt làn trong dòng đông (MOTOR 01_027)",
+      "scene_class": "dashcam_mixed_traffic_weaving",
+      "intended_gate_role": "cut_in_practice",
+      "license_note": "CC BY-NC 4.0 MOTOR dataset; Event=weaving through traffic; see MOTOR_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": true,
+      "source": "data/raw_videos/motor_weaving_01_027.mp4",
+      "bytes": 26405036,
+      "sha256": "C675BF451693559A39379AEF16F6B0AE1BAE1AFB6785A1E9C911147291144A9E",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "mixed_traffic_weaving_cutin_r1",
+          "fps": 30.0,
+          "duration_s": 6.97,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.937
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.937
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.3,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.937
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 34,
+            "fragmented_tracks": 5,
+            "longest_gap_frames": 17,
+            "processed_frames": 210,
+            "elapsed_s": 19.135,
+            "fps": 10.97,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "mixed_traffic_weaving_cutin_r2",
+          "fps": 30.0,
+          "duration_s": 6.97,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              5.937
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              4.937
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.3,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 5.937
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 34,
+            "fragmented_tracks": 5,
+            "longest_gap_frames": 17,
+            "processed_frames": 210,
+            "elapsed_s": 20.86,
+            "fps": 10.07,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "urban_signal_intersection_day_a_manual_lane_prior",
+      "relative_path": "data/raw_videos/zenodo_traffic_video3.mp4",
+      "title_vi": "Zenodo video3 + hiệu chuẩn thủ công giả định làn 3.5 m",
+      "scene_class": "urban_signalized_intersection",
+      "intended_gate_role": "signal_queue_congestion_practice_with_manual_prior",
+      "license_note": "CC BY 4.0 Zenodo; manual lane-width prior 3.5 m is an assumption, not surveyed.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              250,
+              375
+            ],
+            "b": [
+              360,
+              375
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              370,
+              375
+            ],
+            "b": [
+              480,
+              375
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              490,
+              375
+            ],
+            "b": [
+              600,
+              375
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "camera_height_m": null,
+        "assumption": "Each segment spans one approach lane; distance_m=3.5 is a standard lane-width prior, not a surveyed length."
+      },
+      "source": "data/raw_videos/zenodo_traffic_video3.mp4",
+      "bytes": 9367695,
+      "sha256": "100A49369DD642C5C460EDA0354AB2CA85C0975DE104322F69F76E29C7EEFE90",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "zenodo3_manual_lane_r1",
+          "fps": 30.0,
+          "duration_s": 8.33,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              10.765
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              9.765
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 10.765
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 30,
+            "fragmented_tracks": 13,
+            "longest_gap_frames": 43,
+            "processed_frames": 251,
+            "elapsed_s": 22.193,
+            "fps": 11.31,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 7,
+          "incident_types": {
+            "COLLISION": 3,
+            "NEAR_MISS": 4
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "zenodo3_manual_lane_r2",
+          "fps": 30.0,
+          "duration_s": 8.33,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              10.765
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              9.765
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 10.765
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 30,
+            "fragmented_tracks": 13,
+            "longest_gap_frames": 43,
+            "processed_frames": 251,
+            "elapsed_s": 22.657,
+            "fps": 11.08,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 7,
+          "incident_types": {
+            "COLLISION": 3,
+            "NEAR_MISS": 4
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "cbp_rainbow_bridge_crash",
+      "relative_path": "data/raw_videos/cbp_rainbow_bridge_crash.webm",
+      "title_vi": "Clip va chạm thật — camera CBP Rainbow Bridge (cắt ngắn)",
+      "scene_class": "security_camera_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "U.S. CBP work; public domain; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "source": "data/raw_videos/cbp_rainbow_bridge_crash.webm",
+      "bytes": 306591,
+      "sha256": "DF33CDFFF1ADCBC0D6AC996A588D48D013A24F1620D46C530370B7813C311C68",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cbp_rainbow_bridge_crash_r1",
+          "fps": 10.0,
+          "duration_s": 4.9,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              6.596
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              5.596
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.075,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 2,
+            "camera_height_m": 6.596
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 2,
+            "fragmented_tracks": 1,
+            "longest_gap_frames": 13,
+            "processed_frames": 50,
+            "elapsed_s": 6.521,
+            "fps": 7.67,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "cbp_rainbow_bridge_crash_r2",
+          "fps": 10.0,
+          "duration_s": 4.9,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              6.596
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              5.596
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.075,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 2,
+            "camera_height_m": 6.596
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 2,
+            "fragmented_tracks": 1,
+            "longest_gap_frames": 13,
+            "processed_frames": 50,
+            "elapsed_s": 4.558,
+            "fps": 10.97,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "a1_royal_mail_tanker_crash",
+      "relative_path": "data/raw_videos/a1_royal_mail_tanker_crash.ogv",
+      "title_vi": "Clip va chạm thật — dashcam xe tải Royal Mail và xe bồn trên A1",
+      "scene_class": "dashcam_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CC BY 3.0 via Wikimedia Commons; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "source": "data/raw_videos/a1_royal_mail_tanker_crash.ogv",
+      "bytes": 579556,
+      "sha256": "784444EF7AD16F228A755C94423C05A82E648952B7BAD3893E7FC6606EF491B1",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "a1_royal_mail_tanker_crash_r1",
+          "fps": 30.0,
+          "duration_s": 12.37,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 211.177,
+            "fy": 211.177,
+            "confidence": 0.286,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 3,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 3,
+            "fragmented_tracks": 1,
+            "longest_gap_frames": 79,
+            "processed_frames": 372,
+            "elapsed_s": 27.757,
+            "fps": 13.4,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "a1_royal_mail_tanker_crash_r2",
+          "fps": 30.0,
+          "duration_s": 12.37,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 211.177,
+            "fy": 211.177,
+            "confidence": 0.286,
+            "metric_reliable": false,
+            "warnings": [
+              "Tiêu cự ước lượng nằm ngoài dải camera giao thông thông thường.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 3,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 3,
+            "fragmented_tracks": 1,
+            "longest_gap_frames": 79,
+            "processed_frames": 372,
+            "elapsed_s": 27.741,
+            "fps": 13.41,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "hughes_park_rear_end",
+      "relative_path": "data/raw_videos/hughes_park_rear_end.webm",
+      "title_vi": "Clip va chạm thật — đâm đuôi Hughes Park Dr",
+      "scene_class": "dashcam_rear_end_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "Wikimedia Commons CCTV/dashcam PD claim; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "source": "data/raw_videos/hughes_park_rear_end.webm",
+      "bytes": 1723171,
+      "sha256": "B9034AA692E83BD4DE1F97EE6D0CA8809169DB70D8A433EAD8177C3E6339C7E5",
+      "repeats": 2,
+      "max_frames": 400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "hughes_park_rear_end_r1",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.15,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 12,
+            "fragmented_tracks": 6,
+            "longest_gap_frames": 28,
+            "processed_frames": 400,
+            "elapsed_s": 32.51,
+            "fps": 12.3,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "hughes_park_rear_end_r2",
+          "fps": 30.0,
+          "duration_s": 13.3,
+          "calibration": {
+            "mode": "auto_vanishing_point_semantic_prior",
+            "method": "auto_vanishing_point",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.5
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.5
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.15,
+            "metric_reliable": false,
+            "warnings": [
+              "Hai điểm tụ không tạo tiêu cự thực; hệ mét không đáng tin.",
+              "Chiều dài xe con không nhất quán; tỉ lệ mét bị loại.",
+              "Chiều cao camera suy ra ngoài khoảng 5–16 m.",
+              "Chiều dài xe con tái dựng lệch quá 15% so với chuẩn 4,55 m.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 8,
+            "camera_height_m": 8.5
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 12,
+            "fragmented_tracks": 6,
+            "longest_gap_frames": 28,
+            "processed_frames": 400,
+            "elapsed_s": 30.606,
+            "fps": 13.07,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Hiệu chuẩn chưa đạt cổng; không kết luận có hay không có va chạm."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "rear_end_hood_blown",
+      "relative_path": "data/raw_videos/rear_end_hood_blown.webm",
+      "title_vi": "Clip va chạm thật — dashcam ego đâm đuôi, nắp capo bật (có chuỗi trước/sau)",
+      "scene_class": "dashcam_ego_rear_end_impact",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "Wikimedia Commons PD/CCTV claim; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "ego_impact_continuous",
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              300,
+              420
+            ],
+            "b": [
+              480,
+              420
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              480,
+              420
+            ],
+            "b": [
+              660,
+              420
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              340,
+              380
+            ],
+            "b": [
+              500,
+              380
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Highway lane-width prior 3.5 m on dashed/solid lane markings near the ego approach; not a surveyed control length. Ego vehicle is the camera, so dual-track cold-path may still fail even if metric unlocks."
+      },
+      "source": "data/raw_videos/rear_end_hood_blown.webm",
+      "bytes": 6906252,
+      "sha256": "2FD641B0471CF5507A81D1902381E4C50003BB2CA089E4115A0F2CE94515F422",
+      "repeats": 2,
+      "max_frames": 900,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "rear_end_hood_blown_r1",
+          "fps": 29.0,
+          "duration_s": 30.07,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              7.42
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              6.42
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 7.42
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 6,
+            "fragmented_tracks": 4,
+            "longest_gap_frames": 92,
+            "processed_frames": 873,
+            "elapsed_s": 65.992,
+            "fps": 13.23,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 3,
+          "incident_types": {
+            "NEAR_MISS": 1,
+            "COLLISION": 2
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Quỹ đạo đứt trong cửa sổ va chạm; không nội suy để giải pháp y."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        },
+        {
+          "stream_id": "rear_end_hood_blown_r2",
+          "fps": 29.0,
+          "duration_s": 30.07,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              7.42
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              6.42
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 7.42
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 6,
+            "fragmented_tracks": 4,
+            "longest_gap_frames": 92,
+            "processed_frames": 873,
+            "elapsed_s": 69.948,
+            "fps": 12.48,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 3,
+          "incident_types": {
+            "NEAR_MISS": 1,
+            "COLLISION": 2
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Quỹ đạo đứt trong cửa sổ va chạm; không nội suy để giải pháp y."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 2
+        }
+      ]
+    },
+    {
+      "key": "highway_400sb_crash",
+      "relative_path": "data/raw_videos/highway_400sb_crash.webm",
+      "title_vi": "Clip va chạm thật — cao tốc 400 SB tuyết, nhiều xe/tải (Garmin dashcam)",
+      "scene_class": "dashcam_highway_multi_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "Commons PD/CCTV claim (source Reddit dashcam); see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "multi_vehicle_visible_ahead",
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              280,
+              430
+            ],
+            "b": [
+              460,
+              430
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              460,
+              430
+            ],
+            "b": [
+              640,
+              430
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              320,
+              390
+            ],
+            "b": [
+              480,
+              390
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Highway 400 lane-width prior 3.5 m on snow tire-track / lane spacing; not surveyed. Multi-vehicle pile-up may yield third-party track pairs."
+      },
+      "source": "data/raw_videos/highway_400sb_crash.webm",
+      "bytes": 10203290,
+      "sha256": "AB4E593FF348713A41AB341CB5FDE51DE8EF7F7896D139702E63BA4948DF31F3",
+      "repeats": 1,
+      "max_frames": 600,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "highway_400sb_crash_r1",
+          "fps": 30.0,
+          "duration_s": 17.53,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              7.607
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              6.607
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 7.607
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 8,
+            "fragmented_tracks": 4,
+            "longest_gap_frames": 68,
+            "processed_frames": 527,
+            "elapsed_s": 86.413,
+            "fps": 6.1,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 2,
+          "incident_types": {
+            "COLLISION": 2
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_mndot_08ppp_crash",
+      "relative_path": "data/raw_videos/cadp_full_08PPPXtzN4A.mp4",
+      "title_vi": "Clip va chạm thật CADP — camera MnDOT cao tốc tuyết (góc cố định)",
+      "scene_class": "fixed_cctv_highway_multi_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); MnDOT traffic camera source; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_multi_vehicle_winter",
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              340,
+              360
+            ],
+            "b": [
+              470,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              470,
+              360
+            ],
+            "b": [
+              600,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              380,
+              420
+            ],
+            "b": [
+              520,
+              420
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on the curved MnDOT roadway under the overpass; not a surveyed control length. CADP clip id 08PPPXtzN4A."
+      },
+      "source": "data/raw_videos/cadp_full_08PPPXtzN4A.mp4",
+      "bytes": 4953640,
+      "sha256": "B5B1E856B5451A13FA351C908304E64E8ADA517DD6B3EEB3CD7FCD52D7CD56DB",
+      "repeats": 1,
+      "max_frames": 1000,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_mndot_08ppp_crash_r1",
+          "fps": 29.97,
+          "duration_s": 32.03,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.72
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.72
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 8.72
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 54,
+            "fragmented_tracks": 20,
+            "longest_gap_frames": 260,
+            "processed_frames": 961,
+            "elapsed_s": 78.822,
+            "fps": 12.19,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "no_collision",
+          "cold_path_reasons": [],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_sector5_GpvLzopst8",
+      "relative_path": "data/raw_videos/cadp_ytproxy_GpvLzopst8.mp4",
+      "title_vi": "Clip va chạm thật CADP — CCTV giao lộ Sector 5 (xe máy ngã)",
+      "scene_class": "fixed_cctv_urban_intersection_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube CCTV source mirrored in CADP Drive; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_two_wheeler_fall",
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              220,
+              300
+            ],
+            "b": [
+              340,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              340,
+              300
+            ],
+            "b": [
+              460,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              260,
+              380
+            ],
+            "b": [
+              400,
+              380
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m carriageway strip prior on the Sector 5 intersection approach; not surveyed. Dense mixed traffic may keep dual tracks short."
+      },
+      "source": "data/raw_videos/cadp_ytproxy_GpvLzopst8.mp4",
+      "bytes": 3831992,
+      "sha256": "131A600E3EBD7F196617DE010E61AD19B3FBAD45722D0304D55FC985EBDC32BA",
+      "repeats": 1,
+      "max_frames": 1000,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_sector5_GpvLzopst8_r1",
+          "fps": 30.0,
+          "duration_s": 33.3,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              7.764
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              6.764
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 7.764
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 177,
+            "fragmented_tracks": 62,
+            "longest_gap_frames": 77,
+            "processed_frames": 1000,
+            "elapsed_s": 73.946,
+            "fps": 13.52,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 17,
+          "incident_types": {
+            "NEAR_MISS": 16,
+            "COLLISION": 1
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Quỹ đạo đứt trong cửa sổ va chạm; không nội suy để giải pháp y."
+          ],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_vivu_Ac4k5qc_tbone",
+      "relative_path": "data/raw_videos/cadp_full_Ac4k5qc-fr0.mp4",
+      "title_vi": "Clip va chạm thật CADP — CCTV CAM01 T-bone đêm (Vivu)",
+      "scene_class": "fixed_cctv_intersection_tbone_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); fixed CCTV CAM01; see COLLISION_CLIPS_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_tbone_night",
+      "tracker_overrides": {
+        "yolo_conf": 0.12,
+        "det_thresh": 0.15,
+        "max_age": 90,
+        "min_hits": 2
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              420,
+              360
+            ],
+            "b": [
+              560,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              560,
+              360
+            ],
+            "b": [
+              700,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              380,
+              440
+            ],
+            "b": [
+              540,
+              440
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane/carriageway width on CAM01 asphalt markings; not surveyed. Night glare and post-impact debris/smoke may break dual tracks. Lower YOLO/BoostTrack thresholds and longer max_age are an explicit night-glare override."
+      },
+      "source": "data/raw_videos/cadp_full_Ac4k5qc-fr0.mp4",
+      "bytes": 9100851,
+      "sha256": "73A9C02FB502CD3F53ED843311697A9B1808F81F5641F8CB764CBDCA85711420",
+      "repeats": 1,
+      "max_frames": 2500,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_vivu_Ac4k5qc_tbone_r1",
+          "fps": 30.0,
+          "duration_s": 58.1,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              8.097
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              7.097
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.28,
+            "metric_reliable": false,
+            "warnings": [
+              "Ty le 3,5 m chi la prior gia dinh; chua co GCP validation doc lap."
+            ],
+            "scale_samples": 3,
+            "camera_height_m": 8.097,
+            "ground_rmse_m": null,
+            "reprojection_rmse_px": null,
+            "scale_source": "assumed_ground_reference"
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 56,
+            "fragmented_tracks": 28,
+            "longest_gap_frames": 106,
+            "processed_frames": 1744,
+            "elapsed_s": 156.965,
+            "fps": 11.11,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 20,
+          "incident_types": {
+            "COLLISION": 6,
+            "NEAR_MISS": 14
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "VIVU chua co ground-truth bounding box va track ID de danh gia detector/tracker.",
+            "Lan chay cu chon sai moc va cham 53,63 giay va cap track 67/68 co stale track o mep anh.",
+            "Chua co GCP validation doc lap dat nguong cho camera VIVU."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": null,
+          "cold_path_impact_frame_idx": null,
+          "cold_path_limitations": [
+            "VIVU chua co ground-truth bounding box va track ID de danh gia detector/tracker.",
+            "Lan chay cu chon sai moc va cham 53,63 giay va cap track 67/68 co stale track o mep anh.",
+            "Chua co GCP validation doc lap dat nguong cho camera VIVU."
+          ],
+          "evidence_snapshots": {},
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1,
+          "cold_path_confidence_components": null
+        }
+      ]
+    },
+    {
+      "key": "cadp_pacheco_axVjc_crash",
+      "relative_path": "data/raw_videos/cadp_clip_axVjc_pacheco_crash.mp4",
+      "title_vi": "Clip va chạm thật CADP — CCTV F1 Libert Pacheco (cắt cửa sổ tai nạn)",
+      "scene_class": "fixed_cctv_urban_multi_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); extracted from axVjcB30c48 accident window; see CADP_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_urban_multi_vehicle",
+      "tracker_overrides": {
+        "yolo_conf": 0.12,
+        "det_thresh": 0.15
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              300,
+              360
+            ],
+            "b": [
+              420,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              420,
+              360
+            ],
+            "b": [
+              540,
+              360
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              340,
+              430
+            ],
+            "b": [
+              480,
+              430
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on F1 Libert Pacheco dashed markings; not surveyed. Clip trimmed from CADP full video around annotated accident window. Lower detector thresholds help low-res CCTV; measured run still only NEAR_MISS."
+      },
+      "source": "data/raw_videos/cadp_clip_axVjc_pacheco_crash.mp4",
+      "bytes": 1800177,
+      "sha256": "24705656DBDF4B5F5AE5DB08EF19FA9354ACE738430C65263A1285C8A082A3C6",
+      "repeats": 1,
+      "max_frames": 450,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_pacheco_axVjc_crash_r1",
+          "fps": 30.0,
+          "duration_s": 13.97,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              9.447
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              8.447
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 9.447
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 25,
+            "fragmented_tracks": 3,
+            "longest_gap_frames": 158,
+            "processed_frames": 420,
+            "elapsed_s": 31.441,
+            "fps": 13.36,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 1,
+          "incident_types": {
+            "NEAR_MISS": 1
+          },
+          "cold_path_status": "no_collision",
+          "cold_path_reasons": [],
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_ptz423_p8e_spinout",
+      "relative_path": "data/raw_videos/cadp_clip_p8e_ptz423_crash.mp4",
+      "title_vi": "CADP PTZ423 cao tốc — lượt quay đầu",
+      "scene_class": "fixed_cctv_highway_spinout_collision",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id p8eC0tzGJYQ; extract 8–35 s; see CADP_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_highway_spinout_v2v",
+      "analysis_max_frames": 279,
+      "tracker_overrides": {
+        "yolo_conf": 0.15,
+        "det_thresh": 0.18,
+        "forensics_disabled_reasons": [
+          "Lượt quay đầu của PTZ423 chưa có mốc tiếp xúc và cặp xe đã duyệt. Mốc 20,19 giây ở lần chạy cũ nằm trong đoạn phát lại chậm."
+        ]
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              280,
+              400
+            ],
+            "b": [
+              400,
+              400
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              400,
+              400
+            ],
+            "b": [
+              520,
+              400
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              320,
+              340
+            ],
+            "b": [
+              430,
+              340
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on PTZ423 highway lane markings near the gore; not surveyed. Extract covers blue-car spin into red hatchback."
+      },
+      "source": "data/raw_videos/cadp_clip_p8e_ptz423_crash.mp4",
+      "bytes": 7105589,
+      "sha256": "188DA6CA4E61A92DAE8E4E4AA35816A5BDDAE9B5FFF845A036C5E7BFA2FF9F73",
+      "repeats": 1,
+      "max_frames": 279,
+      "torch": "2.14.1+cu126",
+      "cuda_available": true,
+      "gpu_name": "NVIDIA GeForce GTX 1650",
+      "gtx_1650_measured": true,
+      "runs": [
+        {
+          "stream_id": "cadp_ptz423_p8e_spinout_r1",
+          "fps": 29.97,
+          "duration_s": 9.28,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              10.569
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              9.569
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.28,
+            "metric_reliable": false,
+            "warnings": [
+              "Doan doi chieu la prior gia dinh, chua phai so do/GCP khao sat doc lap.",
+              "Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng."
+            ],
+            "scale_samples": 3,
+            "camera_height_m": 10.569,
+            "ground_rmse_m": null,
+            "reprojection_rmse_px": null,
+            "scale_source": "assumed_ground_reference"
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cuda",
+            "gpu_target_measured": true,
+            "obb_trial": "defer_keep_yolo11n_aabb",
+            "track_count": 36,
+            "fragmented_tracks": 11,
+            "longest_gap_frames": 38,
+            "processed_frames": 279,
+            "elapsed_s": 11.119,
+            "fps": 25.09,
+            "vram_allocated_mb": 32.0,
+            "vram_total_mb": 4095.7,
+            "id_switches": null,
+            "id_switch_method": "mot_iou_gt",
+            "id_switches_unavailable_reason": "no_frame_gt_boxes_on_this_stream",
+            "quality_filter": {
+              "input_track_count": 49,
+              "output_track_count": 49,
+              "input_observation_count": 3531,
+              "output_observation_count": 3531,
+              "input_border_observation_rate": 0.0433,
+              "output_border_observation_rate": 0.0433,
+              "rejected_track_ids": [],
+              "rejected_track_reasons": {},
+              "class_corrections": 85,
+              "motion_outlier_observations": 0,
+              "duplicate_pairs": [],
+              "fragment_merges": []
+            },
+            "monitoring_overlay": {
+              "minimum_hits": 3,
+              "rendered_track_count": 46,
+              "rendered_observations": 3502,
+              "short_segment_count": 26,
+              "actual_detections_only": true,
+              "used_for_risk_or_forensics": false,
+              "included_in_3d": false
+            },
+            "detector_imgsz": 640,
+            "detector_confidence": 0.15
+          },
+          "incident_count": 0,
+          "incident_types": {},
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Lượt quay đầu của PTZ423 chưa có mốc tiếp xúc và cặp xe đã duyệt. Mốc 20,19 giây ở lần chạy cũ nằm trong đoạn phát lại chậm."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_confidence_components": null,
+          "cold_path_pair": null,
+          "cold_path_impact_frame_idx": null,
+          "cold_path_limitations": [
+            "SAMURAI chưa được bật vì chưa có ablation chứng minh đổi ID làm sai kết quả.",
+            "Nghiệm chỉ có giá trị trong phạm vi hình học camera đã qua cổng hiệu chuẩn."
+          ],
+          "evidence_snapshots": {},
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_lannon_9kj6_pileup",
+      "relative_path": "data/raw_videos/cadp_clip_9kj6_lannon_pileup.mp4",
+      "title_vi": "Clip va chạm thật CADP — US 41/45 Lannon Rd tuyết, cụm xe (góc cố định)",
+      "scene_class": "fixed_cctv_highway_winter_pileup",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id 9kj6f2iSkrI; extract 5–75 s; see CADP_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_winter_multi_vehicle_cluster",
+      "tracker_overrides": {
+        "yolo_conf": 0.08,
+        "det_thresh": 0.12
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              140,
+              290
+            ],
+            "b": [
+              200,
+              290
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              200,
+              290
+            ],
+            "b": [
+              260,
+              290
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              260,
+              290
+            ],
+            "b": [
+              320,
+              290
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on US 41/45 snow tire tracks near Lannon Rd (three equal-length segments at one image row); not surveyed. B/W winter CCTV needs lower detector thresholds."
+      },
+      "source": "data/raw_videos/cadp_clip_9kj6_lannon_pileup.mp4",
+      "bytes": 6721822,
+      "sha256": "9472D786D85B9505FF1D2C81ABC863ECE9E7177631F57E041EC8806DB60ED536",
+      "repeats": 1,
+      "max_frames": 3200,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_lannon_9kj6_pileup_r1",
+          "fps": 30.0,
+          "duration_s": 69.97,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              14.968
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              13.968
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 14.968
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 68,
+            "fragmented_tracks": 45,
+            "longest_gap_frames": 519,
+            "processed_frames": 2100,
+            "elapsed_s": 167.337,
+            "fps": 12.55,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 17,
+          "incident_types": {
+            "NEAR_MISS": 12,
+            "COLLISION": 5
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Quỹ đạo đứt trong cửa sổ va chạm; không nội suy để giải pháp y.",
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": [
+            106,
+            122
+          ],
+          "cold_path_impact_frame_idx": 1446,
+          "cold_path_limitations": [
+            "SAMURAI chưa được bật vì chưa có ablation chứng minh đổi ID làm sai kết quả.",
+            "Nghiệm chỉ có giá trị trong phạm vi hình học camera đã qua cổng hiệu chuẩn."
+          ],
+          "evidence_snapshots": {
+            "pre": "/media/streams/cadp_lannon_9kj6_pileup_r1_pre.jpg",
+            "impact": "/media/streams/cadp_lannon_9kj6_pileup_r1_impact.jpg",
+            "post": "/media/streams/cadp_lannon_9kj6_pileup_r1_post.jpg"
+          },
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_leip_overturn",
+      "relative_path": "data/raw_videos/cadp_clip_l_eiP_overturn.mp4",
+      "title_vi": "Clip va chạm thật CADP — cao tốc CCTV, xe lật/ùn tắc (cắt cửa sổ)",
+      "scene_class": "fixed_cctv_highway_overturn_congestion",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id l_eiP8sk_KQ; extract 310–430 s; see CADP_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_highway_overturn_or_blockage",
+      "tracker_overrides": {
+        "yolo_conf": 0.12,
+        "det_thresh": 0.15,
+        "publish_kinematics": false,
+        "forensics_disabled_reasons": [
+          "Mốc 50,24 giây nằm trong cảnh hậu sự cố. Xe tải đã lật khi camera chuyển và zoom tới hiện trường."
+        ]
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              150,
+              300
+            ],
+            "b": [
+              220,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              220,
+              300
+            ],
+            "b": [
+              290,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              290,
+              300
+            ],
+            "b": [
+              360,
+              300
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width using three equal-length segments at one image row on the near carriageway; not surveyed. Extract 300–390 s around overturn/blockage."
+      },
+      "source": "data/raw_videos/cadp_clip_l_eiP_overturn.mp4",
+      "bytes": 11881314,
+      "sha256": "980D1CFA9D9057012E357EE37EA655C73F9DB13F9E5BB6EB1A43D41F62A3B7AB",
+      "repeats": 1,
+      "max_frames": 3200,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_leip_overturn_r1",
+          "fps": 25.0,
+          "duration_s": 119.96,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              13.31
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              12.31
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 13.31
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 193,
+            "fragmented_tracks": 129,
+            "longest_gap_frames": 1092,
+            "processed_frames": 3000,
+            "elapsed_s": 226.678,
+            "fps": 13.23,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 203,
+          "incident_types": {
+            "COLLISION": 42,
+            "NEAR_MISS": 161
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Mốc 50,24 giây nằm trong cảnh hậu sự cố. Xe tải đã lật khi camera chuyển và zoom tới hiện trường."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": null,
+          "cold_path_impact_frame_idx": null,
+          "cold_path_limitations": [
+            "Mốc 50,24 giây nằm trong cảnh hậu sự cố. Xe tải đã lật khi camera chuyển và zoom tới hiện trường."
+          ],
+          "evidence_snapshots": {},
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1,
+          "cold_path_confidence_components": null
+        }
+      ]
+    },
+    {
+      "key": "cadp_n3wfin_lannon_pileup",
+      "relative_path": "data/raw_videos/cadp_clip_n3Wfin_lannon_pileup.mp4",
+      "title_vi": "Clip va chạm thật CADP — US-41/45 Lannon Rd tuyết, cụm xe/tải (góc cố định)",
+      "scene_class": "fixed_cctv_highway_winter_multi_vehicle_crash",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id n3WfinDhYtk; extract 55–130 s; see CADP_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_winter_pileup_v2v",
+      "tracker_overrides": {
+        "yolo_conf": 0.08,
+        "det_thresh": 0.12,
+        "max_age": 90,
+        "min_hits": 2
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              180,
+              300
+            ],
+            "b": [
+              250,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              250,
+              300
+            ],
+            "b": [
+              320,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              320,
+              300
+            ],
+            "b": [
+              390,
+              300
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on US-41/45 snow tire tracks (equal-length row); not surveyed. Dense winter pile-up may still break dual tracks."
+      },
+      "source": "data/raw_videos/cadp_clip_n3Wfin_lannon_pileup.mp4",
+      "bytes": 4471308,
+      "sha256": "7405AF64A98E90D013253818652DA7266645A907442D387B86005AC44393EDCD",
+      "repeats": 1,
+      "max_frames": 2500,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_n3wfin_lannon_pileup_r1",
+          "fps": 29.97,
+          "duration_s": 74.97,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              13.31
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              12.31
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 13.31
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 24,
+            "fragmented_tracks": 16,
+            "longest_gap_frames": 204,
+            "processed_frames": 2248,
+            "elapsed_s": 205.227,
+            "fps": 10.95,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 1,
+          "incident_types": {
+            "COLLISION": 1
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": [
+            0,
+            3
+          ],
+          "cold_path_impact_frame_idx": 714,
+          "cold_path_limitations": [
+            "SAMURAI chưa được bật vì chưa có ablation chứng minh đổi ID làm sai kết quả.",
+            "Nghiệm chỉ có giá trị trong phạm vi hình học camera đã qua cổng hiệu chuẩn."
+          ],
+          "evidence_snapshots": {
+            "pre": "/media/streams/cadp_n3wfin_lannon_pileup_r1_pre.jpg",
+            "impact": "/media/streams/cadp_n3wfin_lannon_pileup_r1_impact.jpg",
+            "post": "/media/streams/cadp_n3wfin_lannon_pileup_r1_post.jpg"
+          },
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_aroma_xWQg_ptz22",
+      "relative_path": "data/raw_videos/cadp_clip_xWQg_aroma_ptz22.mp4",
+      "title_vi": "Clip va chạm thật CADP — Aroma red light PTZ-22 giao lộ mưa",
+      "scene_class": "fixed_cctv_urban_intersection_rain",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id xWQgF70Imy4; see CADP_NOTICE.md.",
+      "is_congestion_queue": false,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_urban_intersection_mixed",
+      "tracker_overrides": {
+        "yolo_conf": 0.12,
+        "det_thresh": 0.15
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              120,
+              280
+            ],
+            "b": [
+              180,
+              280
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              180,
+              280
+            ],
+            "b": [
+              240,
+              280
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              240,
+              280
+            ],
+            "b": [
+              300,
+              280
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane/crosswalk strip prior on Aroma PTZ-22 wet pavement; not surveyed. Rain and UI chrome may hurt detection."
+      },
+      "source": "data/raw_videos/cadp_clip_xWQg_aroma_ptz22.mp4",
+      "bytes": 3533115,
+      "sha256": "E244D82558B527D4E0C8DC35EE90A1B5BD0A612BF6191AED01F06F1DB022A51A",
+      "repeats": 1,
+      "max_frames": 2400,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_aroma_xWQg_ptz22_r1",
+          "fps": 10.01,
+          "duration_s": 87.39,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              14.407
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              13.407
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 14.407
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 33,
+            "fragmented_tracks": 21,
+            "longest_gap_frames": 80,
+            "processed_frames": 876,
+            "elapsed_s": 68.376,
+            "fps": 12.81,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 5,
+          "incident_types": {
+            "COLLISION": 1,
+            "NEAR_MISS": 4
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Cửa sổ trước hoặc sau va chạm ngắn hơn 8 mẫu."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": [
+            29,
+            32
+          ],
+          "cold_path_impact_frame_idx": 384,
+          "cold_path_limitations": [
+            "SAMURAI chưa được bật vì chưa có ablation chứng minh đổi ID làm sai kết quả.",
+            "Nghiệm chỉ có giá trị trong phạm vi hình học camera đã qua cổng hiệu chuẩn."
+          ],
+          "evidence_snapshots": {
+            "pre": "/media/streams/cadp_aroma_xWQg_ptz22_r1_pre.jpg",
+            "impact": "/media/streams/cadp_aroma_xWQg_ptz22_r1_impact.jpg",
+            "post": "/media/streams/cadp_aroma_xWQg_ptz22_r1_post.jpg"
+          },
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1
+        }
+      ]
+    },
+    {
+      "key": "cadp_nq_i35_pileup",
+      "relative_path": "data/raw_videos/cadp_clip_NQnq_i35_pileup.mp4",
+      "title_vi": "Clip va chạm thật CADP — I-35 Lincoln Way tuyết, nhiều xe (góc cố định)",
+      "scene_class": "fixed_cctv_highway_winter_pileup",
+      "intended_gate_role": "real_collision_cold_path_practice",
+      "license_note": "CADP research release (non-commercial); YouTube/CADP id NQnqQ4Txe0s; extract 90–210 s; see CADP_NOTICE.md.",
+      "is_congestion_queue": true,
+      "is_cut_in": false,
+      "is_real_collision": true,
+      "collision_sequence": "fixed_camera_winter_multi_vehicle_pileup",
+      "tracker_overrides": {
+        "yolo_conf": 0.08,
+        "det_thresh": 0.12,
+        "max_age": 90,
+        "min_hits": 2,
+        "publish_kinematics": false,
+        "forensics_disabled_reasons": [
+          "Quanh mốc 53,9 giây, đồng hồ camera tiến 50 giây trong 10 giây phát. Chưa xác nhận được va chạm mới và thời gian phát không dùng để tính vận tốc thực."
+        ]
+      },
+      "calibration_hint": {
+        "ground_references": [
+          {
+            "a": [
+              180,
+              300
+            ],
+            "b": [
+              250,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              250,
+              300
+            ],
+            "b": [
+              320,
+              300
+            ],
+            "distance_m": 3.5
+          },
+          {
+            "a": [
+              320,
+              300
+            ],
+            "b": [
+              390,
+              300
+            ],
+            "distance_m": 3.5
+          }
+        ],
+        "assumption": "Assumed 3.5 m lane width on I-35 snow tire tracks (equal-length row); not surveyed. Whiteout pile-up may leave only aftermath tracks."
+      },
+      "source": "data/raw_videos/cadp_clip_NQnq_i35_pileup.mp4",
+      "bytes": 6586081,
+      "sha256": "13C7093CBC5E969F579C1BF8394150E1F2A57709D54E8EAB4695AB00E23F866C",
+      "repeats": 1,
+      "max_frames": 2500,
+      "torch": "2.15.0+cpu",
+      "cuda_available": false,
+      "gpu_name": null,
+      "gtx_1650_measured": false,
+      "runs": [
+        {
+          "stream_id": "cadp_nq_i35_pileup_r1",
+          "fps": 20.0,
+          "duration_s": 119.95,
+          "calibration": {
+            "mode": "manual_ground_reference",
+            "method": "manual_ground_reference",
+            "cam_pos_enu_m": [
+              0.0,
+              -3.0,
+              13.31
+            ],
+            "look_at_enu_m": [
+              0.0,
+              0.5,
+              12.31
+            ],
+            "fx": 864.0,
+            "fy": 864.0,
+            "confidence": 0.9,
+            "metric_reliable": true,
+            "warnings": [],
+            "scale_samples": 3,
+            "camera_height_m": 13.31
+          },
+          "tracking": {
+            "detector": "yolo11n",
+            "tracker": "boosttrack",
+            "schema": "normalized_track_v1",
+            "device": "cpu",
+            "gpu_target_measured": false,
+            "obb_trial": "deferred_until_cuda",
+            "track_count": 289,
+            "fragmented_tracks": 139,
+            "longest_gap_frames": 412,
+            "processed_frames": 2400,
+            "elapsed_s": 233.503,
+            "fps": 10.28,
+            "vram_allocated_mb": 0.0,
+            "vram_total_mb": 0.0,
+            "id_switches": null
+          },
+          "incident_count": 206,
+          "incident_types": {
+            "NEAR_MISS": 148,
+            "COLLISION": 58
+          },
+          "cold_path_status": "insufficient_evidence",
+          "cold_path_reasons": [
+            "Quanh mốc 53,9 giây, đồng hồ camera tiến 50 giây trong 10 giây phát. Chưa xác nhận được va chạm mới và thời gian phát không dùng để tính vận tốc thực."
+          ],
+          "cold_path_confidence": 0.0,
+          "cold_path_pair": null,
+          "cold_path_impact_frame_idx": null,
+          "cold_path_limitations": [
+            "Quanh mốc 53,9 giây, đồng hồ camera tiến 50 giây trong 10 giây phát. Chưa xác nhận được va chạm mới và thời gian phát không dùng để tính vận tốc thực."
+          ],
+          "evidence_snapshots": {},
+          "forensics_summary": null,
+          "what_if_summary": null,
+          "samurai": "not_enabled",
+          "repeat_index": 1,
+          "cold_path_confidence_components": null
+        }
+      ]
+    }
+  ]
+}

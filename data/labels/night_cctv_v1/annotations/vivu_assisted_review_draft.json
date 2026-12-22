@@ -1,0 +1,1966 @@
+{
+  "dataset_id": "night_cctv_v1",
+  "status": "assistant_draft_pending_human_review",
+  "frames": {
+    "images/test/cadp_vivu__f000240.jpg": {
+      "note": "Two cars drawn separately from the image. Recheck the outlines where they touch. Track IDs are unconfirmed. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Khá chắc về danh tính; mép tiếp giáp nhòe.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 98.0,
+            "y1": 175.0,
+            "x2": 380.0,
+            "y2": 324.0,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 400.0,
+            "y1": 175.0,
+            "x2": 704.0,
+            "y2": 317.0,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 240,
+        "timestamp_s": 8.0,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000253.jpg": {
+      "note": "Partial vehicle under motion blur. Recheck the bounding box and identity across consecutive images. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất bao vùng hai thân chồng hình; chưa gán A hay B dù ghi chú cũ từng gợi ý ID 2. Mức thấp do bụi và lóa.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 366.18143999999995,
+            "y1": 142.98794999999998,
+            "x2": 496.40928,
+            "y2": 245.90493000000004,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 253,
+        "timestamp_s": 8.433,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000262.jpg": {
+      "note": "Chờ người duyệt. Box ôm phần thân xe sáng còn thấy ở phía trên trái, có thể là xe A khi so với khung 255 và 267. Bụi che mép phải và phần dưới. Xe tối lẫn với bụi và mảnh vỡ, chưa đủ rõ để vẽ box riêng.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 314,
+            "y1": 118,
+            "x2": 409,
+            "y2": 184,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 262,
+        "timestamp_s": 8.733,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000270.jpg": {
+      "note": "Box nháp ôm phần thân xe sáng nhìn thấy ở phía trên bên trái đám bụi. Đối chiếu frame 262–270, có thể là xe A. Mảng tối sát bên phải bị che nhiều, cần đối chiếu thêm trước khi vẽ box hoặc gán ID cho xe B.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 322,
+            "y1": 112,
+            "x2": 431,
+            "y2": 179,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 270,
+        "timestamp_s": 9.0,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000285.jpg": {
+      "note": "Removed three background detections. The vehicle is obscured and its identity requires review. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất bao phần thân bị bụi che; chưa xác định là A hay B.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 376.29936,
+            "y1": 96.54795000000001,
+            "x2": 440.51472,
+            "y2": 149.66073,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 285,
+        "timestamp_s": 9.5,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000218.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Omit the suggestions on the left curb, right edge and distant background. A beam sweeps across the roadway, but no vehicle body is visible. Empty proposal requires confirmation. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chỉ thấy luồng đèn; chưa xác định được thân xe A hoặc B.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 218,
+        "timestamp_s": 7.267,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000224.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Add the visible front of the dark vehicle at the right edge. The body is clipped and blurred. Omit the curb, static right edge and distant background suggestions. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất là phần đầu xe B tối ở sát mép phải. Khá chắc B; chưa thấy A.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 856,
+            "y1": 222,
+            "x2": 960,
+            "y2": 347,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 224,
+        "timestamp_s": 7.467,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000225.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Refine the right-edge car to the visible body and clip at the image boundary. Omit the left curb, static right edge and distant background suggestions. The front edge is blurred. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất là xe B tối, thân xe vẫn bị cắt ở mép phải. Khá chắc B; chưa thấy A.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 793,
+            "y1": 219,
+            "x2": 960,
+            "y2": 347,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 225,
+        "timestamp_s": 7.5,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000232.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Refine the light vehicle clipped by the left edge and add the dark vehicle entering from the right. Drop the two extra left-edge candidates. Both outlines are motion-blurred. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là xe A sáng, box phải là xe B tối. Khá chắc; cả hai bị cắt ở mép ảnh.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 0,
+            "y1": 263,
+            "x2": 234,
+            "y2": 403,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 548,
+            "y1": 204,
+            "x2": 960,
+            "y2": 348,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 232,
+        "timestamp_s": 7.733,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000238.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Add the light car on the left. Keep one car over the dark vehicle on the right, trim the blurred outline and omit the overlapping motorcycle and right-edge candidates. The light car front is flared by headlights. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Khá chắc; lóa giữa hai xe làm mờ mép trước.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 18,
+            "y1": 198,
+            "x2": 367,
+            "y2": 347,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 416,
+            "y1": 180,
+            "x2": 757,
+            "y2": 322,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 238,
+        "timestamp_s": 7.933,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000248.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Replace the overlapping car and motorcycle proposals with two partial car outlines. Their shared boundary is uncertain. Omit the left curb, right edge and distant background suggestions. The small upright shape over the dark car is ambiguous and needs adjacent-frame review before drawing a person box. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái nghiêng về A, box phải nghiêng về B theo chuỗi trước. Mức thấp; thân xe chồng và lóa.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 306,
+            "y1": 152,
+            "x2": 428,
+            "y2": 262,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 398,
+            "y1": 142,
+            "x2": 508,
+            "y2": 258,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 248,
+        "timestamp_s": 8.267,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000255.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Add two partial vehicle outlines around visible bodywork and omit the left curb and static right-edge suggestions. Dust and motion blur obscure both silhouettes and their boundary. Confirm that both proposed boxes still refer to separate vehicles. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái có thể chứa phần thân A; box phải có thể chứa phần thân B. Mức thấp; bụi và chồng hình dày, cần người duyệt đối chiếu.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 299,
+            "y1": 134,
+            "x2": 415,
+            "y2": 227,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 361,
+            "y1": 141,
+            "x2": 513,
+            "y2": 248,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 255,
+        "timestamp_s": 8.5,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000267.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Move the light car box right to the visible bodywork. Replace the motorcycle proposal with a tentative partial dark car around the panel and side bodywork. Omit edge/background classes. Recheck the left-ground shapes around x240?295 and y182?228 before assigning person or debris. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box phía trên trái có thể chứa phần thân sáng; box rộng phía phải có thân xe bị bụi che. Chưa chắc để nối A/B.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 313,
+            "y1": 115,
+            "x2": 434,
+            "y2": 172,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 337,
+            "y1": 137,
+            "x2": 505,
+            "y2": 249,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 267,
+        "timestamp_s": 8.9,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000281.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Add one approximate visible vehicle outline on the left of the dust cloud. A possible second vehicle is obscured by the cloud; its outline and both vehicle identities are uncertain. Omit the static edge suggestions and check the ground shapes near x210?280 and y170?220 separately. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất bao phần thân bị bụi che; chưa xác định là A hay B.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 333,
+            "y1": 106,
+            "x2": 464,
+            "y2": 202,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 281,
+        "timestamp_s": 9.367,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000300.jpg": {
+      "note": "Assistant visual comparison against detector suggestions. Pending human review. Add the tilted vehicle near the far-left corner and omit the left curb, right edge and glare-associated car suggestions. Bright glare hides the center-right form, and the dark ground shapes left of center require adjacent-frame review. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box duy nhất bao phần xe nghiêng gần góc đường; không đủ căn cứ nối A/B qua các khung bị bụi che.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 321,
+            "y1": 93,
+            "x2": 423,
+            "y2": 181,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 300,
+        "timestamp_s": 10.0,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000237.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Light car approaches from the left, dark car from the right. Motion streaks and headlight glare soften both forward edges; the light car's rear is near the image boundary. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Khá chắc theo hướng di chuyển; đèn che phần đầu.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 12,
+            "y1": 214,
+            "x2": 371,
+            "y2": 357,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 417,
+            "y1": 176,
+            "x2": 829,
+            "y2": 326,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 237,
+        "timestamp_s": 7.9,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000239.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two vehicle outlines remain distinguishable. Shared glare at their forward edges obscures the gap; the image alone does not establish contact. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Khá chắc về danh tính; lóa che vùng giữa.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 95,
+            "y1": 194,
+            "x2": 407,
+            "y2": 342,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 405,
+            "y1": 172,
+            "x2": 759,
+            "y2": 313,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 239,
+        "timestamp_s": 7.967,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000241.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two vehicles overlap near the front corners. The left car's roof and lower edge remain visible, but the common edge is uncertain and the dark car's rear is blurred. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Mức vừa; hai đầu xe chồng hình.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 105,
+            "y1": 194,
+            "x2": 402,
+            "y2": 311,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 369,
+            "y1": 155,
+            "x2": 690,
+            "y2": 302,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 241,
+        "timestamp_s": 8.033,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000242.jpg": {
+      "note": "Assistant visual proposal. Pending human review. The vehicle silhouettes appear nearly identical to frame 241. Propose separate boxes around each visible body; the contact boundary remains obscured. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Mức vừa; vùng chồng hình khó tách.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 105,
+            "y1": 194,
+            "x2": 402,
+            "y2": 311,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 369,
+            "y1": 155,
+            "x2": 690,
+            "y2": 302,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 242,
+        "timestamp_s": 8.067,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000243.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Light car's rear is blurred and its front overlaps the dark car. The dark car's roof and rear light help outline it; recheck the shared boundary. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Mức vừa; thấy mái và đèn sau của B.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 167,
+            "y1": 194,
+            "x2": 397,
+            "y2": 291,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 364,
+            "y1": 151,
+            "x2": 628,
+            "y2": 286,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 243,
+        "timestamp_s": 8.1,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000244.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Both bodies show rotation and overlap. Estimate the left car from its light body panel and the right car from the roof and taillights. Glare partially covers their lower edges. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái là A sáng, box phải là B tối. Mức vừa; hai thân xe xoay và chồng hình.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 170,
+            "y1": 188,
+            "x2": 413,
+            "y2": 291,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 365,
+            "y1": 149,
+            "x2": 637,
+            "y2": 286,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 244,
+        "timestamp_s": 8.133,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000245.jpg": {
+      "note": "Assistant visual proposal. Pending human review. The light car is bright and foreshortened. The right car's side merges with dark motion blur; box its visible roof and rear lights and recheck the overlap. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái có thể là A (mảng thân sáng), box phải có thể là B (mái và đèn đỏ). Mức vừa; xe xoay, mép chung mờ.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 262,
+            "y1": 172,
+            "x2": 412,
+            "y2": 271,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 384,
+            "y1": 145,
+            "x2": 553,
+            "y2": 265,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 245,
+        "timestamp_s": 8.167,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000246.jpg": {
+      "note": "Assistant visual proposal. Pending human review. The left car has a visible light body and partly visible roof. The dark car's tilted body overlaps at the center. Right edge and bottom outlines are approximate. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái có thể là A, box phải có thể là B. Mức vừa; thân xe nghiêng chồng lên nhau.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 263,
+            "y1": 149,
+            "x2": 416,
+            "y2": 270,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 389,
+            "y1": 138,
+            "x2": 551,
+            "y2": 266,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 246,
+        "timestamp_s": 8.2,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000247.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two sharply tilted, partly overlapping bodies. The small shape above the right car blends with the vehicle silhouette; it needs review in adjacent frames before assigning any separate class. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái nghiêng về A, box phải nghiêng về B theo chuỗi trước. Mức thấp; chỉ còn các mảng thân phân biệt được.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 305,
+            "y1": 144,
+            "x2": 426,
+            "y2": 264,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 397,
+            "y1": 134,
+            "x2": 508,
+            "y2": 252,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 247,
+        "timestamp_s": 8.233,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000249.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Dust, blur and lamp glare obscure the lower edges and the shared boundary. Propose separate boxes over visible bodywork only. The shapes above the overlap are ambiguous. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Box trái nghiêng về A, box phải nghiêng về B theo chuỗi trước. Mức thấp; bụi che phần dưới và vùng giao nhau.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 2,
+            "x1": 309,
+            "y1": 144,
+            "x2": 437,
+            "y2": 271,
+            "track_id": null
+          },
+          {
+            "class_id": 2,
+            "x1": 404,
+            "y1": 133,
+            "x2": 511,
+            "y2": 260,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 249,
+        "timestamp_s": 8.3,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000180.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No vehicle body is visible. Empty roadway and headlight wash only; do not box the light streaks. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chưa thấy thân xe A hoặc B.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 180,
+        "timestamp_s": 6.0,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000196.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle body is visible. Roadway reflections and glare are not annotated. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chưa thấy thân xe A hoặc B; vùng sáng trên đường không đủ để xác định xe.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 196,
+        "timestamp_s": 6.533,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000182.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle body is visible. Roadway reflections and glare are not annotated. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chưa thấy thân xe A hoặc B.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 182,
+        "timestamp_s": 6.067,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000210.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle body is visible. Roadway reflections and glare are not annotated. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chỉ thấy luồng đèn; chưa xác định được thân xe A hoặc B.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 210,
+        "timestamp_s": 7.0,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f000195.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle body is visible. Roadway reflections and glare are not annotated. Đối chiếu A/B (A: xe sáng từ trái; B: xe tối từ phải). Chưa thấy thân xe A hoặc B; vùng sáng trên đường không đủ để xác định xe.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 195,
+        "timestamp_s": 6.5,
+        "tags": [
+          "vivu_collision_window"
+        ]
+      }
+    },
+    "images/test/cadp_vivu__f001433.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant upright figures are visible near the left sidewalk. Small and blurred, boxes are approximate.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 112,
+            "y1": 154,
+            "x2": 132,
+            "y2": 245,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 138,
+            "y1": 151,
+            "x2": 158,
+            "y2": 244,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1433,
+        "timestamp_s": 47.767,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001672.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two small distant upright figures remain near the left sidewalk. Bright blue lights obscure lower edges.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 153,
+            "x2": 132,
+            "y2": 244,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 137,
+            "y1": 151,
+            "x2": 158,
+            "y2": 244,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1672,
+        "timestamp_s": 55.733,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000941.jpg": {
+      "note": "Assistant visual proposal. Pending human review. One small upright figure is visible near the left sidewalk. Blue glare makes lower boundary uncertain.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 154,
+            "x2": 132,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 941,
+        "timestamp_s": 31.367,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001321.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant upright figures are visible near the left sidewalk. Boxes exclude blue glare.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 130,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 149,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1321,
+        "timestamp_s": 44.033,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001265.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two small upright figures are visible near the left sidewalk. Feet blend into dark curb.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 108,
+            "y1": 151,
+            "x2": 130,
+            "y2": 247,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 135,
+            "y1": 149,
+            "x2": 158,
+            "y2": 247,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1265,
+        "timestamp_s": 42.167,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001616.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two small upright figures near left sidewalk, lower edges merge with curb.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 110,
+            "y1": 150,
+            "x2": 130,
+            "y2": 245,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 156,
+            "y2": 245,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1616,
+        "timestamp_s": 53.867,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001405.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant people near left sidewalk, blurred and partly hidden by glare.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 110,
+            "y1": 150,
+            "x2": 131,
+            "y2": 245,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 137,
+            "y1": 150,
+            "x2": 158,
+            "y2": 245,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1405,
+        "timestamp_s": 46.833,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000674.jpg": {
+      "note": "Assistant visual proposal. Pending human review. One possible distant upright figure near left sidewalk. Very small, human review required.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 154,
+            "x2": 132,
+            "y2": 245,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 674,
+        "timestamp_s": 22.467,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000688.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle. One possible person near left sidewalk is too small for a reliable box.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 688,
+        "timestamp_s": 22.933,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001644.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant upright figures near left sidewalk, blue glare obscures lower edges.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 110,
+            "y1": 151,
+            "x2": 131,
+            "y2": 245,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 137,
+            "y1": 150,
+            "x2": 158,
+            "y2": 245,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1644,
+        "timestamp_s": 54.8,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001630.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant figures, approximate boxes exclude blue reflections.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1630,
+        "timestamp_s": 54.333,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001363.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant figures near curb, feet uncertain.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1363,
+        "timestamp_s": 45.433,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000590.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle or person body. Reflections and lights omitted.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 590,
+        "timestamp_s": 19.667,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000716.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct vehicle or person body. Blue reflections omitted.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 716,
+        "timestamp_s": 23.867,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000913.jpg": {
+      "note": "Assistant visual proposal. Pending human review. One distant upright figure near left sidewalk, approximate box.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 153,
+            "x2": 132,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 913,
+        "timestamp_s": 30.433,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001054.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct person or vehicle; lights/reflections omitted.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1054,
+        "timestamp_s": 35.133,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001518.jpg": {
+      "note": "Assistant visual proposal. Pending human review. One distant upright person near left sidewalk, lower edge uncertain.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 149,
+            "x2": 133,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1518,
+        "timestamp_s": 50.6,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001180.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant upright people near left sidewalk, glare and curb obscure feet.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 111,
+            "y1": 150,
+            "x2": 132,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 137,
+            "y1": 149,
+            "x2": 159,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1180,
+        "timestamp_s": 39.333,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000702.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct person or vehicle body; glare/reflections omitted.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 702,
+        "timestamp_s": 23.4,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001560.jpg": {
+      "note": "Assistant visual proposal. Pending human review. No distinct person or vehicle body; glare/reflections omitted.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1560,
+        "timestamp_s": 52.0,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001743.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Bright headlight wash hides any body; no box proposed.",
+      "annotation": {
+        "boxes": [],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1743,
+        "timestamp_s": 58.1,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001222.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant people near left sidewalk, approximate boxes.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 110,
+            "y1": 150,
+            "x2": 132,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 149,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1222,
+        "timestamp_s": 40.733,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001335.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant people near curb, feet uncertain.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1335,
+        "timestamp_s": 44.5,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001236.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant people near left sidewalk, blue reflections excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1236,
+        "timestamp_s": 41.2,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001251.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Two distant people near left sidewalk, motion blur and dark curb obscure lower edges.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 151,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1251,
+        "timestamp_s": 41.7,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001279.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1279,
+        "timestamp_s": 42.633,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001208.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1208,
+        "timestamp_s": 40.267,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001419.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1419,
+        "timestamp_s": 47.3,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000744.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 744,
+        "timestamp_s": 24.8,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001686.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1686,
+        "timestamp_s": 56.2,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001138.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1138,
+        "timestamp_s": 37.933,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000885.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 885,
+        "timestamp_s": 29.5,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000955.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 955,
+        "timestamp_s": 31.833,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000646.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 646,
+        "timestamp_s": 21.533,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001026.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant figures near the left sidewalk are small and partly blurred. Approximate person boxes need human confirmation.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1026,
+        "timestamp_s": 34.2,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001461.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1461,
+        "timestamp_s": 48.7,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001096.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1096,
+        "timestamp_s": 36.533,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001532.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1532,
+        "timestamp_s": 51.067,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001602.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1602,
+        "timestamp_s": 53.4,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001700.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1700,
+        "timestamp_s": 56.667,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001068.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1068,
+        "timestamp_s": 35.6,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001658.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1658,
+        "timestamp_s": 55.267,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f001349.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 1349,
+        "timestamp_s": 44.967,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000618.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 618,
+        "timestamp_s": 20.6,
+        "tags": []
+      }
+    },
+    "images/test/cadp_vivu__f000899.jpg": {
+      "note": "Assistant visual proposal. Pending human review. Distant upright figures are small and blurred near the left sidewalk. Box edges and identity require confirmation; glare/reflections are excluded.",
+      "annotation": {
+        "boxes": [
+          {
+            "class_id": 0,
+            "x1": 109,
+            "y1": 150,
+            "x2": 131,
+            "y2": 246,
+            "track_id": null
+          },
+          {
+            "class_id": 0,
+            "x1": 136,
+            "y1": 150,
+            "x2": 158,
+            "y2": 246,
+            "track_id": null
+          }
+        ],
+        "width": 960,
+        "height": 540,
+        "source_key": "cadp_vivu",
+        "frame_idx": 899,
+        "timestamp_s": 29.967,
+        "tags": []
+      }
+    }
+  },
+  "event_review": {
+    "video": "data/raw_videos/cadp_full_Ac4k5qc-fr0.mp4",
+    "frame_rate": 30.0,
+    "contact_sheet": "vivu_impact_review.jpg",
+    "contact_sheet_zero_based_frame_range": [
+      231,
+      248
+    ],
+    "suspected_contact_zero_based_frame_range": [
+      239,
+      240
+    ],
+    "suspected_contact_seconds": [
+      7.967,
+      8.0
+    ],
+    "vehicles": [
+      "Light-colored car entering from the left",
+      "Dark car entering from the right"
+    ],
+    "raw_detector_example": {
+      "frame_idx": 240,
+      "confidence_threshold": 0.1,
+      "raw_box_count": 5,
+      "merged_car_box": {
+        "class_id": 2,
+        "class_name": "car",
+        "confidence": 0.211482,
+        "bbox": [
+          101.32,
+          171.51,
+          695.93,
+          325.06
+        ]
+      },
+      "iou_with_each_draft_box": [
+        0.452,
+        0.455
+      ],
+      "observation": "One box spans both cars. The other boxes cover the frame edges."
+    }
+  }
+}

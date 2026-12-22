@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>V-ForensicTwin — Advisor close path</title>
+  <style>
+    :root {
+      --bg: #f6f7f7;
+      --ink: #1f292d;
+      --muted: #5a6a70;
+      --line: #dce2e3;
+      --accent: #476c78;
+      --warn: #8a5a2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #e8eef0 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #edf1f2 0%, transparent 50%),
+        var(--bg);
+      padding: 48px 24px 64px;
+    }
+    main { max-width: 720px; margin: 0 auto; }
+    .brand { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+    h1 { font-size: 34px; line-height: 1.15; font-weight: 650; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; line-height: 1.45; margin: 0 0 28px; max-width: 38em; }
+    .blockers {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.72);
+      padding: 16px 18px;
+      margin-bottom: 22px;
+    }
+    .blockers h2 { margin: 0 0 10px; font-size: 14px; color: var(--warn); }
+    .blockers ul { margin: 0; padding-left: 18px; color: var(--ink); }
+    .blockers li { margin: 4px 0; }
+    .ok { color: #2f6b4f; font-size: 14px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 8px; }
+    a.btn {
+      display: inline-block;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    a.btn.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .note { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 18px; }
+    code { font-size: 12px; background: #eef2f3; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">V-ForensicTwin · DATN 2026</p>
+    <h1>Đóng goal A–F còn 3 việc người</h1>
+    <p class="lead">Phần mềm đã sẵn. Goal chỉ đóng khi có phiếu GCP + Chương 4 đã chọn A/B và một dòng diễn tập có đồng hồ.</p>
+
+    <section class="blockers">
+      <h2>Blocker hiện tại</h2>
+      <ul id="blocker-list"><li>Đang tải…</li></ul>
+      <p id="blocker-ok" class="ok" hidden>Không còn blocker — báo agent “đã ký + diễn tập xong”.</p>
+    </section>
+
+    <div class="actions">
+      <a class="btn" href="/advisor/scope">Chốt phạm vi GCP + Ch.4 (UI)</a>
+      <a class="btn" href="/advisor/sign-sheets">In phiếu ký (Ctrl+P)</a>
+      <a class="btn" href="/advisor/rehearsal">Diễn tập có đồng hồ</a>
+      <a class="btn secondary" href="/?stream=demo_cadp_ptz423&amp;tab=giam-sat">Xem lượt quay đầu · PTZ423</a>
+      <a class="btn secondary" href="/api/goal-blockers">JSON blockers</a>
+    </div>
+
+    <p class="note">
+      Ưu tiên form UI <a href="/advisor/scope"><code>/advisor/scope</code></a> (bắt buộc tích xác nhận thật).
+      CLI chỉ khi đã chốt tay (không để agent tự điền Option):
+    </p>
+    <pre style="background:#eef2f3;padding:12px 14px;border-radius:8px;overflow:auto;font-size:12px;line-height:1.45;">.\.venv\Scripts\python.exe scripts\record_scope_decision.py --gcp A --ch4 A --author "Thanh Nha" --advisor "Ten Thay / self" --date 2026-12-11 --apply
+.\.venv\Scripts\python.exe scripts\record_human_rehearsal.py --date 2026-12-11 --duration 9:48 --slips "OK" --next "none" --apply</pre>
+    <p class="note">
+      Rồi nhắn agent: <strong>đã ký + diễn tập xong</strong>. Chi tiết: <code>POST_ADVISOR_CLOSE_GOAL.md</code>. Agent <em>không</em> tự chạy hai lệnh trên.
+    </p>
+  </main>
+  <script>
+    function refreshBlockers() {
+      fetch('/api/goal-blockers')
+        .then((r) => r.json())
+        .then((data) => {
+          const list = document.getElementById('blocker-list');
+          const ok = document.getElementById('blocker-ok');
+          const blockers = data.still_blocking_goal_complete || [];
+          list.innerHTML = '';
+          list.hidden = false;
+          ok.hidden = true;
+          if (!blockers.length) {
+            list.hidden = true;
+            ok.hidden = false;
+            return;
+          }
+          blockers.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            list.appendChild(li);
+          });
+        })
+        .catch(() => {
+          document.getElementById('blocker-list').innerHTML = '<li>Không đọc được /api/goal-blockers</li>';
+        });
+    }
+    refreshBlockers();
+    setInterval(refreshBlockers, 15000);
+  </script>
+</body>
+</html>
