@@ -3,6 +3,10 @@ export interface StreamSummary {
   title: string;
   thumbnail_url?: string | null;
   video_available?: boolean;
+  is_forensic_demo?: boolean;
+  forensics_available?: boolean;
+  forensic_impact_time_s?: number | null;
+  forensic_pair?: [number, number] | null;
   location_name: string;
   duration_s: number;
   fps: number;

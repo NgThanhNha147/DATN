@@ -74,13 +74,13 @@ Chưa có checkpoint fine-tune được chứng minh tốt hơn YOLO11n pretrain
 
 ### P0A — Khôi phục đường demo 3D trong một buổi
 
-- [ ] Giữ catalog video thật cho `Giám sát` và `Sự kiện`.
-- [ ] Đưa hai case mô phỏng cũ vào một namespace riêng, ví dụ `demo_forensic_phunhuan` và `demo_forensic_khuatduytien`.
-- [ ] Gắn nhãn bắt buộc trên card và trong viewer là **Mô phỏng nội bộ – dùng để minh họa pipeline**.
-- [ ] Đưa `Pháp y 3D` hoặc `Thư viện case` trở lại thanh điều hướng chính.
-- [ ] Cho phép mở viewer với case mô phỏng đã có `forensics`, `crashed_pair`, `impact_frame_idx` và `what_if`.
-- [ ] Giữ các số liệu tốc độ, delta-v và điểm va chạm của case mô phỏng. Không trộn chúng vào video thật.
-- [ ] Thêm nút chuyển từ case mô phỏng sang `Giám sát video thật` để thầy thấy hai phạm vi dữ liệu khác nhau.
+- [x] Giữ catalog video thật cho `Giám sát` và `Sự kiện`.
+- [x] Đưa hai case mô phỏng cũ vào namespace `demo_forensic_phunhuan` và `demo_forensic_khuatduytien`.
+- [x] Gắn nhãn bắt buộc trên thư viện case là **Mô phỏng nội bộ**.
+- [x] Đưa `Pháp y 3D` và `Thư viện case` trở lại thanh điều hướng chính.
+- [x] Mở viewer với case có `forensics`, `crashed_pair`, `impact_frame_idx` và `what_if`.
+- [x] Giữ số liệu tốc độ, delta-v và điểm va chạm của case mô phỏng trong catalog riêng.
+- [ ] Thêm nút chuyển từ case mô phỏng sang `Giám sát video thật`.
 
 Đây là đường ngắn nhất vì dữ liệu quỹ đạo và kết quả bộ giải đã tồn tại trong commit cũ và hàm sinh stream hiện vẫn còn trong `src/perception/vn_streams_generator.py`.
 

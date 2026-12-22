@@ -17,6 +17,7 @@ import {
 } from 'antd';
 import {
   AlertOutlined,
+  ApiOutlined,
   CaretRightOutlined,
   CompassOutlined,
   FileSearchOutlined,
@@ -28,6 +29,7 @@ import {
 } from '@ant-design/icons';
 import { BenchmarkData, StreamDetail, StreamSummary } from './types';
 import { MonitoringWorkspace, VideoSources } from './components/MonitoringWorkspace';
+import { ForensicLibrary } from './components/ForensicLibrary';
 import { createOperationalEvent, fetchOperationalEvents } from './lib/operationalEvents';
 import type { OperationalEvent } from './lib/operationalEvents';
 const ForensicScene3D = React.lazy(() =>
@@ -42,14 +44,19 @@ const ReportAndBenchmarks = React.lazy(() =>
 const EventWorkspace = React.lazy(() =>
   import('./components/EventWorkspace').then((module) => ({ default: module.EventWorkspace })),
 );
+const CameraWorkspace = React.lazy(() =>
+  import('./components/CameraWorkspace').then((module) => ({ default: module.CameraWorkspace })),
+);
 import { showroomTheme } from './theme';
 
-type WorkspaceTab = 'sources' | 'monitoring' | 'events' | 'forensics' | 'report';
+type WorkspaceTab = 'sources' | 'cameras' | 'monitoring' | 'events' | 'forensics' | 'report';
 
 /** Deep-link aliases for `?tab=` (demo: `/?stream=demo_cadp_ptz423&tab=phap-y`). */
 const TAB_QUERY_ALIASES: Record<string, WorkspaceTab> = {
   sources: 'sources',
   'nguon-video': 'sources',
+  cameras: 'cameras',
+  camera: 'cameras',
   monitoring: 'monitoring',
   'giam-sat': 'monitoring',
   giamsat: 'monitoring',
@@ -270,9 +277,21 @@ export const App: React.FC = () => {
     selectWorkspace('monitoring', streamId);
   };
 
+  const openForensicCase = (streamId: string) => {
+    setSelectedId(streamId);
+    pendingSeekRef.current = { streamId, timeS: 0 };
+    selectWorkspace('forensics', streamId);
+  };
+
   const openEvent = (eventId: string | null) => {
     setActiveEventId(eventId);
     selectWorkspace('events', selectedId, eventId);
+  };
+
+  const openCameraRecording = (streamId: string) => {
+    void fetchStreamsList(streamId);
+    void fetchEvents();
+    openMonitoring(streamId);
   };
 
   function onEventSaved(event: OperationalEvent) {
@@ -437,12 +456,14 @@ export const App: React.FC = () => {
             size="middle"
             className="vf-workspace-switch"
             aria-label="Khu vực làm việc"
-            value={activeTab === 'forensics' ? 'report' : activeTab}
+            value={activeTab}
             onChange={(value) => selectWorkspace(value as WorkspaceTab)}
             options={[
               { value: 'sources', label: 'Nguồn video', icon: <VideoCameraOutlined /> },
+              { value: 'cameras', label: 'Camera', icon: <ApiOutlined /> },
               { value: 'monitoring', label: 'Giám sát', icon: <CompassOutlined /> },
               { value: 'events', label: 'Sự kiện', icon: <AlertOutlined /> },
+              { value: 'forensics', label: 'Pháp y 3D', icon: <CompassOutlined /> },
               { value: 'report', label: 'Kỹ thuật', icon: <FileSearchOutlined /> },
             ]}
           />
@@ -450,7 +471,11 @@ export const App: React.FC = () => {
 
         {/* PHẦN THÂN CHÍNH */}
         <main className="vf-main">
-          {activeTab === 'events' ? (
+          {activeTab === 'cameras' ? (
+            <React.Suspense fallback={<div className="vf-loading-panel">Đang mở camera…</div>}>
+              <CameraWorkspace onOpenStream={openCameraRecording} />
+            </React.Suspense>
+          ) : activeTab === 'events' ? (
             <React.Suspense fallback={<div className="vf-loading-panel">Đang mở hàng đợi…</div>}>
               <EventWorkspace events={events} streams={streams} selectedEventId={activeEventId} onSelectEvent={openEvent}
                 onEventSaved={onEventSaved} onOpenMonitoring={openMonitoring}
@@ -462,6 +487,8 @@ export const App: React.FC = () => {
             </div>
           ) : activeTab === 'sources' ? (
             <VideoSources overview streams={streams} events={events} selectedId={selectedId} onSelect={openMonitoring} />
+          ) : activeTab === 'forensics' && !detail?.stream_id.startsWith('demo_forensic_') ? (
+            <ForensicLibrary cases={streams.filter((stream) => stream.is_forensic_demo)} onOpenCase={openForensicCase} />
           ) : !detail ? (
             <div className="vf-loading-panel">{streams.length > 0 ? <Spin /> : <Empty description="Chưa có nguồn video" />}</div>
           ) : activeTab === 'report' ? (

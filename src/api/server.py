@@ -14,6 +14,8 @@ import sys
 from contextlib import asynccontextmanager
 from datetime import date as date_cls
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Lock
 import uuid
 import shutil
 import time
@@ -26,6 +28,7 @@ from fastapi.staticfiles import StaticFiles
 import numpy as np
 from pydantic import BaseModel, Field
 
+from src.api.camera_routes import CameraConfig, CameraRuntime, camera_router
 from src.calibration.hybrid_calibrator import VEHICLE_DIMENSIONS_VN
 from src.calibration.quality_gate import resolve_video_calibration
 from src.core.vram_guard import VRAMGuard
@@ -67,9 +70,12 @@ DATA_DIR = PROJECT_ROOT / "data"
 UI_DIST_DIR = PROJECT_ROOT / "web_ui" / "dist"
 RERUN_GRPC_URL = "rerun+http://127.0.0.1:9876/proxy"
 OPERATIONAL_UPLOADS = PROJECT_ROOT / ".operational" / "uploads"
+FORENSIC_DEMO_CATALOG = DATA_DIR / "runs" / "forensic_demo_catalog" / "catalog.json"
 
 STREAMS_DB: Dict[str, Dict] = {}
 BENCHMARK_CACHE: Dict | None = None
+camera_runtime = CameraRuntime(PROJECT_ROOT / ".operational" / "cameras")
+camera_analysis_lock = Lock()
 
 
 def _media_file_exists(url: str | None) -> bool:
@@ -107,11 +113,19 @@ async def _app_lifespan(_app: FastAPI):
     (DATA_DIR / "streams").mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "rrd").mkdir(parents=True, exist_ok=True)
     STREAMS_DB = build_all_initial_streams(DATA_DIR)
+    if FORENSIC_DEMO_CATALOG.is_file():
+        try:
+            forensic_catalog = json.loads(FORENSIC_DEMO_CATALOG.read_text(encoding="utf-8"))
+            for stream_id, bundle in forensic_catalog.items():
+                if bundle.get("is_forensic_demo") and _media_file_exists(bundle.get("video_url")):
+                    STREAMS_DB[stream_id] = bundle
+        except (OSError, ValueError, TypeError):
+            pass
     for stream_id, bundle in STREAMS_DB.items():
         bundle["original_video_url"] = _original_video_url(
             bundle.get("source"), stream_id, bundle["duration_s"],
         )
-    for file in OPERATIONAL_UPLOADS.glob("upload_*.json"):
+    for file in OPERATIONAL_UPLOADS.glob("*.json"):
         try:
             bundle = json.loads(file.read_text(encoding="utf-8"))
             if bundle["stream_id"] == file.stem and _media_file_exists(bundle.get("video_url")):
@@ -142,7 +156,11 @@ async def _app_lifespan(_app: FastAPI):
             "metrics": event.get("metrics"),
             "source": "data/runs/event_benchmark.json",
         }
-    yield
+    try:
+        camera_runtime.start()
+        yield
+    finally:
+        camera_runtime.stop()
 
 
 app = FastAPI(
@@ -256,6 +274,10 @@ def list_streams() -> list[Dict]:
                 "metric_reliable": cal.get("metric_reliable"),
                 "thumbnail_url": thumbnail if _media_file_exists(thumbnail) else None,
                 "video_available": _media_file_exists(b.get("video_url")),
+                "is_forensic_demo": bool(b.get("is_forensic_demo")),
+                "forensics_available": bool(b.get("forensics") and b.get("what_if")),
+                "forensic_impact_time_s": (b.get("forensics") or {}).get("impact_time_s"),
+                "forensic_pair": b.get("crashed_pair"),
             }
         )
     return out
@@ -384,41 +406,41 @@ def upload_and_analyze_mp4(
                 "(trần RAM upload); va chạm sau cửa sổ này có thể bị bỏ sót."
             )
         bundle["tracking"] = tracking
-        if bundle.get("cold_path", {}).get("status") == "insufficient_evidence" and bundle.get("report_markdown"):
-            bundle["report_engine"] = "Cold-path evidence gate"
-        else:
-            bodies = _report_bodies(bundle)
-            rep = build_forensic_report(
-                bundle["title"],
-                bundle["location_name"],
-                bundle["incidents"],
-                bundle.get("forensics"),
-                bundle.get("what_if"),
-                body_a_name=bodies["body_a_name"],
-                body_b_name=bodies["body_b_name"],
-                body_a_mass=bodies["body_a_mass"],
-                body_b_mass=bodies["body_b_mass"],
-                enable_vlm=False,
-            )
-            bundle["report_markdown"] = rep["markdown"]
-            bundle["report_engine"] = rep["engine_used"]
-        rrd_file = DATA_DIR / "rrd" / f"{sid}.rrd"
-        export_stream_to_rrd(bundle, rrd_file)
-        bundle["rrd_url"] = f"/media/rrd/{sid}.rrd"
-        evidence = dict(bundle.get("evidence_snapshots") or {})
-        evidence.setdefault("overview", f"/media/streams/{sid}_thumb.jpg")
-        bundle["evidence_snapshots"] = evidence
         bundle["original_video_url"] = _original_video_url(
             f"uploads/{raw_path.name}", sid, bundle["duration_s"], meta.get("codec"),
         )
-        atomic_write_json(OPERATIONAL_UPLOADS / f"{sid}.json", bundle)
-        STREAMS_DB[sid] = bundle
+        _publish_analyzed_stream(bundle)
     except Exception as exc:
         mark_job_state(job, jobs_dir, "failed", error={"message": str(exc)})
         raise HTTPException(status_code=500, detail={"job_id": job.job_id, "state": "failed", "message": str(exc)}) from exc
 
     mark_job_state(job, jobs_dir, "completed", result_stream_id=sid)
     return {"ok": True, "stream_id": sid, "job_id": job.job_id, "state": "completed"}
+
+
+def _publish_analyzed_stream(bundle: dict) -> None:
+    stream_id = bundle["stream_id"]
+    if bundle.get("cold_path", {}).get("status") == "insufficient_evidence" and bundle.get("report_markdown"):
+        bundle["report_engine"] = "Cold-path evidence gate"
+    else:
+        report = build_forensic_report(
+            bundle["title"],
+            bundle["location_name"],
+            bundle["incidents"],
+            bundle.get("forensics"),
+            bundle.get("what_if"),
+            **_report_bodies(bundle),
+            enable_vlm=False,
+        )
+        bundle["report_markdown"] = report["markdown"]
+        bundle["report_engine"] = report["engine_used"]
+    export_stream_to_rrd(bundle, DATA_DIR / "rrd" / f"{stream_id}.rrd")
+    bundle["rrd_url"] = f"/media/rrd/{stream_id}.rrd"
+    evidence = dict(bundle.get("evidence_snapshots") or {})
+    evidence.setdefault("overview", f"/media/streams/{stream_id}_thumb.jpg")
+    bundle["evidence_snapshots"] = evidence
+    atomic_write_json(OPERATIONAL_UPLOADS / f"{stream_id}.json", bundle)
+    STREAMS_DB[stream_id] = bundle
 
 
 def _parse_calibration_hint(payload: str | None) -> Dict | None:
@@ -678,6 +700,62 @@ def export_event(event_id: str) -> Response:
 
 
 app.include_router(event_router)
+
+
+def _camera_clip_stream_id(camera_id: str, clip_id: str) -> str:
+    return f"camera_{uuid.uuid5(uuid.NAMESPACE_URL, f'{camera_id}/{clip_id}').hex}"
+
+
+def _get_analyzed_camera_clip(camera_id: str, clip_id: str) -> str | None:
+    stream_id = _camera_clip_stream_id(camera_id, clip_id)
+    bundle = STREAMS_DB.get(stream_id)
+    return stream_id if bundle and _media_file_exists(bundle.get("video_url")) else None
+
+
+def _analyze_camera_clip(camera: CameraConfig, clip_id: str, path: Path) -> str:
+    if not camera_analysis_lock.acquire(blocking=False):
+        raise HTTPException(409, "Đang phân tích một đoạn video. Thử lại sau khi xử lý xong.")
+    try:
+        existing = _get_analyzed_camera_clip(camera.id, clip_id)
+        if existing:
+            return existing
+        stream_id = _camera_clip_stream_id(camera.id, clip_id)
+        OPERATIONAL_UPLOADS.mkdir(parents=True, exist_ok=True)
+        image_w, image_h = TRACKING_IMAGE_SIZE
+        road_roi = [[x * image_w, y * image_h] for x, y in camera.roi]
+        with TemporaryDirectory(dir=OPERATIONAL_UPLOADS) as temporary:
+            input_file = Path(temporary) / "clip.mp4"
+            shutil.copyfile(path, input_file)
+            metadata = inspect_video(input_file)
+            bundle = process_real_mp4_with_yolo_boosttrack(
+                video_path=input_file,
+                stream_id=stream_id,
+                title_vi=f"{camera.name} · {clip_id}",
+                output_dir=DATA_DIR / "streams",
+                max_frames=resolve_upload_max_frames(metadata.frame_count),
+                tracker_overrides={"road_roi": road_roi} if road_roi else None,
+            )
+        if camera.location:
+            bundle["location_name"] = camera.location
+        bundle["camera_id"] = camera.id
+        bundle["original_video_url"] = f"/api/cameras/{camera.id}/clips/{quote(clip_id, safe='')}"
+        if road_roi:
+            bundle["perception_roi"] = {"image_size": TRACKING_IMAGE_SIZE, "road_roi": road_roi, "ignore_rois": []}
+        _publish_analyzed_stream(bundle)
+        return stream_id
+    except FileNotFoundError as exc:
+        if not path.is_file():
+            raise HTTPException(404, "Đoạn video không còn trong bộ lưu.") from exc
+        raise HTTPException(500, "Thiếu tệp cần thiết để phân tích đoạn video.") from exc
+    except VideoValidationError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise HTTPException(500, "Không phân tích được đoạn video.") from exc
+    finally:
+        camera_analysis_lock.release()
+
+
+app.include_router(camera_router(lambda: camera_runtime, _get_analyzed_camera_clip, _analyze_camera_clip))
 
 
 @app.get("/{full_path:path}")
