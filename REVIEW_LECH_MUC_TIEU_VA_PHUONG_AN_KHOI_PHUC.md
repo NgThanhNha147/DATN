@@ -1,6 +1,6 @@
 # Rà soát lệch mục tiêu và phương án khôi phục nhanh
 
-**Ngày rà soát:** 22/12/2026  
+**Ngày rà soát:** 22/12/2026
 **Phạm vi:** lịch sử Git, tài liệu định hướng, pipeline nhận diện–tracking–pháp y, dữ liệu trong `data/`, giao diện React và runtime cổng 8080.
 
 ## Kết luận ngắn
