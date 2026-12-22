@@ -6,75 +6,72 @@
 
 ## Trạng thái hiện tại
 
-- [x] Có màn hình Giám sát, Pháp y và Hồ sơ.
+- [x] Có bốn mục chính **Nguồn video**, **Giám sát**, **Sự kiện** và **Kỹ thuật**.
 - [x] Có nguồn MP4 để demo và kiểm thử.
 - [x] Có box, track ID, timeline và Debug ROI.
 - [x] Có cổng `insufficient_evidence` để ẩn kết luận chưa đủ căn cứ.
 - [x] Có benchmark tracking và event benchmark hiển thị riêng.
-- [ ] Chưa có đầu vào RTSP/ONVIF.
-- [ ] Chưa có hàng đợi sự kiện hoàn chỉnh.
-- [ ] Chưa có quy trình xác nhận, từ chối và ghi chú trong một hồ sơ.
-- [ ] Chưa có xuất gói bằng chứng cho một sự kiện.
-- [ ] Chưa có trạng thái sức khỏe camera trên giao diện.
+- [x] Có hàng đợi cho cảnh báo từ dữ liệu phân tích MP4 và sự kiện được đánh dấu thủ công.
+- [x] Có hồ sơ lưu kết quả duyệt, người duyệt, mốc video, ghi chú và lịch sử trong SQLite.
+- [x] Có gói ZIP gồm clip, ba ảnh mốc và thông tin sự kiện.
+- [ ] Kết nối RTSP/ONVIF và theo dõi tình trạng camera.
 
 ## Cấu trúc màn hình mới
 
 ### 1. Tổng quan camera
 
-- [ ] Hiển thị danh sách camera.
+- [x] Hiển thị danh sách nguồn MP4 và tình trạng tệp.
 - [ ] Hiển thị trạng thái `Online`, `Offline`, `Đang xử lý`.
 - [ ] Hiển thị thời điểm nhận frame gần nhất.
-- [ ] Hiển thị số sự kiện chưa duyệt của từng camera.
-- [ ] Có nút **Mở giám sát**.
+- [x] Hiển thị số sự kiện cần xem theo nguồn.
+- [x] Mở giám sát từ thẻ nguồn video.
 - [ ] Có nút **Cấu hình camera**.
 - [ ] Có bộ lọc camera theo trạng thái.
-- [ ] Có tìm kiếm camera theo tên.
+- [x] Có tìm kiếm nguồn theo tên.
 
 ### 2. Giám sát
 
-- [ ] Hiển thị video camera ở khu vực trung tâm.
-- [ ] Hiển thị box và track ID khi người dùng bật lớp tương ứng.
-- [ ] Có nút phát, tạm dừng và tua video.
-- [ ] Có nút xem đoạn trước và sau sự kiện.
-- [ ] Có timeline đánh dấu các sự kiện.
-- [ ] Có nút **Tạo sự kiện cần duyệt**.
-- [ ] Có nút chụp ảnh bằng chứng.
-- [ ] Có bảng sự kiện mới ở bên phải.
+- [x] Hiển thị MP4 ở khu vực trung tâm.
+- [x] Hiển thị box và track ID khi bật lớp tương ứng trên video gốc.
+- [x] Có nút phát, tạm dừng và tua video.
+- [x] Có timeline đánh dấu các sự kiện.
+- [x] Có nút **Đánh dấu sự kiện** tại vị trí đang xem.
+- [x] Có nút chụp ảnh bằng chứng.
+- [x] Có bảng sự kiện của nguồn đang mở ở bên phải.
 - [ ] Giữ Debug ROI trong nhóm công cụ kỹ thuật.
 
 ### 3. Hàng đợi sự kiện
 
-- [ ] Hiển thị mã sự kiện.
-- [ ] Hiển thị camera và thời gian.
-- [ ] Hiển thị loại cảnh báo.
+- [x] Hiển thị mã sự kiện.
+- [x] Hiển thị nguồn và thời gian trong video.
+- [x] Hiển thị loại cảnh báo.
 - [ ] Hiển thị mức ưu tiên.
-- [ ] Hiển thị trạng thái xử lý.
-- [ ] Lọc theo camera, thời gian, loại sự kiện và trạng thái.
-- [ ] Có các trạng thái `Mới`, `Đang xem`, `Đã xác nhận`, `Không phải sự kiện`, `Chưa đủ bằng chứng`.
-- [ ] Có nút mở hồ sơ sự kiện.
+- [x] Hiển thị trạng thái xử lý.
+- [x] Tìm theo nguồn hoặc mã sự kiện. Lọc theo ngày tạo, loại, cách tạo và trạng thái.
+- [x] Có các trạng thái `Mới`, `Đang xem`, `Đã xác nhận`, `Không phải sự kiện`, `Chưa đủ bằng chứng`.
+- [x] Mở hồ sơ bằng cách chọn sự kiện.
 
 ### 4. Hồ sơ sự kiện
 
-- [ ] Hiển thị video gốc.
-- [ ] Hiển thị video có box và track.
-- [ ] Đồng bộ hai thanh thời gian.
-- [ ] Hiển thị khung trước, khung nghi ngờ và khung sau.
-- [ ] Hiển thị nguồn video.
-- [ ] Hiển thị model và tracker đã dùng.
+- [x] Xem video gốc khi có tệp nguồn. Tạo bản MP4 tương thích trình duyệt cho codec cũ.
+- [x] Xem video đã xử lý có box và track.
+- [x] Giữ vị trí phát khi đổi giữa video gốc và video xử lý.
+- [x] Tua tới mốc, trước mốc hoặc sau mốc 5 giây.
+- [ ] Hiển thị trực tiếp ba ảnh bằng chứng trong hồ sơ. Ảnh hiện có trong ZIP.
+- [x] Hiển thị tên và mã nguồn video.
+- [x] Hiển thị model và tracker khi dữ liệu nguồn có thông tin.
 - [ ] Hiển thị trạng thái hiệu chuẩn.
 - [ ] Hiển thị lý do hệ thống tạo cảnh báo.
-- [ ] Cho phép sửa thời điểm sự kiện.
+- [x] Cho phép sửa thời điểm sự kiện.
 - [ ] Cho phép sửa box và gán cặp xe.
-- [ ] Cho phép thêm ghi chú người duyệt.
-- [ ] Có nút **Xác nhận**.
-- [ ] Có nút **Không phải sự kiện**.
-- [ ] Có nút **Chưa đủ bằng chứng**.
-- [ ] Có nút **Xuất hồ sơ**.
+- [x] Cho phép thêm ghi chú người duyệt.
+- [x] Chọn **Đã xác nhận**, **Không phải sự kiện** hoặc **Chưa đủ bằng chứng** rồi lưu.
+- [x] Có nút **Xuất hồ sơ ZIP**.
 - [ ] Chỉ mở 3D khi tracking, thời điểm và hiệu chuẩn đạt cổng.
 
 ### 5. Cấu hình camera
 
-- [ ] Thêm camera bằng MP4.
+- [x] Thêm nguồn bằng **Tải video MP4**.
 - [ ] Thêm camera bằng RTSP.
 - [ ] Lưu tên và vị trí camera.
 - [ ] Kiểm tra kết nối.
@@ -103,14 +100,15 @@
 - [ ] `POST /api/cameras`.
 - [ ] `GET /api/cameras/{id}/health`.
 - [ ] `PATCH /api/cameras/{id}/config`.
-- [ ] `GET /api/events`.
-- [ ] `GET /api/events/{id}`.
-- [ ] `POST /api/events/{id}/review`.
-- [ ] `POST /api/events/{id}/export`.
+- [x] `GET /api/events`.
+- [x] `GET /api/events/{id}`.
+- [x] `POST /api/events`.
+- [x] `POST /api/events/{id}/review`.
+- [x] `POST /api/events/{id}/export`.
 - [ ] Lưu nguồn `file` và `rtsp` trong cùng một schema.
 - [ ] Lưu clip trước và sau sự kiện.
 - [ ] Lưu ảnh bằng chứng.
-- [ ] Lưu lịch sử chỉnh sửa.
+- [x] Lưu lịch sử duyệt trong SQLite.
 - [ ] Ghi model, tracker, confidence và phiên bản pipeline vào từng sự kiện.
 - [ ] Thêm luồng cập nhật trạng thái camera bằng polling hoặc WebSocket.
 
@@ -119,40 +117,42 @@
 - [ ] Camera gửi video vào hệ thống.
 - [ ] Hệ thống nhận frame và kiểm tra sức khỏe nguồn.
 - [ ] Detector và tracker xử lý frame.
-- [ ] Hệ thống tạo sự kiện cần xem lại.
-- [ ] Người vận hành mở hàng đợi.
-- [ ] Người vận hành xem video và bằng chứng.
-- [ ] Người vận hành xác nhận, từ chối hoặc đánh dấu thiếu bằng chứng.
-- [ ] Hệ thống lưu người duyệt, thời gian và ghi chú.
-- [ ] Người dùng xuất hồ sơ khi cần.
+- [x] Hệ thống tạo cảnh báo cần xem từ dữ liệu MP4 đã phân tích.
+- [x] Người vận hành mở hàng đợi.
+- [x] Người vận hành xem video quanh mốc sự kiện.
+- [x] Người vận hành xác nhận, từ chối hoặc đánh dấu thiếu bằng chứng.
+- [x] Hệ thống lưu người duyệt, thời gian và ghi chú.
+- [x] Người dùng xuất hồ sơ khi cần.
 
 ## Nội dung đưa khỏi màn hình vận hành
 
-- [ ] Ẩn các thẻ F1 mô phỏng.
-- [ ] Ẩn RMSE nội bộ khỏi màn hình camera.
-- [ ] Ẩn Delta-v và vận tốc khi hiệu chuẩn chưa đạt.
+- [x] Ẩn các thẻ F1 mô phỏng.
+- [x] Ẩn RMSE nội bộ khỏi màn hình giám sát.
+- [x] Ẩn Delta-v và vận tốc khi hiệu chuẩn chưa đạt.
 - [ ] Ẩn What-If khi chưa xác nhận cặp xe.
 - [ ] Ẩn tên địa điểm giả.
 - [ ] Đưa biểu đồ ablation vào khu vực Nghiên cứu.
-- [ ] Đưa benchmark tracking và event vào khu vực Kỹ thuật.
-- [ ] Không dùng chữ `accepted` nếu event chưa qua quy trình duyệt.
+- [x] Đưa benchmark tracking và event vào khu vực Kỹ thuật.
+- [x] Hiển thị trạng thái duyệt riêng với kết quả thuật toán.
 
 ## Phân kỳ thực hiện
 
 ### P0 — Dùng được với MP4 trong buổi demo
 
-- [ ] Dọn màn hình chính theo luồng Camera → Sự kiện → Hồ sơ.
-- [ ] Làm hàng đợi sự kiện.
-- [ ] Làm trạng thái xác nhận, từ chối và thiếu bằng chứng.
-- [ ] Làm ghi chú người duyệt.
-- [ ] Làm xuất hồ sơ sự kiện.
-- [ ] Giữ MP4 làm nguồn thử nghiệm.
+- [x] Dọn màn hình chính theo luồng Nguồn video → Giám sát → Sự kiện.
+- [x] Làm hàng đợi sự kiện.
+- [x] Làm trạng thái xác nhận, từ chối và thiếu bằng chứng.
+- [x] Làm ghi chú người duyệt.
+- [x] Làm xuất hồ sơ sự kiện.
+- [x] Giữ MP4 làm nguồn thử nghiệm.
 
 Các phần có thể làm song song trong P0:
 
-- [ ] Backend chuẩn hóa sự kiện theo nguồn và lưu quyết định duyệt cùng ghi chú.
-- [ ] Frontend dọn màn hình giám sát và dựng luồng **Nguồn video → Sự kiện → Hồ sơ** theo cấu trúc dữ liệu đã thống nhất.
-- [ ] Kiểm thử nối hai phần bằng MP4 hiện có. Kiểm tra lưu quyết định sau khi tải lại trang và xem hồ sơ đúng mốc thời gian.
+- [x] Backend chuẩn hóa sự kiện theo nguồn và lưu quyết định duyệt cùng ghi chú.
+- [x] Frontend dọn màn hình giám sát và dựng luồng **Nguồn video → Sự kiện → Hồ sơ** theo cấu trúc dữ liệu đã thống nhất.
+- [x] Kiểm thử trên Edge với MP4 CADP PTZ423. Đổi giữa video gốc và video có nhận diện tại mốc 5,1 giây, đánh dấu thủ công, duyệt, tải lại trang và kiểm tra ZIP tải xuống.
+
+Demo nhanh tại [Giám sát CADP PTZ423](http://127.0.0.1:8080/?tab=monitoring&stream=demo_cadp_ptz423). Bấm **Tới đoạn tham chiếu** → **Đánh dấu sự kiện** → nhập tên và ghi chú → chọn **Chưa đủ bằng chứng** → **Lưu kết quả duyệt** → **Xuất hồ sơ ZIP**.
 
 ### P1 — Chạy với camera nội bộ
 
@@ -174,14 +174,14 @@ Các phần có thể làm song song trong P0:
 
 ## Tiêu chí nghiệm thu
 
-- [ ] Người vận hành mở được camera và xem video.
+- [x] Người vận hành mở và xem được nguồn MP4.
 - [ ] Camera mất kết nối được phát hiện rõ.
-- [ ] Sự kiện mới xuất hiện trong hàng đợi.
-- [ ] Người vận hành xem được đoạn trước và sau sự kiện.
-- [ ] Người vận hành xác nhận hoặc từ chối được sự kiện.
-- [ ] Hệ thống lưu người duyệt và ghi chú.
-- [ ] Hệ thống xuất được gói bằng chứng.
-- [ ] Màn hình chính không hiển thị số liệu mô phỏng như kết quả camera thật.
+- [x] Sự kiện mới xuất hiện trong hàng đợi.
+- [x] Người vận hành xem được đoạn trước và sau sự kiện.
+- [x] Người vận hành lưu được quyết định duyệt.
+- [x] Hệ thống lưu người duyệt và ghi chú sau khi tải lại trang.
+- [x] ZIP có đoạn MP4, ba ảnh, tóm tắt và JSON.
+- [x] Màn hình giám sát chỉ hiện dữ liệu thuộc nguồn MP4 đang mở.
 - [ ] MP4 demo và RTSP thật dùng chung một quy trình giao diện.
 
 ## Commit và cập nhật GitHub

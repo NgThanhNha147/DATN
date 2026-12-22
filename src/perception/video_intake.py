@@ -173,6 +173,31 @@ def mark_job_state(
     return job
 
 
+def write_browser_preview(source: Path, destination: Path, duration_s: float) -> None:
+    """Encode the analyzed interval for browsers that cannot decode the source codec."""
+    import imageio_ffmpeg
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_name(f".{uuid.uuid4().hex}.mp4")
+    try:
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(), "-nostdin", "-loglevel", "error",
+                "-protocol_whitelist", "file", "-f", "mov", "-enable_drefs", "0",
+                "-i", str(source), "-t", str(duration_s), "-map", "0:V:0",
+                "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2", "-c:v", "libx264",
+                "-pix_fmt", "yuv420p", "-threads", "2", "-preset", "veryfast",
+                "-movflags", "+faststart", str(temporary),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=45,
+        )
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def write_test_mp4(path: Path, width: int = 640, height: int = 360, fps: int = 10, frames: int = 20) -> None:
     """Create a minimal valid H.264 MP4 for intake tests."""
     import imageio_ffmpeg

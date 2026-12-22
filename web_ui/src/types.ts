@@ -1,6 +1,8 @@
 export interface StreamSummary {
   stream_id: string;
   title: string;
+  thumbnail_url?: string | null;
+  video_available?: boolean;
   location_name: string;
   duration_s: number;
   fps: number;
@@ -107,6 +109,7 @@ export interface WhatIfData {
 }
 
 export interface StreamDetail {
+  original_video_url?: string | null;
   perception_roi?: {
     image_size: [number, number];
     road_roi: [number, number][];

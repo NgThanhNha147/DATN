@@ -18,9 +18,10 @@ import uuid
 import shutil
 import time
 from typing import Dict
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from urllib.parse import quote
+from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 import numpy as np
 from pydantic import BaseModel, Field
@@ -28,6 +29,7 @@ from pydantic import BaseModel, Field
 from src.calibration.hybrid_calibrator import VEHICLE_DIMENSIONS_VN
 from src.calibration.quality_gate import resolve_video_calibration
 from src.core.vram_guard import VRAMGuard
+from src.core.atomic_io import atomic_write_json
 from src.crash_forensics.differentiable_solver import (
     PyTorchForensicResult,
     VehiclePhysicalBody,
@@ -37,15 +39,26 @@ from src.evaluation.benchmark_suite import run_comprehensive_ablation_benchmarks
 from src.perception.video_intake import (
     VideoValidationError,
     create_analysis_job,
+    inspect_video,
     load_analysis_job,
     mark_job_state,
     resolve_upload_max_frames,
+    write_browser_preview,
 )
 from src.perception.video_tracker import TRACKING_IMAGE_SIZE, process_real_mp4_with_yolo_boosttrack
 from src.perception.real_video_report import VIDEO_SPECS
 from src.perception.vn_streams_generator import build_all_initial_streams
 from src.reporting.forensic_reporter import build_forensic_report
+from src.reporting.event_export import EventExportError, build_event_export
 from src.reporting.human_rehearsal_log import duration_to_seconds, write_rehearsal_row
+from src.reporting.operational_events import (
+    CreateEventRequest,
+    Event,
+    EventNotFound,
+    InvalidEvent,
+    OperationalEventStore,
+    ReviewEventRequest,
+)
 from src.reporting.scope_decision import write_scope_decisions
 from src.visualization.rerun_exporter import export_stream_to_rrd
 
@@ -53,9 +66,38 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 UI_DIST_DIR = PROJECT_ROOT / "web_ui" / "dist"
 RERUN_GRPC_URL = "rerun+http://127.0.0.1:9876/proxy"
+OPERATIONAL_UPLOADS = PROJECT_ROOT / ".operational" / "uploads"
 
 STREAMS_DB: Dict[str, Dict] = {}
 BENCHMARK_CACHE: Dict | None = None
+
+
+def _media_file_exists(url: str | None) -> bool:
+    if not url or not url.startswith("/media/"):
+        return False
+    path = (DATA_DIR / url.removeprefix("/media/")).resolve()
+    return path.is_relative_to(DATA_DIR.resolve()) and path.is_file()
+
+
+def _original_video_url(
+    source: str | None, stream_id: str, duration_s: float, codec: str | None = None,
+) -> str | None:
+    if not source:
+        return None
+    path = (DATA_DIR / source.replace("\\", "/").removeprefix("data/")).resolve()
+    allowed = any(path.is_relative_to((DATA_DIR / name).resolve()) for name in ("raw_videos", "uploads"))
+    if not allowed or path.suffix.lower() != ".mp4" or not path.is_file():
+        return None
+    try:
+        preview = DATA_DIR / "uploads" / "previews" / f"{stream_id}-{duration_s:.3f}.mp4"
+        if not preview.is_file() or preview.stat().st_mtime_ns < path.stat().st_mtime_ns:
+            codec = codec or inspect_video(path).codec
+            if codec.lower() in {"avc1", "h264"}:
+                return f"/media/{quote(path.relative_to(DATA_DIR.resolve()).as_posix())}"
+            write_browser_preview(path, preview, max(0.1, duration_s))
+    except (OSError, RuntimeError, VideoValidationError, subprocess.SubprocessError):
+        return None
+    return f"/media/{quote(preview.relative_to(DATA_DIR).as_posix())}"
 
 
 @asynccontextmanager
@@ -65,6 +107,17 @@ async def _app_lifespan(_app: FastAPI):
     (DATA_DIR / "streams").mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "rrd").mkdir(parents=True, exist_ok=True)
     STREAMS_DB = build_all_initial_streams(DATA_DIR)
+    for stream_id, bundle in STREAMS_DB.items():
+        bundle["original_video_url"] = _original_video_url(
+            bundle.get("source"), stream_id, bundle["duration_s"],
+        )
+    for file in OPERATIONAL_UPLOADS.glob("upload_*.json"):
+        try:
+            bundle = json.loads(file.read_text(encoding="utf-8"))
+            if bundle["stream_id"] == file.stem and _media_file_exists(bundle.get("video_url")):
+                STREAMS_DB[bundle["stream_id"]] = bundle
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
     bench_file = DATA_DIR / "benchmark_results.json"
     if bench_file.exists():
         BENCHMARK_CACHE = json.loads(bench_file.read_text(encoding="utf-8"))
@@ -186,6 +239,7 @@ def list_streams() -> list[Dict]:
         nm_cnt = sum(1 for x in b.get("incidents", []) if x["incident_type"] == "NEAR_MISS")
         cold = b.get("cold_path") or {}
         cal = b.get("calibration") or {}
+        thumbnail = (b.get("evidence_snapshots") or {}).get("overview")
         out.append(
             {
                 "stream_id": sid,
@@ -200,6 +254,8 @@ def list_streams() -> list[Dict]:
                 "origin_lon": b["origin_lon"],
                 "cold_path_status": cold.get("status"),
                 "metric_reliable": cal.get("metric_reliable"),
+                "thumbnail_url": thumbnail if _media_file_exists(thumbnail) else None,
+                "video_available": _media_file_exists(b.get("video_url")),
             }
         )
     return out
@@ -352,6 +408,10 @@ def upload_and_analyze_mp4(
         evidence = dict(bundle.get("evidence_snapshots") or {})
         evidence.setdefault("overview", f"/media/streams/{sid}_thumb.jpg")
         bundle["evidence_snapshots"] = evidence
+        bundle["original_video_url"] = _original_video_url(
+            f"uploads/{raw_path.name}", sid, bundle["duration_s"], meta.get("codec"),
+        )
+        atomic_write_json(OPERATIONAL_UPLOADS / f"{sid}.json", bundle)
         STREAMS_DB[sid] = bundle
     except Exception as exc:
         mark_job_state(job, jobs_dir, "failed", error={"message": str(exc)})
@@ -564,6 +624,60 @@ if UI_DIST_DIR.exists():
     models_dir = UI_DIST_DIR / "models"
     if models_dir.exists():
         app.mount("/models", StaticFiles(directory=str(models_dir)), name="models")
+
+
+event_store = OperationalEventStore(PROJECT_ROOT / ".operational" / "events.sqlite3")
+event_router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+@event_router.get("")
+def list_events() -> list[Event]:
+    return event_store.list_events(STREAMS_DB)
+
+
+@event_router.get("/{event_id}", response_model=Event)
+def get_event(event_id: str) -> dict:
+    try:
+        return event_store.get_event(event_id, STREAMS_DB).model_dump()
+    except EventNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@event_router.post("", status_code=201)
+def create_event(request: CreateEventRequest) -> Event:
+    try:
+        return event_store.create_event(request, STREAMS_DB)
+    except EventNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InvalidEvent as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@event_router.post("/{event_id}/review")
+def review_event(event_id: str, request: ReviewEventRequest) -> Event:
+    try:
+        return event_store.review_event(event_id, request, STREAMS_DB)
+    except EventNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except InvalidEvent as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@event_router.post("/{event_id}/export")
+def export_event(event_id: str) -> Response:
+    event = get_event(event_id)
+    try:
+        archive = build_event_export(event, DATA_DIR)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy video để xuất.") from exc
+    except EventExportError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return Response(archive, media_type="application/zip", headers={
+        "Content-Disposition": f'attachment; filename="{event["id"]}.zip"',
+    })
+
+
+app.include_router(event_router)
 
 
 @app.get("/{full_path:path}")
