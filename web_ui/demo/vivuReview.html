@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo VIVU · Đối chiếu vùng tiếp xúc</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, "Segoe UI", sans-serif; color: #ecf2f4; background: #101719; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1540px; margin: auto; padding: 24px clamp(14px, 3vw, 40px); }
+    header { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; justify-content: space-between; margin-bottom: 18px; }
+    h1 { margin: 0 0 7px; font-size: clamp(23px, 3vw, 33px); }
+    h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    p { margin: 7px 0; line-height: 1.5; }
+    a { color: #9edbdb; text-underline-offset: 3px; }
+    small, .meta { color: #adc0c5; }
+    .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    section { min-width: 0; border: 1px solid #304446; background: #182325; border-radius: 12px; overflow: hidden; }
+    section h2, .meta { padding: 12px 14px; }
+    .foot { padding: 0 14px 10px; }
+    .frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #0a0e10; }
+    video, canvas { display: block; width: 100%; height: 100%; }
+    #overlay { position: absolute; inset: 0; pointer-events: none; }
+    #scene { touch-action: none; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+    button { color: #eaf5f5; background: #263a3e; border: 1px solid #577578; padding: 8px 12px; border-radius: 8px; font: inherit; cursor: pointer; }
+    button.primary { background: #a1d7d6; color: #142628; border-color: #a1d7d6; font-weight: 650; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #f4d37e; outline-offset: 3px; }
+    button:disabled { opacity: .55; cursor: default; }
+    output { font-variant-numeric: tabular-nums; min-width: 6.5rem; }
+    .key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+    .tag::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--dot); }
+    .note { max-width: 970px; color: #c2d0d2; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>VIVU · Đối chiếu vùng tiếp xúc</h1>
+        <p class="note">Clip CCTV ban đêm thuộc bộ CADP. Khung xe lấy từ các ảnh đã duyệt.</p>
+      </div>
+      <a href="/?tab=monitoring&amp;stream=demo_zenodo_intersection">Xem demo cảnh báo tự động</a>
+    </header>
+    <div class="grid">
+      <section>
+        <h2>Video gốc</h2>
+        <div class="frame">
+          <video id="video" src="/media/raw_videos/cadp_full_Ac4k5qc-fr0.mp4" preload="auto" muted playsinline controls></video>
+          <canvas id="overlay" width="960" height="540" aria-hidden="true"></canvas>
+        </div>
+        <p class="foot key"><span class="tag" style="--dot:#f3ba71">Xe từ bên trái</span><span class="tag" style="--dot:#7adbd6">Xe từ bên phải</span><span class="tag" style="--dot:#f7e092">Vùng hai khung xe giao nhau</span></p>
+      </section>
+      <section>
+        <h2>Minh họa 3D theo vị trí trên ảnh</h2>
+        <div id="scene" class="frame" aria-label="Mô hình 3D từ các khung xe đã duyệt"></div>
+        <p class="foot"><small>Kéo chuột để xoay góc nhìn.</small></p>
+      </section>
+    </div>
+    <div class="actions">
+      <button id="replay" class="primary" type="button" disabled>Phát chậm đoạn va chạm</button>
+      <button id="impact" type="button" disabled>Đến mốc 8,0 giây</button>
+      <output id="time" for="replay impact">Đang tải…</output>
+    </div>
+    <p id="status" class="note" role="status">Mốc 8,0 giây là khung tham chiếu để xem hai xe tiếp xúc. Cảnh 3D dùng tọa độ ảnh. Camera cần được hiệu chuẩn mặt đường để tính tốc độ km/h và vị trí theo mét.</p>
+  </main>
+  <script defer src="./review.js"></script>
+</body>
+</html>

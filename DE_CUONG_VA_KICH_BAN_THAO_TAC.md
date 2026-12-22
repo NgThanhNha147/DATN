@@ -78,8 +78,8 @@ flowchart LR
 
 ## Phần III: Lời thoại khi bảo vệ
 
-1. **Giám sát video.** “Em lấy clip giao thông từ các bộ dữ liệu công khai. Phần này nhận diện xe và theo dõi từng xe qua các khung hình.”
-2. **Mở VIVU.** “Clip này em lấy từ bộ CADP. Video ban đêm và lúc hai xe chạm nhau thì hình rất mờ. Hệ thống báo thiếu bằng chứng nên phần vận tốc và phân tích va chạm được ẩn.” [Nguồn clip](data/raw_videos/CADP_NOTICE.md)
+1. **Mở Zenodo và chọn một cảnh báo.** “Em lấy clip từ bộ dữ liệu giao thông công khai. Hệ thống nhận diện và bám xe rồi đề xuất những mốc người vận hành cần xem lại.” [Mở Giám sát Zenodo](http://127.0.0.1:8080/?tab=monitoring&stream=demo_zenodo_intersection)
+2. **Mở VIVU và bấm Phát chậm đoạn va chạm.** “Bên trái là video gốc CADP với khung xe đã đối chiếu. Bên phải em minh họa lại vị trí hai xe bằng 3D từ tọa độ trên ảnh. Mốc 8 giây cho thấy vùng hai khung xe giao nhau. Muốn tính tốc độ km/h và vị trí theo mét, em cần hiệu chuẩn mặt đường của camera.” [Mở demo VIVU](http://127.0.0.1:8080/media/runs/vivu_review_demo/index.html) · [Nguồn clip](data/raw_videos/CADP_NOTICE.md)
 3. **Mở PTZ423.** “Đây là 279 khung của lượt quay đầu. Hệ thống giữ kết luận va chạm và What-If vì chưa xác nhận tiếp xúc.” [Đối chiếu PTZ423](data/runs/MANUAL_COLLISION_STEPTHROUGH.md)
 4. **Video tải lên / hiệu chuẩn.** “Công tắc Prior 3,5 m gửi đối chiếu thủ công giả định; tắt thì chỉ auto-calibrate. Không đủ tin cậy thì không công bố mét/giây. Upload xử lý theo số khung metadata (trần 1200), không cắt cứng 6 giây. GTX 1650 E2E ~49,3 FPS / ~56 MB.”
 5. **Ablation.** “Bảng này sinh lại bằng một lệnh, seed 42. F1 xung đột đo trên 10 tình huống hình học nội bộ. TUMTraf train1–5 ~67209 frame F1≈0,71; `international_labeled` vẫn `partial` (thiếu CADP box / nhãn VN).”
@@ -92,7 +92,7 @@ flowchart LR
 Dùng khi không tải được tài nguyên ngoài, máy không có CUDA, hoặc Rerun không mở. Chi tiết đồng hồ: [`DEFENSE_REHEARSAL_CHECKLIST.md`](DEFENSE_REHEARSAL_CHECKLIST.md).
 
 1. **Khởi động.** Chạy `start_system.bat` → http://127.0.0.1:8080. Rerun cổng 9090 là tùy chọn; thiếu CLI thì bỏ qua, demo chính vẫn trên 8080.
-2. **Catalog đã cache.** Năm clip thật gồm PTZ423, VIVU, Zenodo, MOTOR và CAM-04. Mở trực tiếp từ giao diện để xem kết quả đã xử lý sẵn. [Catalog](data/streams_catalog.json)
+2. **Catalog đã cache.** Năm clip thật gồm PTZ423, VIVU, Zenodo, MOTOR và CAM-04. Mở trực tiếp từ giao diện để xem kết quả đã xử lý sẵn. Để tạo lại trang minh họa VIVU từ nhãn và clip có sẵn trên máy, chạy `.\.venv\Scripts\python.exe scripts/build_vivu_review_demo.py`. [Catalog](data/streams_catalog.json)
 3. **Kiểm tra bằng chứng.** Mở PTZ423 và xem đoạn 5,1–7,8 giây. Tab Pháp y ghi lý do hệ thống dừng ở bước kiểm tra. [Đối chiếu video gốc](data/runs/MANUAL_COLLISION_STEPTHROUGH.md)
 4. **CUDA / GTX.** Đọc `device_probe.json` + `gtx1650_e2e_boosttrack.json`: Torch `2.14.1+cu126`, `gtx_1650_measured=true`, E2E ~49,3 FPS / ~56 MB; detector-only trong `gtx1650_perception_measure.json`. Phân biệt rõ detector-only vs E2E.
 5. **Nguồn dữ liệu.** Khi được hỏi về camera, nêu tên bộ dữ liệu của clip đang mở. Khi được hỏi tốc độ xử lý, nêu thiết bị và phạm vi của phép đo ở mục 4.

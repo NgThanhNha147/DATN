@@ -22,6 +22,7 @@ web_ui/.vite/
 # Runtime uploads and temporary files
 data/uploads/
 .operational/
+data/runs/vivu_review_demo/
 *.tmp
 *.log
 
