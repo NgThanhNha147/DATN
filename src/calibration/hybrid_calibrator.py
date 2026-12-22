@@ -36,7 +36,8 @@ class IntersectionCalibration:
     fy: float = 840.0
     cam_pos_enu_m: Tuple[float, float, float] = (-26.5, -28.5, 8.8)
     look_at_enu_m: Tuple[float, float, float] = (1.5, 1.5, 0.0)
-    calibration_mode: str = "hybrid_satellite_geocalib"
+    calibration_mode: str = "designed_simulation_camera"
+    ground_homography: Tuple[Tuple[float, float, float], Tuple[float, float, float], Tuple[float, float, float]] | None = None
 
     def __post_init__(self) -> None:
         self.cx = self.image_width / 2.0
@@ -58,9 +59,23 @@ class IntersectionCalibration:
         self.R_wc = np.stack([x_axis, y_axis, z_axis], axis=0)
         self.R_cw = self.R_wc.T
         self.C_w = c_pos
+        self.H_pixel_to_ground = (
+            np.asarray(self.ground_homography, dtype=np.float64)
+            if self.ground_homography is not None
+            else None
+        )
+        self.H_ground_to_pixel = (
+            np.linalg.inv(self.H_pixel_to_ground)
+            if self.H_pixel_to_ground is not None
+            else None
+        )
 
     def world_to_pixel(self, pts_3d: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
         pts = np.atleast_2d(pts_3d).astype(np.float64)
+        if self.H_ground_to_pixel is not None and np.all(np.abs(pts[:, 2]) <= 1e-6):
+            homogeneous = np.column_stack([pts[:, :2], np.ones(len(pts))]) @ self.H_ground_to_pixel.T
+            scale = np.where(np.abs(homogeneous[:, 2]) > 1e-9, homogeneous[:, 2], 1e-9)
+            return homogeneous[:, :2] / scale[:, None], np.ones(len(pts), dtype=np.float64)
         pts_c = (pts - self.C_w) @ self.R_wc.T
         z = pts_c[:, 2]
         z_safe = np.where(z > 0.1, z, 0.1)
@@ -70,6 +85,10 @@ class IntersectionCalibration:
 
     def pixel_to_ground_plane(self, uv: np.ndarray, z_plane: float = 0.0) -> np.ndarray:
         pts_uv = np.atleast_2d(uv).astype(np.float64)
+        if self.H_pixel_to_ground is not None and abs(z_plane) <= 1e-9:
+            homogeneous = np.column_stack([pts_uv, np.ones(len(pts_uv))]) @ self.H_pixel_to_ground.T
+            scale = np.where(np.abs(homogeneous[:, 2]) > 1e-9, homogeneous[:, 2], 1e-9)
+            return homogeneous[:, :2] / scale[:, None]
         xn = (pts_uv[:, 0] - self.cx) / self.fx
         yn = (pts_uv[:, 1] - self.cy) / self.fy
         rays_c = np.stack([xn, yn, np.ones_like(xn)], axis=-1)
@@ -91,16 +110,20 @@ class IntersectionCalibration:
         - Đồng thời trả về vị trí chiếu tâm ngây thơ (naive_xy) để phục vụ đánh giá Ablation Study.
         """
         x1, y1, x2, y2 = bbox_xyxy
-        w_m = VEHICLE_DIMENSIONS_VN.get(veh_cls, VEHICLE_DIMENSIONS_VN["car"])["width"]
-
         # Phép chiếu ngây thơ từ tâm 2D BBox -> bị đẩy văng xa do chiều cao thân xe h/2
         naive_uv = np.array([[0.5 * (x1 + x2), 0.5 * (y1 + y2)]], dtype=np.float64)
         naive_xy = self.pixel_to_ground_plane(naive_uv, z_plane=0.0)[0]
+
+        # A planar homography does not supply the camera pose needed for an inward offset.
+        if self.H_pixel_to_ground is not None:
+            bottom_center = np.array([[0.5 * (x1 + x2), y2]], dtype=np.float64)
+            return self.pixel_to_ground_plane(bottom_center)[0], naive_xy
 
         # Phép chiếu chuẩn khử thị sai: lấy điểm tiếp đất bánh xe gần camera ở cạnh đáy y2
         wheel_uv = np.array([[0.5 * (x1 + x2), y2 - 2.0]], dtype=np.float64)
         wheel_xy = self.pixel_to_ground_plane(wheel_uv, z_plane=0.0)[0]
 
+        w_m = VEHICLE_DIMENSIONS_VN.get(veh_cls, VEHICLE_DIMENSIONS_VN["car"])["width"]
         # Vector hướng từ camera tới xe để bù vào tâm gầm xe một đoạn nhỏ theo bề rộng
         to_veh = wheel_xy - self.C_w[:2]
         norm_v = np.linalg.norm(to_veh)

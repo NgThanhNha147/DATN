@@ -24,6 +24,12 @@ STATE_COLORS = {
 }
 
 
+def _kmh(speed_mps) -> float | None:
+    if speed_mps is None:
+        return None
+    return float(speed_mps) * 3.6
+
+
 def export_stream_to_rrd(stream_bundle: Dict, rrd_out_path: Path, push_grpc_url: str | None = None) -> Path:
     """Xuất gói dữ liệu luồng giám sát sang tệp nhị phân .rrd chuẩn Rerun 0.43+."""
     rec = rr.RecordingStream(application_id=f"DeepInspector_{stream_bundle['stream_id']}", make_default=False)
@@ -75,13 +81,20 @@ def export_stream_to_rrd(stream_bundle: Dict, rrd_out_path: Path, push_grpc_url:
                         rr.RotationAxisAngle(axis=[0, 0, 1], radians=float(v["heading"])) for v in vehs
                     ],
                     colors=[STATE_COLORS.get(v["fsm_state"], STATE_COLORS["SAFE"]) for v in vehs],
-                    labels=[f"#{v['id']} {v['speed_mps']*3.6:.0f}km/h" for v in vehs],
+                    labels=[
+                        f"#{v['id']}" if _kmh(v.get("speed_mps")) is None else f"#{v['id']} {_kmh(v.get('speed_mps')):.0f}km/h"
+                        for v in vehs
+                    ],
                     show_labels=True,
                 ),
             )
             v0 = vehs[0]
-            rec.log("/kinematics/speed/piecewise_rts", rr.Scalars(v0["speed_mps"] * 3.6))
-            rec.log("/kinematics/speed/naive_smooth", rr.Scalars(v0.get("naive_speed_mps", v0["speed_mps"]) * 3.6))
+            piecewise_kmh = _kmh(v0.get("speed_mps"))
+            naive_kmh = _kmh(v0.get("naive_speed_mps"))
+            if piecewise_kmh is not None:
+                rec.log("/kinematics/speed/piecewise_rts", rr.Scalars(piecewise_kmh))
+            if naive_kmh is not None:
+                rec.log("/kinematics/speed/naive_smooth", rr.Scalars(naive_kmh))
         rec.log("/kinematics/drpf/score", rr.Scalars(float(drpf_arr[idx])))
 
     rrd_out_path.parent.mkdir(parents=True, exist_ok=True)

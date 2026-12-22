@@ -1,5 +1,5 @@
 """
-Quản trị Bộ nhớ GPU Tuần tự (Sequential VRAM Guard cho GTX 1650 4GB VRAM)
+Quản trị bộ nhớ GPU khi CUDA có sẵn. Ngưỡng dưới đây là mục tiêu cho card 4 GB, chưa phải số đã đo trên GTX 1650.
 và Bộ Vẽ Chữ Tiếng Việt Unicode Sắc Nét trên Khung hình Video (Pillow TrueType).
 """
 
@@ -16,7 +16,7 @@ import torch
 
 
 class VRAMGuard:
-    """Đảm bảo tại mọi thời điểm lượng VRAM chiếm dụng trên GTX 1650 luôn < 1.6 GB."""
+    """Giải phóng cache CUDA khi có GPU. Không ghi nhận đã đo VRAM trên GTX 1650."""
 
     @staticmethod
     def get_device(prefer_cuda: bool = True) -> torch.device:

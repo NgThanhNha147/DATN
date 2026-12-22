@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-22T09:06:50.600218+00:00",
+  "dataset_id": "collision_events_v1",
+  "status": "blocked_missing_reviewed_labels",
+  "time_tolerance_s": 1.0,
+  "label_policy": {
+    "eligible_statuses": [
+      "verified_exact",
+      "verified_no_collision"
+    ],
+    "review_window_only_is_metric_label": false,
+    "requires_human_reviewer_and_timestamp": true,
+    "pair_requires_matching_tracker_run_id": true,
+    "abstention_on_collision_counts_as_miss": true,
+    "abstention_on_no_collision_does_not_count_as_true_negative": true
+  },
+  "coverage": {
+    "total_samples": 3,
+    "eligible_samples": 0,
+    "eligible_collision_samples": 0,
+    "eligible_no_collision_samples": 0,
+    "excluded_samples": 3,
+    "pair_labeled_matched_events": 0,
+    "decided_samples": 0,
+    "abstained_collision_samples": 0,
+    "abstained_no_collision_samples": 0
+  },
+  "metrics": {
+    "event_precision": null,
+    "event_recall": null,
+    "event_f1": null,
+    "impact_time_mae_s": null,
+    "impact_time_max_error_s": null,
+    "correct_crash_pair_accuracy": null,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 0
+  },
+  "evaluated_samples": [],
+  "excluded_samples": [
+    {
+      "sample_id": "vivu_tbone",
+      "reasons": [
+        "annotation_status=review_window_only",
+        "missing_reviewer",
+        "missing_review_timestamp"
+      ]
+    },
+    {
+      "sample_id": "cadp_ptz423",
+      "reasons": [
+        "annotation_status=pending_review",
+        "missing_human_review_source",
+        "missing_reviewer",
+        "missing_review_timestamp"
+      ]
+    },
+    {
+      "sample_id": "motor_weaving",
+      "reasons": [
+        "annotation_status=pending_review",
+        "missing_human_review_source",
+        "missing_reviewer",
+        "missing_review_timestamp"
+      ]
+    }
+  ],
+  "claims_not_made": [
+    "review windows are not AI ground truth",
+    "no VIVU event accuracy until exact reviewed time and pair labels exist",
+    "tracker IDs are run-specific and require manual verification before pair scoring"
+  ]
+}

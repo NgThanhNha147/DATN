@@ -15,20 +15,30 @@ interface Props {
   benchmarks: BenchmarkData | null;
 }
 
+function calibrationLabel(mode: string | undefined): string {
+  const labels: Record<string, string> = {
+    hybrid_satellite_geocalib: 'Camera thiết kế cho mô phỏng',
+    designed_simulation_camera: 'Camera thiết kế cho mô phỏng',
+    unresolved_metric_withheld: 'Chưa đủ điểm tụ',
+    auto_vanishing_point_semantic_prior: 'Điểm tụ và chiều dài xe',
+    manual_ground_reference: 'Điểm đối chiếu thủ công',
+  };
+  if (!mode) return 'Không rõ';
+  return labels[mode] ?? mode;
+}
+
 const AblationBarChart: React.FC<{ benchmarks: BenchmarkData }> = ({ benchmarks }) => {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!ref.current) return;
     const chart = echarts.init(ref.current);
-    const bevBaselineScore = +(Math.max(10, 100 - benchmarks.parallax_ablation.naive_center_mae_m * 14)).toFixed(1);
-    const bevProposedScore = +(Math.max(10, 100 - benchmarks.parallax_ablation.parallax_free_mae_m * 8)).toFixed(1);
-    const dvBaselineScore = +(100 - benchmarks.smoother_ablation.standard_kalman_dv_error_pct).toFixed(1);
-    const dvProposedScore = +(100 - benchmarks.smoother_ablation.piecewise_rts_dv_error_pct).toFixed(1);
+    const dvBaseline = benchmarks.smoother_ablation.standard_kalman_dv_error_pct;
+    const dvProposed = benchmarks.smoother_ablation.piecewise_rts_dv_error_pct;
     const f1Baseline = +(benchmarks.conflict_detection_benchmark.linear_1d_ttc_f1 * 100).toFixed(1);
     const f1Proposed = +(benchmarks.conflict_detection_benchmark.asymmetric_drpf_fsm_f1 * 100).toFixed(1);
-    const noFaBaseline = +(100 - benchmarks.conflict_detection_benchmark.linear_1d_ttc_false_alarm_queue_pct).toFixed(1);
-    const noFaProposed = +(100 - benchmarks.conflict_detection_benchmark.asymmetric_drpf_false_alarm_queue_pct).toFixed(1);
+    const falseAlarmBaseline = benchmarks.conflict_detection_benchmark.linear_1d_ttc_false_alarm_queue_pct;
+    const falseAlarmProposed = benchmarks.conflict_detection_benchmark.asymmetric_drpf_false_alarm_queue_pct;
 
     chart.setOption({
       backgroundColor: 'transparent',
@@ -37,12 +47,7 @@ const AblationBarChart: React.FC<{ benchmarks: BenchmarkData }> = ({ benchmarks 
       grid: { top: 42, left: 52, right: 24, bottom: 34 },
       xAxis: {
         type: 'category',
-        data: [
-          'Độ chuẩn xác BEV (%) ↑',
-          'Bảo toàn bước nhảy Δv (%) ↑',
-          'F1-Score Xung đột (%) ↑',
-          'Chống báo giả Đèn đỏ (%) ↑',
-        ],
+        data: ['Sai số Δv (%)', 'F1 xung đột (%)', 'Báo giả hàng chờ (%)'],
         axisLabel: { color: '#526167', fontSize: 12 },
       },
       yAxis: {
@@ -54,18 +59,18 @@ const AblationBarChart: React.FC<{ benchmarks: BenchmarkData }> = ({ benchmarks 
       },
       series: [
         {
-          name: 'Phương pháp Cơ bản (Baseline truyền thống)',
+          name: 'Đối chiếu',
           type: 'bar',
           barWidth: 28,
-          data: [bevBaselineScore, dvBaselineScore, f1Baseline, noFaBaseline],
+          data: [dvBaseline, f1Baseline, falseAlarmBaseline],
           itemStyle: { color: '#98A4A8', borderRadius: [5, 5, 0, 0] },
           label: { show: true, position: 'top', color: '#657277', fontSize: 11, formatter: '{c}%' },
         },
         {
-          name: 'Kiến trúc Đề tài (V-ForensicTwin)',
+          name: 'Mô-đun trong repo',
           type: 'bar',
           barWidth: 28,
-          data: [bevProposedScore, dvProposedScore, f1Proposed, noFaProposed],
+          data: [dvProposed, f1Proposed, falseAlarmProposed],
           itemStyle: { color: '#476C78', borderRadius: [5, 5, 0, 0] },
           label: { show: true, position: 'top', color: '#314F59', fontSize: 11, fontWeight: 'bold', formatter: '{c}%' },
         },
@@ -79,7 +84,14 @@ const AblationBarChart: React.FC<{ benchmarks: BenchmarkData }> = ({ benchmarks 
     };
   }, [benchmarks]);
 
-  return <div ref={ref} style={{ width: '100%', height: 300 }} />;
+  return (
+    <div>
+      <div ref={ref} style={{ width: '100%', height: 300 }} />
+      <div style={{ fontSize: 13, color: '#657277', lineHeight: 1.55 }}>
+        Cùng đơn vị phần trăm, lấy trực tiếp từ bảng mô phỏng. Sai số và báo giả càng thấp càng tốt; F1 càng cao càng tốt. Sai số vị trí thị sai ở mét, nên nằm ở thẻ phía trên, không đổi thành phần trăm.
+      </div>
+    </div>
+  );
 };
 
 export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => {
@@ -139,7 +151,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                     <summary style={{ cursor: 'pointer', fontWeight: 650 }}>Thông tin kỹ thuật</summary>
                     <Space wrap style={{ marginTop: 10 }}>
                       <Tag>{stream.report_engine}</Tag>
-                      <Tag>Hiệu chuẩn: {stream.calibration.mode}</Tag>
+                      <Tag>Hiệu chuẩn: {calibrationLabel(stream.calibration.mode)}</Tag>
                       {stream.calibration.metric_reliable === false && (
                         <Tag color="warning">Chưa đủ tin cậy để kết luận m/s</Tag>
                       )}
@@ -176,7 +188,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                         ? 'BIÊN BẢN GIÁM ĐỊNH KỸ THUẬT & TÁI DỰNG VA CHẠM GIAO THÔNG'
                         : stream.cold_path?.status === 'insufficient_evidence'
                           ? 'KHÔNG ĐỦ BẰNG CHỨNG ĐỂ GIÁM ĐỊNH VA CHẠM'
-                          : 'BÁO CÁO GIÁM SÁT AN TOÀN & PHÂN TÍCH XUNG ĐỘT NÚT GIAO'}
+                          : 'BÁO CÁO GIÁM SÁT'}
                     </h2>
                     <div style={{ color: '#657277', fontSize: 14 }}>
                       Địa điểm: <b style={{ color: '#314046' }}>{stream.location_name}</b> • Mã luồng:{' '}
@@ -188,7 +200,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                   {Object.keys(snaps).length > 0 && (
                     <div style={{ marginBottom: 20 }}>
                       <div style={{ fontWeight: 650, color: '#46575D', marginBottom: 10 }}>
-                        Trích xuất hình ảnh hiện trường theo mốc thời gian:
+                        Khung hình theo mốc trong hồ sơ:
                       </div>
                       <Row gutter={12}>
                         {snaps.pre && (
@@ -324,17 +336,17 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                           Phân tích giả định What-If
                         </div>
                         <div style={{ fontSize: 14, color: '#46575D', lineHeight: 1.7 }}>
-                          Khi giữ nguyên hệ số bám mặt đường thực tế (<b>μ* = {f.tire_friction_mu}</b>) và đặt giả định{' '}
-                          <b>Phương tiện A (#{stream.crashed_pair?.[0]})</b> tuân thủ tốc độ{' '}
-                          <b>{w.speed_limit_kmh} km/h</b> kèm phản ứng phanh sớm hơn{' '}
+                          Trong cùng mô hình, giữ hệ số bám đã giải (<b>μ = {f.tire_friction_mu}</b>) và đặt{' '}
+                          <b>Phương tiện A (#{stream.crashed_pair?.[0]})</b> ở{' '}
+                          <b>{w.speed_limit_kmh} km/h</b>, phanh sớm{' '}
                           <b>{w.early_brake_s.toFixed(2)} giây</b>:{' '}
                           {w.collision_avoided ? (
                             <span style={{ color: '#2F6755', fontWeight: 700 }}>
-                              Tránh được va chạm (dừng an toàn trước điểm giao cắt {w.min_clearance_m} mét).
+                              Mô hình không còn va chạm, khoảng hở nhỏ nhất {w.min_clearance_m} mét.
                             </span>
                           ) : (
                             <span style={{ color: '#8D5C2D', fontWeight: 700 }}>
-                              Giảm {w.severity_reduction_pct}% biên độ xung lực Δv (chỉ còn {w.residual_delta_v_a_kmh} km/h).
+                              Delta-v còn {w.residual_delta_v_a_kmh} km/h, giảm {w.severity_reduction_pct}% so với nghiệm gốc trong mô hình.
                             </span>
                           )}
                         </div>
@@ -345,7 +357,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                           Kết Luận Giám Định Kỹ Thuật ({stream.report_engine})
                         </div>
                         <div style={{ fontSize: 14, color: '#3F4D52', lineHeight: 1.75 }}>
-                          Từ kết quả giải ngược hệ phương trình xung lượng – động lượng phẳng Kudlich–Slibar và quá trình trượt lốp hậu va chạm (sai số khớp quỹ đạo <b>RMSE = {f.trajectory_rmse_m} mét</b>), xác định Phương tiện A tiếp cận vùng xung đột ở vận tốc <b>{f.pre_speed_a_kmh} km/h</b>, truyền xung lực tạo độ giật vận tốc <b>Δv = {f.delta_v_b_kmh} km/h</b> lên Phương tiện B và tiêu tán <b>{f.crush_energy_kj} kJ</b> năng lượng biến dạng cơ học. Đối chứng trên mô hình nhân quả khẳng định tốc độ tiếp cận và thời điểm kích hoạt phanh là hai yếu tố quyết định khả năng loại bỏ va chạm.
+                          Nghiệm khớp quỹ đạo đã làm mượt với RMSE <b>{f.trajectory_rmse_m} mét</b>. Vận tốc trước va chạm của phương tiện A là <b>{f.pre_speed_a_kmh} km/h</b>, Delta-v của phương tiện B là <b>{f.delta_v_b_kmh} km/h</b>, năng lượng biến dạng <b>{f.crush_energy_kj} kJ</b>. What-If chỉ đổi tốc độ và thời điểm phanh trong cùng mô hình. Các số này không phải kết luận pháp lý của một vụ hiện trường.
                         </div>
                       </div>
                     </div>
@@ -358,7 +370,7 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
                     </div>
                   ) : (
                     <div style={{ fontSize: 14, color: '#3F4D52', lineHeight: 1.75 }}>
-                      Hệ thống đã thực hiện chiếu đế tiếp đất khử sai số thị sai chiều cao phương tiện và lọc động học hai chiều Rauch–Tung–Striebel. Tại các pha ùn tắc dừng chờ tín hiệu đèn, <b>Máy trạng thái Động năng (Kinetic-Gated FSM)</b> triệt tiêu hoàn toàn báo động giả dù khoảng hở giữa xe máy và ô tô nhỏ hơn 0.45m; các tình huống cắt mặt tốc độ cao đều được Trường rủi ro dị hướng <b>DRPF</b> phát hiện sớm và đánh dấu trên dòng thời gian.
+                      Hồ sơ này không có nghiệm va chạm. Không suy ra thời gian cảnh báo sớm hay tỷ lệ báo động giả từ câu chữ cố định.
                     </div>
                   )}
                 </Card>
@@ -374,6 +386,57 @@ export const ReportAndBenchmarks: React.FC<Props> = ({ stream, benchmarks }) => 
             ),
             children: benchmarks ? (
               <div style={{ maxWidth: 1120, margin: '0 auto', paddingBottom: 32 }}>
+                {benchmarks.night_cctv_tracking && (
+                  <Card className="vf-benchmark-card" style={{ marginBottom: 14 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#314046', fontSize: 16 }}>Tracking VIVU — nhãn đã duyệt</div>
+                        <div style={{ color: '#657277', fontSize: 13, marginTop: 5 }}>
+                          {benchmarks.night_cctv_tracking.coverage?.frames_ready_for_scoring ?? 0}/
+                          {benchmarks.night_cctv_tracking.coverage?.required_frames ?? 0} khung • kết quả độc lập trên clip ban đêm
+                        </div>
+                      </div>
+                      <Tag color={benchmarks.night_cctv_tracking.status === 'evaluated' ? 'blue' : 'warning'}>
+                        {benchmarks.night_cctv_tracking.status}
+                      </Tag>
+                    </div>
+                    {benchmarks.night_cctv_tracking.metrics && (
+                      <Row gutter={[12, 12]} style={{ marginTop: 14 }}>
+                        <Col xs={12} sm={6}><Statistic title="IDF1" value={benchmarks.night_cctv_tracking.metrics.idf1_iou_0_5 ?? '—'} precision={3} /></Col>
+                        <Col xs={12} sm={6}><Statistic title="HOTA" value={benchmarks.night_cctv_tracking.metrics.hota ?? '—'} precision={3} /></Col>
+                        <Col xs={12} sm={6}><Statistic title="MOTA" value={benchmarks.night_cctv_tracking.metrics.mota_iou_0_5 ?? '—'} precision={3} /></Col>
+                        <Col xs={12} sm={6}><Statistic title="ID switch" value={benchmarks.night_cctv_tracking.metrics.id_switches_iou_0_5 ?? '—'} /></Col>
+                      </Row>
+                    )}
+                    <div style={{ color: '#657277', fontSize: 12, marginTop: 10 }}>
+                      Không dùng số này để kết luận camera khác hoặc chất lượng pháp y.
+                    </div>
+                  </Card>
+                )}
+                {benchmarks.event_benchmark && (
+                  <Card className="vf-benchmark-card" style={{ marginBottom: 14 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                      <div>
+                        <div style={{ fontWeight: 700, color: '#314046', fontSize: 16 }}>Event benchmark</div>
+                        <div style={{ color: '#657277', fontSize: 13, marginTop: 5 }}>
+                          {benchmarks.event_benchmark.coverage?.eligible_samples ?? 0}/
+                          {benchmarks.event_benchmark.coverage?.total_samples ?? 0} mẫu đủ điều kiện chấm
+                        </div>
+                      </div>
+                      <Tag color={benchmarks.event_benchmark.status === 'evaluated' ? 'blue' : 'warning'}>
+                        {benchmarks.event_benchmark.status}
+                      </Tag>
+                    </div>
+                    <div style={{ color: '#657277', fontSize: 13, marginTop: 12 }}>
+                      Event Precision: {benchmarks.event_benchmark.metrics?.event_precision ?? '—'} • Event Recall:{' '}
+                      {benchmarks.event_benchmark.metrics?.event_recall ?? '—'} • Pair accuracy:{' '}
+                      {benchmarks.event_benchmark.metrics?.correct_crash_pair_accuracy ?? '—'}
+                    </div>
+                    <div style={{ color: '#657277', fontSize: 12, marginTop: 8 }}>
+                      Chỉ công bố chỉ số sau khi có nhãn thời điểm và cặp xe được duyệt độc lập.
+                    </div>
+                  </Card>
+                )}
                 <Row gutter={[14, 14]} style={{ marginBottom: 16 }}>
                   <Col span={6}>
                     <Card className="vf-benchmark-card">

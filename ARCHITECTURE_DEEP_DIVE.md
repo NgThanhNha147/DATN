@@ -7,75 +7,62 @@
 > Tài liệu này giải phẫu chi tiết **từng cơ chế toán học, vật lý và kỹ thuật phần mềm** bên trong Kiến trúc 4 Phân hệ của đề tài. Mọi luồng biến đổi dữ liệu từ tọa độ điểm ảnh thô trên camera giám sát đến phương trình cơ học va chạm, mô phỏng nhân quả *What-If* và trực quan hóa không gian 3D trên `Rerun Studio` đều được trình bày tường minh kèm biểu đồ hệ thống.
 
 > [!NOTE]
-> Đây là **kiến trúc mục tiêu**, không phải xác nhận rằng mọi thành phần đã tích hợp hoàn chỉnh. Tại ngày 04/12/2026, hệ thống đang là functional prototype giữa Giai đoạn 2–3; YOLO-OBB, cold-path SAMURAI, tự hiệu chuẩn trong luồng upload và kiểm định dữ liệu độc lập vẫn nằm trong kế hoạch tại [`KE_HOACH_PHAT_TRIEN_2026_2027.md`](KE_HOACH_PHAT_TRIEN_2026_2027.md).
+> Sơ đồ mục 1 mô tả **mã đang chạy ngày 11/12/2026**. Các mục sau giữ phần giải thích toán học; bảng Có / Không bên dưới khóa phạm vi demo. GeoCalib, TrafficLab-3D, SAMURAI, khử rung ORB **không chạy**. YOLO-OBB đã trial rồi `defer_keep_yolo11n_aabb`. Số GTX 1650 chỉ lấy từ `gtx1650_e2e_boosttrack.json` (~49,3 FPS / ~56 MB).
 
 ---
 
-## 1. Tư Duy Tổng Thể: Kiến Trúc Hai Luồng Bất Đồng Bộ (Hot-Path & Cold-Path)
+## 1. Luồng đang chạy: xử lý một video, rồi mới giám định
 
-Nếu bắt mọi khung hình của camera giám sát phải chạy đồng thời mô hình phân vùng mặt nạ hạng nặng, hiệu chuẩn 3D và giải phương trình vi phân va chạm, hệ thống sẽ bị nghẽn cổ chai ở mức `1–2 FPS` và đòi hỏi máy chủ GPU đắt tiền.
+Bản hiện tại không phải camera 24/7 và không chạy mặt nạ SAMURAI song song với detector. Một tệp MP4 đi hết một lượt: phát hiện, bám vết, hiệu chuẩn, rồi mới quyết định có được tính mét và có được giải va chạm hay không.
 
-Kiến trúc cốt lõi của hệ thống giải quyết bài toán này bằng cơ chế **Tách Đôi Luồng Xử Lý Bất Đồng Bộ qua Bộ Đệm Vòng (Ring-Buffer Event-Driven Architecture)**:
+1. **Nhận video.** Chỉ nhận MP4 trong giới hạn dung lượng, độ phân giải, FPS và thời lượng. Job ở `data/jobs`. Upload decode theo `resolve_upload_max_frames` (trần 1200 khung), không cắt cứng 180. UI có công tắc **Prior 3,5 m** gửi `calibration_json` giả định.
+2. **Phát hiện và bám vết.** `YOLO11n` khung bao thường (AABB), lớp xe, rồi `BoostTrack`. **Không** dùng YOLO-OBB (đã defer). Kết quả đi qua schema chuẩn. Quỹ đạo đứt hơn 5 khung thì tách đoạn; đoạn ngắn hơn 10 khung không lấy đạo hàm.
+3. **Hiệu chuẩn.** Ưu tiên điểm đối chiếu thủ công / prior làn. Nếu không có, ước lượng hai điểm tụ trực giao và khóa tỉ lệ bằng chiều dài sedan 4,55 m. Cổng thất bại thì xóa vận tốc mét/giây và không chạy DRPF.
+4. **Động học và rủi ro.** Khi cổng đạt, làm mượt bằng Piecewise RTS (Kalman tuyến tính, không phải Unscented) và chấm xung đột bằng DRPF/FSM. Mỗi điểm lưu tọa độ đo, tọa độ lọc và độ lệch chuẩn vị trí từ hiệp phương sai RTS.
+5. **Cold-path.** Cửa sổ **±2 giây** (`PRE_WINDOW_S` / `POST_WINDOW_S` = 2,0) trước và sau mốc va chạm được cắt từ toàn bộ khung đã giữ. Ứng viên được xếp hạng **COLLISION** theo `peak_drpf` rồi thử lần lượt. Bộ giải Kudlich–Slibar chỉ chạy khi cả hai quỹ đạo liên tục, mỗi phía đủ **`MIN_SAMPLES` = 8** và hiệu chuẩn đạt. Nghiệm bị loại nếu RMSE quỹ đạo trên 1,25 m, vận tốc ngoài 0–130 km/h, năng lượng biến dạng âm hoặc hệ số đàn hồi ngoài 0–1. What-If chỉ chạy khi nghiệm được nhận. SAMURAI giữ **`not_enabled`**.
+6. **Hồ sơ.** Ảnh trước/tại/sau mốc, biên bản, và tệp `.rrd`. Khi vận tốc bị giữ, nhãn Rerun không nhân `None` với 3,6. Giao diện showroom trắng–xám nói “chưa đủ bằng chứng” thay vì “không có va chạm”.
 
-1. **Luồng Nóng — Giám sát Liên tục Thời gian thực (Hot-Path, chạy 24/7 ở 45–80 FPS):**
-   - Thực hiện các phép toán tối ưu hóa cao: Phát hiện khung bao xoay (`YOLO26s-OBB` FP16) $\rightarrow$ Bám vết nhanh (`BoostTrack++`) $\rightarrow$ Quy chiếu mặt đất bằng ma trận đã hiệu chuẩn $\rightarrow$ Lọc động học nhanh $\rightarrow$ Tính điểm rủi ro giải tích đóng (`2D-SSM` & `DRPF`).
-   - Song song đó, duy trì một **Bộ đệm vòng (Ring-Buffer)** trong RAM giữ trượt `6 giây` khung hình gốc gần nhất (~180 frames ở 30 FPS, chỉ chiếm khoảng `350 MB RAM`).
-2. **Luồng Lạnh — Giám định Pháp y Chuyên sâu (Cold-Path, chỉ kích hoạt khi có Sự kiện Va chạm / Xung đột Nghiêm trọng):**
-   - Ngay khi Luồng Nóng phát hiện dấu hiệu va chạm cơ học tại thời điểm $t_0$, hệ thống trích xuất đoạn clip `5 giây` $[t_0 - 2.5\text{s}, t_0 + 2.5\text{s}]$ từ Ring-Buffer chuyển sang tiến trình xử lý chuyên sâu.
-   - Tại đây, các mô-đun học thuật chính xác cao nhất mới được kích hoạt trên đúng vùng ảnh cắt nhỏ (ROI) bao quanh cặp xe liên quan: Bám vết mặt nạ chống dính xe (`SAMURAI`) $\rightarrow$ Làm mượt tách nhánh quanh điểm đâm $\rightarrow$ Tối ưu hóa ngược phương trình cơ học va chạm `200 Hz` $\rightarrow$ Mô phỏng giả định *What-If* $\rightarrow$ Xuất hồ sơ 3D Digital Twin lên `Rerun Studio` & sinh Biên bản Giám định qua VLM API.
+Bộ đệm vòng 6 giây trong `video_tracker.py` hiện chỉ được ghi, chưa được đọc. Cắt bằng chứng dùng danh sách khung đầy đủ (±2 s), không phải ring-buffer live.
 
-### Biểu đồ 1: Kiến trúc Tổng thể Hai Luồng (Hot-Path vs. Cold-Path)
+**Kết quả cold-path lịch sử:** l_eiP (`l_eiP8sk_KQ`) và NQ I-35 (`NQnqQ4Txe0s`) qua cổng kỹ thuật lúc chạy, với prior làn 3,5 m giả định. Mốc tiếp xúc vẫn chờ xác nhận. Kết quả cũ của PTZ423 và VIVU đã rút. [Manifest CADP](data/labels/cadp/MANIFEST.md)
+
+### Biểu đồ 1: Luồng một video trong mã hiện tại
 
 ```mermaid
 flowchart TD
-    CAM["Luồng Video CCTV (MP4 / RTSP)"] --> INIT{"Đã hiệu chuẩn camera?"}
-    INIT -- "Chưa (Chạy 1 lần duy nhất ~1s)" --> CALIB["Khối Hiệu Chuẩn Lai 2C (GeoCalib tự động HOẶC Khớp bản đồ vệ tinh TrafficLab-3D)"]
-    CALIB --> MAT["Lưu Ma trận Chiếu Mặt đất H & Nội tham số K"]
-    INIT -- "Rồi (Dùng lại ma trận)" --> HOT
-
-    MAT --> HOT["LUỒNG NÓNG (HOT-PATH: 45-80 FPS, < 2GB VRAM)"]
-    CAM --> RING["Bộ Đệm Vòng RAM (Ring-Buffer giữ trượt 6 giây gốc)"]
-
-    subgraph HOT_SUB["Luồng Giám Sát Thời Gian Thực (Chạy Mọi Frame)"]
-        HOT --> DET["Phát hiện Khung bao Xoay (Ultralytics YOLO26s-OBB)"]
-        DET --> TRK["Bám vết Tốc độ cao (BoxMOT - BoostTrack++)"]
-        TRK --> FOOT["Chiếu Đế Tiếp Đất Khử Thị Sai (Parallax-Free Footpoint)"]
-        FOOT --> KF["Lọc Động học Trực tuyến (Kinematic Kalman Filter)"]
-        KF --> RISK["Đánh giá Nguy hiểm (LibSSM / EI + Trường Rủi ro DRPF)"]
-    end
-
-    RISK --> CHECK{"Máy Trạng Thái Phân Loại Vật Lý"}
-    CHECK -- "An toàn / Kẹt xe đứng yên" --> UI_LIVE["Đẩy Quỹ đạo 3D & Đồ thị Thời gian thực lên Rerun Studio"]
-    CHECK -- "Suýt va chạm (Near-Miss)" --> LOG_NM["Ghi nhận Cảnh báo Sớm & Cập nhật Bản đồ Nhiệt Rủi ro"]
-    CHECK -- "Va chạm Cơ học!" --> TRIG["Kích hoạt Truy ngược Ring-Buffer [t0 - 2.5s, t0 + 2.5s]"]
-
-    RING --> TRIG
-
-    subgraph COLD_SUB["Luồng Pháp Y Chuyên Sâu (COLD-PATH: Xử lý ~3-5 giây / vụ)"]
-        TRIG --> SAM["Tách Mặt nạ Chống Dính Xe (SAMURAI trên vùng cắt ROI)"]
-        SAM --> PRTS["Làm mượt Tách Nhánh Quanh Điểm Đâm (Piecewise RTS Smoother)"]
-        PRTS --> SOLVER["Bộ Giải Va Chạm Khả Vi PyTorch (Kudlich-Slibar + Trượt Lốp 200Hz)"]
-        SOLVER --> CF["Mô phỏng Phản thực tế Nhân quả (Counterfactual What-If)"]
-        CF --> VLM["Sinh Biên bản Giám định (VLM API khóa cứng số liệu vật lý)"]
-    end
-
-    LOG_NM --> UI_LIVE
-    VLM --> UI_FORENSIC["Hiển thị Tái dựng 3D Rerun Tua chậm, Vector Xung lực & Đối sánh What-If"]
+    CAM["MP4 đã qua kiểm tra đầu vào"] --> DET["YOLO11n khung bao thường"]
+    DET --> TRK["BoostTrack, schema chuẩn, tách khoảng trống trên 5 khung"]
+    TRK --> CAL{"Cổng hiệu chuẩn: điểm đối chiếu hoặc điểm tụ và chiều dài xe"}
+    CAL -- "Không đạt" --> HOLD["Xóa vận tốc mét, không chạy DRPF, cold-path trả chưa đủ bằng chứng"]
+    CAL -- "Đạt" --> RTS["Piecewise RTS và DRPF/FSM"]
+    RTS --> GATE{"COLLISION xếp theo peak_drpf; ±2s; mỗi phía ≥8 mẫu liên tục?"}
+    GATE -- "Không" --> HOLD
+    GATE -- "Có" --> SOLVER["Kudlich-Slibar, 160 bước AdamW, trượt lốp 200 Hz"]
+    SOLVER --> CHECK{"RMSE, vận tốc, năng lượng, hệ số đàn hồi"}
+    CHECK -- "Loại" --> HOLD
+    CHECK -- "Nhận" --> WHATIF["What-If"]
+    HOLD --> OUT["Ảnh bằng chứng, biên bản và tệp .rrd"]
+    WHATIF --> OUT
 ```
 
-### Bảng Định lượng Tài nguyên Phần cứng Thực tế
+### Có trong bản chạy / Không có (khóa phạm vi)
 
-| Mô-đun xử lý | Nơi thực thi | Tần suất chạy | Tiêu thụ bộ nhớ | Thời gian xử lý |
-| :--- | :--- | :--- | :--- | :--- |
-| **Hiệu chuẩn Lai (`GeoCalib` + VP / Vệ tinh)** | GPU / CPU | **1 lần duy nhất** khi mở góc cam mới | ~1.2 GB VRAM (giải phóng ngay sau khi chạy) | ~0.8 – 1.2 giây |
-| **Detector (`YOLO26s-OBB` FP16)** | GPU | Mọi frame (Hot-Path) | **~1.4 GB VRAM** | ~8 – 14 ms / frame |
-| **Tracking (`BoostTrack++` OBB)** | CPU | Mọi frame (Hot-Path) | ~120 MB RAM | ~1.5 ms / frame |
-| **Lọc Động học & Trường Rủi ro (`DRPF`)** | CPU (Vector hóa NumPy) | Mọi frame (Hot-Path) | ~50 MB RAM | ~1.2 ms / frame |
-| **Ring-Buffer 6 giây (1080p)** | RAM hệ thống | Ghi đè vòng tròn | ~350 MB RAM | < 0.2 ms / frame |
-| **`SAMURAI` (`SAM 2.1 Tiny` cắt ROI)** | GPU | **Chỉ khi có va chạm** (~150 frames ROI) | ~1.5 GB VRAM | ~2.5 – 3.5 giây / vụ |
-| **Bộ giải Vật lý Khả vi (`PyTorch`)** | CPU hoặc GPU | **Chỉ khi có va chạm** (300 vòng lặp) | < 80 MB RAM | **~1.0 – 1.8 giây / vụ** |
-| **Báo cáo Pháp y (`VLM Cloud API`)** | Đám mây | **Chỉ khi có va chạm** | **0 GB VRAM nội bộ** | ~2.0 giây / vụ |
-| **Giao diện 3D (`Rerun Studio`)** | Rust / WebGPU / WebGL | Liên tục 60 FPS | ~250 MB RAM | Render độc lập mượt 60 Hz |
+| Hạng mục | Trạng thái ngày 10/12/2026 |
+| :--- | :--- |
+| YOLO11n AABB + BoostTrack | **Có** |
+| YOLO-OBB | **Không** |
+| Piecewise RTS (Kalman tuyến tính) + DRPF/FSM | **Có** |
+| Cold-path ±2 s, `MIN_SAMPLES` 8, xếp hạng COLLISION theo `peak_drpf` | **Có** |
+| Cold-path CADP với prior làn 3,5 m giả định | Hai báo cáo lịch sử l_eiP và NQ I-35 qua cổng kỹ thuật lúc chạy. Mốc tiếp xúc chờ xác nhận. |
+| SAMURAI / SAM2 | **`not_enabled`** — không chạy mặt nạ |
+| Giao diện showroom trắng–xám | **Có** |
+| `international_labeled` (registry) | **`partial`** (CADP + TUMTraf train1–5 agg 67209 / F1≈0.71; chưa CADP HD box / nhãn VN) |
+| Catalog demo live CADP | **`demo_cadp_ptz423`**, lượt quay đầu, thiếu bằng chứng. Catalog live không có case `accepted`. |
+| GeoCalib, TrafficLab-3D, RTSP, khử rung ORB | **Không** |
+| Thiết bị đo hiện tại | Torch `2.14.1+cu126`, GTX 1650, `gtx_1650_measured=true` |
+| FPS/VRAM GTX 1650 (E2E YOLO+BoostTrack, warmup) | xem `data/runs/gtx1650_e2e_boosttrack.json` (~49 FPS / ~56 MB peak trên Zenodo @960×540) |
+| YOLO-OBB | Trial **`defer_keep_yolo11n_aabb`** (`gtx1650_obb_trial.json`) |
+| Báo cáo CCTV CPU cũ | vẫn có trong `real_traffic_cctv_report.json` (torch `+cpu`) — không trộn với số GTX |
 
 ---
 
@@ -83,7 +70,10 @@ flowchart TD
 
 Đây là nền móng đầu vào của toàn hệ thống. Nếu tọa độ $(X, Y)$ sai lệch vài mét hoặc vận tốc bị nhiễu dao động mạnh, mọi phép đo an toàn và tái dựng va chạm phía sau đều mất giá trị thực tiễn.
 
-### 2.1. Cơ chế Hiệu chuẩn Lai (Tự động `GeoCalib` + Khớp nối Bản đồ Vệ tinh `TrafficLab-3D`)
+### 2.1. Hiệu chuẩn bằng điểm tụ và chiều dài xe
+
+> [!WARNING]
+> Đoạn dưới còn mô tả GeoCalib và neo vệ tinh TrafficLab-3D. Mã đang chạy không gọi hai thành phần đó. Cổng thật nằm ở `src/calibration/quality_gate.py`: điểm đối chiếu thủ công, nếu không có thì điểm tụ trực giao và tỉ lệ sedan 4,55 m.
 
 Hệ thống hỗ trợ 2 chế độ bổ trợ lẫn nhau để xử lý được cả video tai nạn bất kỳ lẫn camera lắp cố định tại nút giao:
 
@@ -111,50 +101,54 @@ flowchart LR
         H1 --> E1["SAI SỐ THỊ SAI LỚN: Tọa độ xe bị bắn văng xa thêm 2m - 8m; hai xe đi song song 2 làn bị báo chồng lên nhau!"]
     end
 
-    subgraph RIGHT["TIẾP CẬN CỦA ĐỀ TÀI (Khử thị sai bằng Khung bao xoay OBB)"]
-        B2["Khung bao Xoay (YOLO-OBB) + Vector hướng chạy"] --> C2["Xác định Cạnh Đáy Bánh Xe Tiếp Đất (nằm đúng trên mặt phẳng Z = 0)"]
+    subgraph RIGHT["TIẾP CẬN TRONG MÃ (Khung bao thường, cạnh đáy gần camera)"]
+        B2["Khung bao YOLO11n + lớp xe"] --> C2["Xác định Cạnh Đáy Bánh Xe Tiếp Đất (nằm đúng trên mặt phẳng Z = 0)"]
         C2 --> O1["Chiếu cạnh đáy xuống mặt phẳng BEV rồi dịch vào tâm một đoạn W/2 vuông góc hướng chạy"]
-        O1 --> E2["TỌA ĐỘ GẦM XE CHÍNH XÁC (< 0.25m sai số): Phản ánh đúng hình chiếu thẳng đứng của thân xe lên mặt đường!"]
+        O1 --> E2["TỌA ĐỘ GẦM XE: chiếu cạnh đáy rồi dịch vào tâm. Sai số mét chỉ có nghĩa khi cổng hiệu chuẩn đạt."]
     end
 ```
 
 Công thức xác định tâm hình chiếu gầm xe trên mặt phẳng BEV:
 $$\mathbf{p}_{\text{ground}} = \Pi_{Z=0}^{-1}(u_{\text{wheel}}, v_{\text{wheel}}) + \frac{W_{\text{class}}}{2} \cdot \mathbf{n}_{\perp}$$
-trong đó $(u_{\text{wheel}}, v_{\text{wheel}})$ là trung điểm cạnh tiếp đất phía gần camera của khung bao xoay OBB, $W_{\text{class}}$ là bề rộng phương tiện và $\mathbf{n}_{\perp}$ là vector đơn vị pháp tuyến hướng vào thân xe trên mặt phẳng đường.
+trong đó $(u_{\text{wheel}}, v_{\text{wheel}})$ là trung điểm cạnh tiếp đất phía gần camera. **Mã đang chạy dùng khung bao thường (AABB) của YOLO11n**, không phải khung bao xoay OBB; $W_{\text{class}}$ là bề rộng phương tiện và $\mathbf{n}_{\perp}$ là vector đơn vị pháp tuyến hướng vào thân xe trên mặt phẳng đường. YOLO-OBB vẫn là hạng mục chưa triển khai.
 
 ---
 
-### 2.3. Cơ chế Bắt tay `BoostTrack++` $\leftrightarrow$ `SAMURAI` qua Bộ đệm Lùi thời gian
+### 2.3. Phương án SAMURAI — chưa bật
+
+> [!WARNING]
+> Sơ đồ dưới là phương án có điều kiện. `cold_path.py` đặt SAMURAI ở `not_enabled`. Chưa có ablation đổi ID, nên cold-path dùng quỹ đạo BoostTrack đã qua cổng, không chạy mặt nạ.
 
 Trong điều kiện lưu thông bình thường, `BoostTrack++` bám vết rất nhanh và ổn định. Tuy nhiên tại khoảnh khắc xảy ra đâm va, hai thân xe biến dạng áp chặt vào nhau khiến detector dễ gộp hai xe thành một khung bao hoặc đánh mất dấu một xe đúng lúc quan trọng nhất.
 
 Hệ thống khắc phục bằng cơ chế **Truy ngược Thời gian & Lan truyền Mặt nạ Chuyển động (Retroactive Mask Propagation)**:
 
-### Biểu đồ 3: Trình tự Bắt tay Lùi Thời gian giữa `BoostTrack++` và `SAMURAI`
+### Biểu đồ 3: Phương án SAMURAI (chưa bật) — không mô tả mã đang chạy
 
 ```mermaid
 sequenceDiagram
-    participant V as Video Stream & Ring-Buffer
-    participant BT as BoostTrack++ OBB (Hot-Path)
+    participant V as Video Stream (danh sách khung offline)
+    participant BT as BoostTrack AABB (Hot-Path hiện tại)
     participant RE as Risk Engine (DRPF / MTTC)
-    participant SM as SAMURAI (Cold-Path Mask Tracker)
+    participant SM as SAMURAI (not_enabled — chưa chạy)
     participant KIN as Piecewise RTS Smoother
 
-    V->>BT: Frame t - 2.5s ... t - 0.1s (Lưu trượt đồng thời vào Ring-Buffer)
-    BT->>RE: Quỹ đạo OBB của Track #12 (Ô tô) & Track #19 (Xe máy)
-    RE->>RE: Tại t0: Phát hiện Va chạm / Xung đột Cực hạn
-    RE->>V: Trích xuất chuỗi ảnh gốc từ [t0 - 2.5s đến t0 + 2.5s]
-    V->>SM: Đưa 150 frames vùng cắt ROI bao quanh cặp xe (#12, #19)
-    Note over BT,SM: Tại mốc lùi t0 - 2.5s, xe #12 và #19 còn ĐỨNG TÁCH RỜI RÕ RÀNG!
-    BT->>SM: Lấy khung bao sạch của #12 và #19 tại (t0 - 2.5s) làm Prompt khởi tạo
-    SM->>SM: Lan truyền mặt nạ pixel từng xe nhờ bộ nhớ chuyển động Motion-Aware Memory
-    Note over SM: Đi xuyên qua điểm đâm t0 mà KHÔNG GỘP KHUNG BAO hay ĐỔI ID!
-    SM->>KIN: Xuất chuỗi mặt nạ & đế tiếp đất chuẩn xác liên tục cho cả hai xe
+    Note over SM: Trạng thái mã: samurai = not_enabled. Cold-path thật dùng ±2s + MIN_SAMPLES 8, không gọi mặt nạ.
+    V->>BT: Toàn bộ khung MP4 (không đọc ring-buffer live)
+    BT->>RE: Quỹ đạo AABB Track #12 & #19
+    RE->>RE: Xếp hạng COLLISION theo peak_drpf, thử lần lượt
+    RE->>V: Cắt cửa sổ bằng chứng [t0 - 2s ... t0 + 2s]
+    Note over BT,SM: Nhánh SAMURAI dưới đây là phương án có điều kiện, chưa tích hợp.
+    V-->>SM: (Không gọi) ROI quanh cặp xe
+    BT-->>SM: (Không gọi) Prompt khung bao tách tại t0 - 2s
+    SM-->>KIN: (Không có) Mặt nạ pixel liên tục
 ```
 
 ---
 
-### 2.4. Nghịch lý Làm mượt Quỹ đạo tại Điểm Đâm & Thuật toán "Piecewise Unscented RTS Smoother"
+### 2.4. Nghịch lý Làm mượt Quỹ đạo tại Điểm Đâm và Piecewise RTS
+
+Bộ lọc trong `piecewise_rts.py` là Kalman tuyến tính rồi RTS, tách nhánh quanh điểm gãy. Không phải bộ lọc Unscented.
 
 > [!WARNING]
 > **Vấn đề kỹ thuật then chốt khi xử lý tín hiệu va chạm:** Quỹ đạo thô từ điểm ảnh luôn chứa nhiễu lượng tử hóa $\pm 1\text{–}2\text{ pixel}$ làm đạo hàm vận tốc dao động mạnh. Bắt buộc phải lọc làm mượt, nhưng mọi bộ lọc tiêu chuẩn (Kalman, RTS thông thường, Spline) đều giả thiết gia tốc liên tục trơn tru. Nếu lọc xuyên qua thời điểm va chạm $t_c$, bộ lọc sẽ **san phẳng luôn bước nhảy vận tốc $\Delta v$ của vụ đâm**, làm sai lệch nghiêm trọng vận tốc trước và sau va chạm!
@@ -168,7 +162,7 @@ flowchart TD
     RAW["Chuỗi Tọa độ Gầm xe Thô p_raw(t) trong cửa sổ sự kiện [t0 - 2.5s, t0 + 2.5s]"] --> CPD["Bộ Dò Điểm Gãy Cơ học (Change-Point Detector trên gia tốc giật)"]
     CPD --> CHECK_IMP{"Tồn tại bước nhảy gãy góc vận tốc / hướng?"}
 
-    CHECK_IMP -- "Không (Suýt va chạm / Phanh gấp liên tục)" --> FULL_RTS["Chạy Unscented RTS Smoother liền mạch trên toàn chuỗi"]
+    CHECK_IMP -- "Không (Suýt va chạm / Phanh gấp liên tục)" --> FULL_RTS["Chạy RTS tuyến tính liền mạch trên toàn chuỗi (mã hiện tại, không Unscented)"]
 
     CHECK_IMP -- "Có Va chạm tại thời điểm t_c!" --> SPLIT["CẮT ĐÔI CHUỖI QUỸ ĐẠO TẠI ĐIỂM ĐÂM t_c"]
     SPLIT --> PRE["Nhánh Tiền Va chạm: [t_start ... t_c⁻]"]
@@ -254,15 +248,15 @@ flowchart TD
 
     STEP0 --> LOSS["HÀM MỤC TIÊU VẬT LÝ TỔNG HỢP L(θ)"]
     STEP2 --> LOSS
-    OBS["Quỹ đạo & Góc xoay Quan sát từ SAMURAI + Piecewise RTS: p_obs(t), ψ_obs(t)"] --> LOSS
+    OBS["Quỹ đạo và góc đã qua cổng hiệu chuẩn, làm mượt bằng Piecewise RTS"] --> LOSS
 
-    LOSS --> COMP["L(θ) = L_pre_traj + L_post_traj + λ_ψ * L_yaw + λ_sil * L_IoU_mask + λ_phys * Phạt_vi_phạm_tiêu_tán_năng_lượng"]
+    LOSS --> COMP["L(θ) = sai số quỹ đạo trước và sau va chạm + phạt năng lượng âm"]
 
-    COMP --> CONV{"Hội tụ? (~250 vòng lặp / ~1.5 giây)"}
-    CONV -- "Chưa" --> GRAD["Lan truyền ngược Đạo hàm Tự động (torch.autograd) cập nhật θ bằng AdamW + L-BFGS"]
+    COMP --> CONV{"Đủ 160 bước AdamW?"}
+    CONV -- "Chưa" --> GRAD["Lan truyền ngược bằng torch.autograd, cập nhật θ bằng AdamW"]
     GRAD --> THETA
 
-    CONV -- "Đã hội tụ!" --> OUT_F["XUẤT HỒ SƠ THÔNG SỐ PHÁP Y: Vận tốc trước đâm v⁻, Độ biến thiên vận tốc Δv, Hướng xung lực PDOF, Năng lượng biến dạng E_crush (kJ)"]
+    CONV -- "Hết 160 bước" --> OUT_F["XUẤT HỒ SƠ NẾU CỔNG NHẬN: vận tốc trước đâm, Delta-v, PDOF, năng lượng biến dạng"]
 ```
 
 ### 4.3. Hệ phương trình Cơ học Cốt lõi trong Bộ Giải
@@ -314,7 +308,7 @@ flowchart LR
 
 ### 5.3. Kiến trúc Trực quan hóa Bản sao số 3D trên Nền tảng `Rerun Multimodal Studio`
 
-Toàn bộ kết quả từ cả Luồng Nóng và Luồng Lạnh được truyền trực tiếp sang **`rerun-io/rerun`** thông qua `rerun-sdk`, kiến tạo giao diện trung tâm điều hành 3D đồng bộ thời gian thực mà không cần viết mã dựng hình WebGL thủ công:
+Tệp `.rrd` là cửa sổ soi riêng, không phải màn showroom. `rerun_exporter.py` ghi mặt đường, hộp xe và hai chuỗi thời gian. Giao diện chính vẫn là React.
 
 ### Biểu đồ 8: Bố cục Không gian Hiển thị Đa phương thức trên `Rerun Studio`
 
@@ -322,15 +316,15 @@ Toàn bộ kết quả từ cả Luồng Nóng và Luồng Lạnh được truy�
 flowchart TD
     PY["Lõi xử lý Python (DATN2026_ThanhNha)"] --> SDK["rerun-sdk (Streaming trực tiếp & Xuất file hồ sơ .rrd)"]
 
-    SDK --> VIEW_3D["KHUNG NHÌN 1 - KHÔNG GIAN 3D DIGITAL TWIN: Mặt phẳng đường 3D, Mô hình phương tiện .glb/.obj, Chóp góc nhìn Camera Frustum, Vệt quỹ đạo màu theo vận tốc, Đám mây Trường rủi ro DRPF & Vector xung lực J tại điểm đâm"]
-    SDK --> VIEW_CAM["KHUNG NHÌN 2 - VIDEO GIÁM SÁT ĐỒNG BỘ: Khung hình CCTV gốc phủ mặt nạ SAMURAI, Khung bao xoay OBB, Nhãn ID & Cảnh báo trạng thái FSM"]
-    SDK --> VIEW_PLOT["KHUNG NHÌN 3 - ĐỒ THỊ ĐỘNG HỌC & AN TOÀN: Biểu đồ chuỗi thời gian v(t) có bước nhảy Δv, Gia tốc a(t), Chỉ số MTTC(t) & Năng lượng rủi ro DRPF(t)"]
-    SDK --> VIEW_DOC["KHUNG NHÌN 4 - HỒ SƠ PHÁP Y & WHAT-IF: Quỹ đạo bóng mờ đối sánh Thực tế vs. Giả định + Văn bản Biên bản Giám định VLM"]
+    SDK --> VIEW_3D["KHUNG NHÌN 1 - Hộp xe trên mặt phẳng, màu theo trạng thái. Không có mặt nạ, frustum hay vector xung lực trong tệp này."]
+    SDK --> VIEW_PLOT["KHUNG NHÌN 2 - ĐỒ THỊ: vận tốc Piecewise RTS và lọc liền, cộng điểm DRPF. Bỏ qua điểm không có vận tốc mét."]
 ```
 
 ---
 
-## 6. Cơ Chế Xử Lý Ngoại Lệ Thực Tế Của Camera Giao Thông (Robustness Design)
+## 6. Phương án chưa có trong mã
+
+Khử rung ORB, trọng số che khuất và cắt vệt đèn pha ban đêm ở các mục dưới **chưa được triển khai**. Ngoại lệ đang có trong mã là cổng hiệu chuẩn, khoảng trống quỹ đạo, và trạng thái chưa đủ bằng chứng của cold-path.
 
 1. **Khử rung lắc cột camera (Camera Shake Compensation):** So khớp điểm đặc trưng ORB trên các vùng nền tĩnh nằm ngoài mặt nạ phương tiện với ảnh gốc ban đầu để bù dịch chuyển khung hình $\Delta \mathbf{H}_{\text{shake}}(t)$ trước khi chiếu xuống mặt đất, ngăn chặn nhiễu gia tốc giả do gió rung cột đèn.
 2. **Trọng số Tin cậy Quan sát khi Bị Che khuất ($w_t \in [0, 1]$):** Khi xe nhỏ bị khuất một phần sau xe buýt hoặc xe tải lớn làm độ tự tin giảm thấp, hàm mục tiêu trong Bộ lọc RTS và Bộ giải Vật lý tự động hạ trọng số bám điểm ảnh $w_t$ và dựa vào quán tính động lượng vật lý để giữ quỹ đạo liên tục hợp lý.

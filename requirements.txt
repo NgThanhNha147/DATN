@@ -1,8 +1,10 @@
-# Python 3.12 — top-level runtime dependencies captured on 2026-12-04.
-# PyTorch CUDA wheels may require the index URL matching the target NVIDIA driver.
+# Python 3.12 — top-level runtime dependencies.
+# CPU-only wheels leave gtx_1650_measured=false. For GTX 1650 / CUDA 12.x drivers:
+#   pip install --force-reinstall torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+# Measured stack on this project machine (2026-12-10): torch 2.14.1+cu126, GTX 1650.
 
-torch==2.15.0
-torchvision==0.29.2
+torch==2.14.1
+torchvision==0.29.1
 numpy==2.5.5
 scipy==1.18.1
 opencv-python==4.11.0.86
@@ -19,3 +21,5 @@ ultralytics==8.4.215
 boxmot==26.0.0
 rerun-sdk==0.43.2
 imageio-ffmpeg==0.8.1
+albumentations==2.0.8
+trackeval==1.3.0

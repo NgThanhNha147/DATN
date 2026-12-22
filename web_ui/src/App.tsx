@@ -31,9 +31,6 @@ import {
   VideoCameraOutlined,
 } from '@ant-design/icons';
 import { BenchmarkData, IncidentRecord, StreamDetail, StreamSummary } from './types';
-const UrbanMapTwin = React.lazy(() =>
-  import('./components/UrbanMapTwin').then((module) => ({ default: module.UrbanMapTwin })),
-);
 const ForensicScene3D = React.lazy(() =>
   import('./components/ForensicScene3D').then((module) => ({ default: module.ForensicScene3D })),
 );
@@ -47,19 +44,64 @@ import { showroomTheme } from './theme';
 
 type WorkspaceTab = 'monitoring' | 'forensics' | 'report';
 
+/** Deep-link aliases for `?tab=` (demo: `/?stream=demo_cadp_ptz423&tab=phap-y`). */
+const TAB_QUERY_ALIASES: Record<string, WorkspaceTab> = {
+  monitoring: 'monitoring',
+  'giam-sat': 'monitoring',
+  giamsat: 'monitoring',
+  forensics: 'forensics',
+  forensic: 'forensics',
+  'phap-y': 'forensics',
+  phapy: 'forensics',
+  report: 'report',
+  'ho-so': 'report',
+  hoso: 'report',
+};
+
+function workspaceTabFromQuery(raw: string | null): WorkspaceTab | null {
+  if (!raw) return null;
+  return TAB_QUERY_ALIASES[raw.trim().toLowerCase()] ?? null;
+}
+
+function initialTabFromLocation(): WorkspaceTab {
+  if (typeof window === 'undefined') return 'monitoring';
+  return workspaceTabFromQuery(new URLSearchParams(window.location.search).get('tab')) ?? 'monitoring';
+}
+
+function closestTimestampIndex(timestamps: readonly number[], timeSec: number): number {
+  if (timestamps.length < 2 || timeSec <= timestamps[0]) return 0;
+  const lastIndex = timestamps.length - 1;
+  if (timeSec >= timestamps[lastIndex]) return lastIndex;
+  let low = 1;
+  let high = lastIndex;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (timestamps[mid] < timeSec) low = mid + 1;
+    else high = mid;
+  }
+  return timeSec - timestamps[low - 1] <= timestamps[low] - timeSec ? low - 1 : low;
+}
+
 export const App: React.FC = () => {
   const [streams, setStreams] = useState<StreamSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string>('');
   const [detail, setDetail] = useState<StreamDetail | null>(null);
   const [benchmarks, setBenchmarks] = useState<BenchmarkData | null>(null);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('monitoring');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialTabFromLocation);
 
   // Trạng thái đồng bộ Video & 3D Timeline
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const playbackTimeRef = useRef(0);
+  const playbackOriginRef = useRef({ clockMs: 0, timeSec: 0 });
+  const lastUiUpdateRef = useRef(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [frameIdx, setFrameIdx] = useState<number>(0);
+  const [playbackTimeSec, setPlaybackTimeSec] = useState<number>(0);
   const [uploading, setUploading] = useState<boolean>(false);
+  const [useAssumedLanePrior, setUseAssumedLanePrior] = useState<boolean>(true);
   const [showAnalytics, setShowAnalytics] = useState<boolean>(false);
+  const [showRoiDebug, setShowRoiDebug] = useState(false);
+  const [videoGeometry, setVideoGeometry] = useState<{ url: string; width: number; height: number } | null>(null);
 
   // Điều khiển riêng cho Phòng Pháp y 3D (Chỉ xuất hiện trong Không gian 2!)
   const [whatIfSpeed, setWhatIfSpeed] = useState<number>(50);
@@ -73,8 +115,13 @@ export const App: React.FC = () => {
     const res = await fetch('/api/streams');
     const list: StreamSummary[] = await res.json();
     setStreams(list);
-    if (autoSelectId) {
-      setSelectedId(autoSelectId);
+    const queryStream =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('stream') || undefined
+        : undefined;
+    const preferred = autoSelectId || queryStream;
+    if (preferred && list.some((s) => s.stream_id === preferred)) {
+      setSelectedId(preferred);
     } else if (list.length > 0 && !selectedId) {
       setSelectedId(list[0].stream_id);
     }
@@ -96,6 +143,8 @@ export const App: React.FC = () => {
       .then((d: StreamDetail) => {
         setDetail(d);
         setFrameIdx(0);
+        playbackTimeRef.current = 0;
+        setPlaybackTimeSec(0);
         if (d.what_if) {
           setWhatIfSpeed(d.what_if.speed_limit_kmh);
           setWhatIfBrake(d.what_if.early_brake_s);
@@ -109,40 +158,61 @@ export const App: React.FC = () => {
   // Bộ đồng bộ nhịp thời gian khi đang ở Phòng Pháp y 3D (không có thẻ <video> đang chạy)
   useEffect(() => {
     if (!isPlaying || !detail) return;
-    if (activeTab === 'monitoring' && videoRef.current) {
-      videoRef.current.play().catch(() => {});
-      return;
-    }
-    const intervalMs = 1000 / (detail.fps || 25);
-    const timer = window.setInterval(() => {
-      setFrameIdx((prev) => {
-        if (prev + 1 >= detail.frames.length) {
-          setIsPlaying(false);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, intervalMs);
-    return () => window.clearInterval(timer);
+    let animationFrame = 0;
+    playbackOriginRef.current = { clockMs: performance.now(), timeSec: playbackTimeRef.current };
+    lastUiUpdateRef.current = 0;
+    const video = activeTab === 'monitoring' ? videoRef.current : null;
+    video?.play().catch(() => {});
+
+    const tick = (clockMs: number) => {
+      const elapsedSec = (clockMs - playbackOriginRef.current.clockMs) / 1000;
+      const rawTime = video && !video.paused
+        ? video.currentTime
+        : playbackOriginRef.current.timeSec + elapsedSec;
+      const nextTime = Math.min(detail.duration_s, Math.max(0, rawTime));
+      playbackTimeRef.current = nextTime;
+      if (clockMs - lastUiUpdateRef.current >= 100 || nextTime >= detail.duration_s) {
+        lastUiUpdateRef.current = clockMs;
+        setPlaybackTimeSec(nextTime);
+        setFrameIdx(closestTimestampIndex(detail.timestamps, nextTime));
+      }
+      if (nextTime >= detail.duration_s) {
+        setIsPlaying(false);
+        video?.pause();
+        return;
+      }
+      animationFrame = window.requestAnimationFrame(tick);
+    };
+    animationFrame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(animationFrame);
   }, [isPlaying, activeTab, detail]);
 
   const seekToTime = (timeSec: number) => {
     if (!detail) return;
-    const fps = detail.fps || 25;
-    const idx = Math.min(Math.max(0, Math.round(timeSec * fps)), detail.frames.length - 1);
+    const clampedTime = Math.min(detail.duration_s, Math.max(0, timeSec));
+    const idx = closestTimestampIndex(detail.timestamps, clampedTime);
+    playbackTimeRef.current = clampedTime;
+    playbackOriginRef.current = { clockMs: performance.now(), timeSec: clampedTime };
+    setPlaybackTimeSec(clampedTime);
     setFrameIdx(idx);
     if (videoRef.current) {
-      videoRef.current.currentTime = timeSec;
+      videoRef.current.currentTime = clampedTime;
     }
   };
 
   const togglePlay = () => {
     if (!detail) return;
     if (isPlaying) {
+      const pausedTime = videoRef.current && activeTab === 'monitoring'
+        ? videoRef.current.currentTime
+        : playbackTimeRef.current;
+      playbackTimeRef.current = pausedTime;
+      setPlaybackTimeSec(pausedTime);
+      setFrameIdx(closestTimestampIndex(detail.timestamps, pausedTime));
       setIsPlaying(false);
       videoRef.current?.pause();
     } else {
-      if (frameIdx >= detail.frames.length - 1) {
+      if (playbackTimeRef.current >= detail.duration_s) {
         seekToTime(0);
       }
       setIsPlaying(true);
@@ -159,7 +229,7 @@ export const App: React.FC = () => {
         body: JSON.stringify({
           speed_limit_kmh: whatIfSpeed,
           early_brake_s: whatIfBrake,
-          enable_vlm: true,
+          enable_vlm: false,
         }),
       });
       const updated = await res.json();
@@ -181,8 +251,13 @@ export const App: React.FC = () => {
     }
   };
 
-  const currentTime = detail ? detail.timestamps[frameIdx] || 0 : 0;
+  const currentTime = detail ? playbackTimeSec : 0;
   const hasCollision = Boolean(detail?.forensics);
+  const canOpenForensicViewer = Boolean(
+    detail?.forensics
+    && detail.calibration.metric_reliable !== false
+    && (!detail.cold_path || detail.cold_path.status === 'accepted'),
+  );
 
   return (
     <ConfigProvider theme={showroomTheme}>
@@ -229,21 +304,64 @@ export const App: React.FC = () => {
               }))}
             />
 
+            <Tooltip title="Prior bề rộng làn 3,5 m giả định (không phải GCP khảo sát). Tắt nếu chỉ muốn auto-calibrate.">
+              <Space size={6} style={{ marginRight: 4 }}>
+                <Switch
+                  size="small"
+                  checked={useAssumedLanePrior}
+                  onChange={setUseAssumedLanePrior}
+                  disabled={uploading}
+                />
+                <span style={{ fontSize: 12, color: '#5A6A70', whiteSpace: 'nowrap' }}>Prior 3,5 m</span>
+              </Space>
+            </Tooltip>
+
             <Upload
-              accept=".mp4,.avi,.mov,.mkv"
+              accept=".mp4"
               showUploadList={false}
               beforeUpload={(file) => {
                 const formData = new FormData();
                 formData.append('file', file);
+                if (useAssumedLanePrior) {
+                  formData.append(
+                    'calibration_json',
+                    JSON.stringify({
+                      assumption:
+                        'Assumed 3.5 m lane-width prior on 960x540 resize grid; not a surveyed control length.',
+                      ground_references: [
+                        { a: [250, 375], b: [360, 375], distance_m: 3.5 },
+                        { a: [370, 375], b: [480, 375], distance_m: 3.5 },
+                        { a: [490, 375], b: [600, 375], distance_m: 3.5 },
+                      ],
+                    }),
+                  );
+                }
                 setUploading(true);
-                message.loading({ content: 'Đang phân tích video và khôi phục quỹ đạo...', key: 'up', duration: 0 });
+                message.loading({
+                  content: useAssumedLanePrior
+                    ? 'Đang phân tích (prior 3,5 m giả định)...'
+                    : 'Đang phân tích video và khôi phục quỹ đạo...',
+                  key: 'up',
+                  duration: 0,
+                });
                 fetch('/api/upload-mp4', { method: 'POST', body: formData })
-                  .then((r) => r.json())
+                  .then(async (r) => {
+                    const res = await r.json();
+                    if (!r.ok) {
+                      throw new Error(res?.detail?.message || res?.detail || 'Upload failed');
+                    }
+                    return res;
+                  })
                   .then((res) => {
                     message.success({ content: 'Phân tích video hoàn tất!', key: 'up' });
                     fetchStreamsList(res.stream_id);
                   })
-                  .catch(() => message.error({ content: 'Lỗi khi xử lý tệp video.', key: 'up' }))
+                  .catch((err) =>
+                    message.error({
+                      content: typeof err?.message === 'string' ? err.message : 'Lỗi khi xử lý tệp video.',
+                      key: 'up',
+                    }),
+                  )
                   .finally(() => setUploading(false));
                 return false;
               }}
@@ -306,39 +424,61 @@ export const App: React.FC = () => {
           ) : activeTab === 'monitoring' ? (
             /* ================= KHÔNG GIAN 1: TRUNG TÂM GIÁM SÁT & BẢN ĐỒ SỐ 3D ================= */
             <div className="vf-monitoring">
-              {/* Khung trái + giữa: Chia đôi cân đối Video CCTV Thực tế & Bản đồ Số Đô thị 3D */}
+              {/* Khung chính: video nguồn; ENU/GIS đã được loại khỏi runtime giao diện. */}
               <div className="vf-monitoring-stage">
                 <div className="vf-media-grid">
                   {/* Ô Trái: Video Giám sát */}
                   <div className="vf-media-card">
                     <div className="vf-media-label">
                       <VideoCameraOutlined />
-                      Camera hiện trường
+                      {detail.title.includes('Mô phỏng') ? 'Video mô phỏng' : 'Video nguồn'}
                     </div>
                     <video
+                      key={detail.video_url}
                       ref={videoRef}
                       src={detail.video_url}
-                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                      className="vf-source-video"
                       muted
                       playsInline
+                      onLoadedMetadata={(e) => setVideoGeometry({
+                        url: detail.video_url,
+                        width: e.currentTarget.videoWidth,
+                        height: e.currentTarget.videoHeight,
+                      })}
                       onTimeUpdate={(e) => {
                         const t = e.currentTarget.currentTime;
-                        const idx = Math.min(
-                          Math.max(0, Math.round(t * (detail.fps || 25))),
-                          detail.frames.length - 1
-                        );
-                        setFrameIdx(idx);
+                        playbackTimeRef.current = t;
+                        setPlaybackTimeSec(t);
+                        setFrameIdx(closestTimestampIndex(detail.timestamps, t));
                       }}
                       onEnded={() => setIsPlaying(false)}
                     />
+                    {detail.perception_roi && (
+                      <Button className="vf-roi-toggle" size="small" aria-pressed={showRoiDebug}
+                        onClick={() => setShowRoiDebug((visible) => !visible)}>
+                        Debug ROI
+                      </Button>
+                    )}
+                    {showRoiDebug && detail.perception_roi && videoGeometry?.url === detail.video_url
+                      && videoGeometry.width > 0 && videoGeometry.height > 0 && (
+                      <svg className="vf-roi-overlay" role="img" aria-label="Vùng đường và vùng bỏ qua"
+                        viewBox={`0 0 ${videoGeometry.width} ${videoGeometry.height}`}
+                        preserveAspectRatio="xMidYMid meet">
+                        <svg width="100%" height="100%"
+                          viewBox={`0 0 ${detail.perception_roi.image_size.join(' ')}`}
+                          preserveAspectRatio="none">
+                          <polygon points={detail.perception_roi.road_roi.map((point) => point.join(',')).join(' ')}
+                            fill="none" stroke="#53e5ff" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                          {detail.perception_roi.ignore_rois.map((polygon, index) => (
+                            <polygon key={index} points={polygon.map((point) => point.join(',')).join(' ')}
+                              fill="#ff5454" fillOpacity="0.18" stroke="#ff5454"
+                              strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                          ))}
+                        </svg>
+                      </svg>
+                    )}
                   </div>
 
-                  {/* Ô Phải: Bản đồ Số Đô thị GIS 3D (MapLibre GL + deck.gl) */}
-                  <div className="vf-media-card">
-                    <React.Suspense fallback={<div className="vf-loading-panel">Đang mở bản đồ…</div>}>
-                      <UrbanMapTwin stream={detail} frameIdx={frameIdx} />
-                    </React.Suspense>
-                  </div>
                 </div>
               </div>
 
@@ -355,11 +495,27 @@ export const App: React.FC = () => {
                   </div>
                 </div>
 
+                {detail.manual_reference && (
+                  <Card size="small" className="vf-event-card">
+                    <Tag color="blue">Mốc xem thủ công</Tag>
+                    <div style={{ fontSize: 14, color: '#46575D', marginTop: 8, lineHeight: 1.55 }}>
+                      Đoạn {detail.manual_reference.start_s.toFixed(1)}–{detail.manual_reference.end_s.toFixed(1)} giây do người xem đánh dấu; không phải kết quả AI.
+                    </div>
+                    <Button size="small" block style={{ marginTop: 10 }} onClick={() => seekToTime(detail.manual_reference!.start_s)}>
+                      Xem đoạn tham chiếu
+                    </Button>
+                  </Card>
+                )}
+
                 {detail.incidents.length === 0 ? (
                   <Card size="small" className="vf-event-card">
-                    <Tag color="success">Lưu thông an toàn</Tag>
+                    <Tag color={detail.cold_path?.status === 'insufficient_evidence' ? 'default' : 'success'}>
+                      {detail.cold_path?.status === 'insufficient_evidence' ? 'CHƯA ĐỦ BẰNG CHỨNG' : 'Lưu thông an toàn'}
+                    </Tag>
                     <div style={{ fontSize: 14, color: '#657277', marginTop: 8, lineHeight: 1.55 }}>
-                      Chưa ghi nhận tình huống cần điều tra trong đoạn video này.
+                      {detail.cold_path?.status === 'insufficient_evidence'
+                        ? 'AI không đủ bằng chứng để kết luận có hay không có va chạm.'
+                        : 'Chưa ghi nhận tình huống cần điều tra trong đoạn video này.'}
                     </div>
                   </Card>
                 ) : (
@@ -421,20 +577,20 @@ export const App: React.FC = () => {
           ) : (
             /* ================= KHÔNG GIAN 2: PHÒNG TÁI DỰNG PHÁP Y VA CHẠM 3D & WHAT-IF ================= */
             <div className="vf-forensics">
-              {!detail.forensics ? (
+              {!detail.forensics || !canOpenForensicViewer ? (
                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
                   <Empty
                     description={
                       <span style={{ color: '#657277' }}>
-                        {detail.cold_path?.status === 'insufficient_evidence'
+                        {detail.cold_path?.status === 'insufficient_evidence' || detail.calibration.metric_reliable === false
                           ? 'Chưa đủ bằng chứng để tái dựng va chạm.'
                           : 'Luồng hiện tại không có sự kiện va chạm cần tái dựng.'}
                       </span>
                     }
                   >
-                    {detail.cold_path?.status === 'insufficient_evidence' ? (
+                    {detail.cold_path?.status === 'insufficient_evidence' || detail.calibration.metric_reliable === false ? (
                       <div style={{ maxWidth: 460, color: '#46575D', fontSize: 14, lineHeight: 1.6 }}>
-                        {(detail.cold_path.reasons ?? []).map((reason) => (
+                        {(detail.cold_path?.reasons ?? ['Hieu chuan chua dat cong; viewer theo met duoc khoa.']).map((reason) => (
                           <div key={reason}>{reason}</div>
                         ))}
                       </div>
@@ -459,6 +615,7 @@ export const App: React.FC = () => {
                     <ForensicScene3D
                       stream={detail}
                       frameIdx={frameIdx}
+                      playbackTimeSec={playbackTimeSec}
                       showSightline={showSightline}
                       showCameraFrustum={showFrustum}
                       showWhatIfGhost={showGhost}
@@ -467,6 +624,7 @@ export const App: React.FC = () => {
 
                     {/* Cụm nút Nhảy Nhanh Tới 3 Mốc Pháp Y Quan Trọng Nhất */}
                     <div
+                      className="vf-forensic-jump-controls"
                       style={{
                         position: 'absolute',
                         bottom: 14,
@@ -724,7 +882,7 @@ export const App: React.FC = () => {
             </Space>
 
             <span className="vf-timecode">
-              {currentTime.toFixed(2)}s / {detail.duration_s.toFixed(2)}s
+              <span className="vf-playback-time">{currentTime.toFixed(2)}s / {detail.duration_s.toFixed(2)}s</span>
             </span>
 
             <div style={{ flex: 1 }}>

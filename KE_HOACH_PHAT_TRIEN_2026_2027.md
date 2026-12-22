@@ -3,14 +3,14 @@
 * **Ngày lập kế hoạch:** 04/12/2026
 * **Chu kỳ đề xuất:** 05/12/2026 – 21/02/2027
 * **Trạng thái:** Chờ tác giả đồ án phê duyệt
-* **Nguyên tắc thực thi:** Chưa triển khai mã nguồn theo kế hoạch này cho đến khi được duyệt
+* **Nguyên tắc thực thi:** Chỉ đánh dấu hoàn thành khi có mã và bằng chứng kiểm thử tái lập được
 * **Phạm vi:** Giao diện, pipeline video thực, hiệu chuẩn, phát hiện xung đột, tái dựng va chạm, kiểm định học thuật, tài liệu và kịch bản bảo vệ
 
 ---
 
 ## 1. Kết Luận Về Trạng Thái Hiện Tại
 
-Dự án hiện là một **functional prototype / vertical slice demo**. Hệ thống đã chứng minh được luồng nghiệp vụ từ giám sát, phát hiện sự kiện, tái dựng 3D, mô phỏng What-If đến xuất biên bản; tuy nhiên phần lớn hồ sơ va chạm hoàn chỉnh đang dựa trên dữ liệu mô phỏng khép kín.
+Dự án hiện là một **functional prototype / vertical slice demo**. Hệ thống đã chứng minh được luồng nghiệp vụ từ giám sát, phát hiện sự kiện, mô phỏng pháp y 2.5D/3D từ quỹ đạo, What-If đến xuất biên bản; đây không phải pipeline quét hoặc tái tạo hình học 3D hiện trường.
 
 Mức hoàn thiện ước lượng tại ngày 04/12/2026:
 
@@ -34,15 +34,17 @@ Vị trí trong lộ trình cũ: **đang nằm giữa Giai đoạn 2 và Giai đ
 
 ### Khoảng trống cần xử lý
 
-* Pipeline video thực chưa tự động đi hết từ upload đến hồ sơ pháp y.
-* Hàm tự hiệu chuẩn đã có nhưng chưa được gọi trong luồng upload.
-* Đang dùng YOLO bounding box thường, chưa phải YOLO-OBB.
-* Ring-buffer được tạo nhưng chưa dùng để trích cửa sổ sự kiện.
-* Chưa tích hợp SAMURAI/SAM2; chưa có bằng chứng định lượng rằng mô-đun này cần thiết.
-* Dữ liệu đánh giá độc lập còn thiếu; một số chỉ số xung đột trong benchmark đang gán sẵn.
-* Giao diện hiện thiên về dashboard kỹ thuật, chữ nhỏ và dày đặc, chưa đạt phong cách showroom.
-* Chưa có file phụ thuộc chuẩn, CI, quy trình cài mới sạch và hồ sơ nguồn gốc dữ liệu.
-* Quyển thuyết minh, slide và kịch bản diễn tập bảo vệ chưa hoàn thiện.
+*(Cập nhật 11/12/2026 — nhiều mục dưới đây đã đóng bằng evidence trong `data/runs/`; giữ danh sách gốc để đối chiếu lịch sử.)*
+
+* ~~Pipeline video thực chưa đi hết upload→hồ sơ~~ → đã nối (`/api/upload-mp4` + cal gate + cold-path).
+* ~~Tự hiệu chuẩn chưa gọi trong upload~~ → `quality_gate` trong `video_tracker`.
+* YOLO-OBB: đã thử → **`defer_keep_yolo11n_aabb`** (không phải thiếu đo).
+* Cold-path ±2 s offline: đã có; ring-buffer live không thuộc đường MP4.
+* SAMURAI: **`not_enabled`** có `SAMURAI_ABLATION_DECISION.md`.
+* Benchmark xung đột gán sẵn: đã thay bằng mô phỏng tái lập; Accid3nD train1–5 + CADP coverage có artifact.
+* Showroom trắng–xám: đã áp dụng (Phase B).
+* Baseline/deps/manifest: Phase A đã khóa.
+* **Vẫn mở:** GCP khảo sát *hoặc* `GCP_SCOPE_DECISION_SIGNED.md`; `CHAPTER4_SCOPE_DECISION_SIGNED.md`; diễn tập tay → `HUMAN_REHEARSAL_LOG.md`. Xem `GOAL_REMAINING_BLOCKERS.md` / `TONIGHT_OPEN_THESE.md`.
 
 ---
 
@@ -103,7 +105,7 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 * [x] Thêm API smoke test cho system-info, streams, detail, benchmark và OpenAPI route contract.
 * [x] Chạy gate hợp nhất: 4 kiểm thử lõi qua, API smoke qua, frontend production build qua.
 * [x] Khởi tạo Git cục bộ và lưu commit baseline `9f77b10`.
-* [!] Môi trường hiện tại là `torch 2.15.0+cpu`, `CUDA unavailable`; chưa được dùng để xác nhận FPS/VRAM GTX 1650.
+* [x] GTX 1650 đã đo sau khi cài CUDA wheel (`torch 2.14.1+cu126`, 2026-12-10) — xem `data/runs/GPU_MEASUREMENT_STATUS.md`.
 * [x] Tạo `.venv-verify`, cài sạch từ `requirements.txt`, sau đó chạy lại thành công kiểm thử lõi và API smoke.
 * [x] **Gate Giai đoạn A hoàn tất.** Hạn chế CUDA được chuyển thành điều kiện kiểm chứng bắt buộc ở Giai đoạn C, không bị che giấu bằng kết quả CPU.
 
@@ -150,7 +152,7 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 
 ### B2. Không gian Giám sát
 
-* Giữ bốn thành phần chính: Video, Bản đồ, sự kiện mới nhất và timeline.
+* Giữ ba thành phần chính: video nguồn, sự kiện mới nhất và timeline; bỏ lớp bản đồ ENU/GIS khỏi runtime giao diện.
 * Chuyển biểu đồ DRPF/RTS vào drawer “Phân tích chi tiết”.
 * Gộp chú giải màu, trạng thái và cảnh báo trùng lặp.
 * Thẻ sự kiện chỉ hiển thị tóm tắt; thông số kỹ thuật mở khi người dùng yêu cầu.
@@ -183,7 +185,7 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 ### File dự kiến tác động
 
 * `web_ui/src/App.tsx`
-* `web_ui/src/components/UrbanMapTwin.tsx`
+* ~~`web_ui/src/components/UrbanMapTwin.tsx`~~ (đã loại bỏ cùng lớp ENU/GIS)
 * `web_ui/src/components/ForensicScene3D.tsx`
 * `web_ui/src/components/KinematicsCharts.tsx`
 * `web_ui/src/components/ReportAndBenchmarks.tsx`
@@ -201,11 +203,11 @@ Không triển khai P2 chỉ để tăng số lượng công nghệ trong báo c
 Giai đoạn B đã hoàn thành cổng giao diện:
 
 * Hệ token trắng–xám, layout showroom và progressive disclosure đã áp dụng cho Giám sát, Pháp y và Hồ sơ.
-* Kiểm tra trực tiếp tại `1920×1080` và `1366×768`: không tràn ngang; bản đồ, cảnh 3D, drawer phân tích và hồ sơ hoạt động.
+* Kiểm tra trực tiếp tại `1920×1080` và `1366×768`: không tràn ngang; video, cảnh 3D, drawer phân tích và hồ sơ hoạt động.
 * Kích thước `1536×864` nằm trong khoảng đã kiểm tra và dùng cùng breakpoint; chưa chụp riêng vì không có layout riêng.
 * `verify_project.ps1` vượt qua: 4 kiểm thử lõi, 6 hợp đồng API và production build.
-* Bundle khởi động còn `16.58 kB`; map, scene 3D, charts và hồ sơ được tải theo nhu cầu.
-* Các chunk thư viện nặng vẫn trên 500 kB vì giữ nguyên deck.gl, ECharts và Ant Design; việc thay thư viện không thuộc phạm vi giao diện.
+* Bundle khởi động còn `16.58 kB`; scene 3D, charts và hồ sơ được tải theo nhu cầu.
+* Lớp bản đồ ENU/GIS và deck.gl/MapLibre đã được loại bỏ; các chunk ECharts và Ant Design vẫn được tải theo nhu cầu.
 * Chưa hỗ trợ dưới `1180px`; scene 3D vẫn dùng nền tối có chủ đích để phân biệt sân khấu với giao diện sáng.
 
 ---
@@ -274,25 +276,27 @@ Giai đoạn B đã hoàn thành cổng giao diện:
 
 * Kết quả BoxMOT đi qua `normalize_boxmot_rows`; động học không đọc chỉ số cột của tracker.
 * Quỹ đạo bị tách khi mất dấu hơn 5 khung. Đoạn ngắn không được tính đạo hàm.
-* Mỗi điểm lưu tọa độ đo, tọa độ lọc và phần dư vị trí khi hệ mét đáng tin.
+* Mỗi điểm lưu tọa độ đo, tọa độ lọc, phần dư vị trí và độ lệch chuẩn mặt phẳng từ hiệp phương sai RTS khi hệ mét đáng tin. Ba luồng mô phỏng trong catalog đã mang đủ các trường này sau lần sinh lại có hạt giống cố định.
 * Ghi chú video nằm ở `video_annotator.py`, tách khỏi vòng YOLO.
-* Báo cáo tracking ghi FPS và VRAM đo được. YOLO-OBB chưa chạy vì máy hiện tại không có CUDA; không lấy số GTX 1650 khi chưa đo trên card đó.
+* Báo cáo tracking ghi FPS và VRAM đo được. GTX 1650 đã đo; YOLO-OBB trial kết luận **`defer_keep_yolo11n_aabb`** (`gtx1650_obb_trial.json`).
 * `tests/test_track_quality.py` kiểm tra schema, khoảng trống, ID switch, fragmentation và nhãn vận tốc.
 
-Đã đo một video thật hai lần trên máy hiện tại. Cổng giai đoạn chưa đạt:
+Đã đo các video thực hành ngoài trên máy hiện tại. Cổng giai đoạn chưa đạt:
 
-* Lệnh `python -m src.perception.real_video_report` xử lý `data/raw_videos/real_traffic_cctv.mp4` đủ 377 khung, lặp lại hai lần. Báo cáo nằm ở `data/runs/real_traffic_cctv_report.json`.
-* Torch `2.15.0+cpu`, CUDA không có, `gtx_1650_measured` là false. FPS đo được 14,68 và 15,35; VRAM phân bổ 0 MB. Đây không phải số của GTX 1650.
-* Hiệu chuẩn tự động không tìm được điểm tụ, `metric_reliable` là false, độ tin cậy 0,1. Không có vận tốc mét/giây và không có sự kiện DRPF.
-* YOLO11n + BoostTrack chỉ giữ một track liên tục. Không có nhãn để tính ID switch.
-* Khi hiệu chuẩn thất bại và không có sự kiện, cold-path trả `insufficient_evidence` thay vì `no_collision`.
-* Case mô phỏng trong catalog đi qua cùng cổng `gate_collision_tracks`. Hai case va chạm được chấp nhận; case giờ cao điểm bị loại vì RMSE quỹ đạo 3,59 m. Video mẫu ngoài vẫn `insufficient_evidence` vì chưa hiệu chuẩn. Đây không thay ba clip va chạm thật.
+* Lệnh `python -m src.perception.real_video_report` ghi `data/runs/real_video_inventory.json`. Clip ngoài: hai bãi đỗ, một cao tốc, ba nút giao đèn (Zenodo), hai dashcam dòng hỗn hợp (MOTOR, CC BY-NC), ba clip va chạm thật (CBP Rainbow Bridge PD; A1 Royal Mail/tanker CC BY 3.0; Hughes Park rear-end).
+* Lịch sử CPU (trước 10/12/2026): Torch `2.15.0+cpu` từng ghi ~10 FPS / VRAM 0 MB trên một số clip thực hành (`real_video_inventory.json`). **Hiện tại** máy đo dùng `2.14.1+cu126` trên GTX 1650 — xem `GPU_MEASUREMENT_STATUS.md`.
+* Zenodo gắn `is_congestion_queue=true`. MOTOR gắn `is_cut_in=true` theo nhãn nguồn và quan sát khung hình.
+* `zenodo_traffic_video3.mp4` với hiệu chuẩn thủ công giả định bề rộng làn 3,5 m (`data/calibrations/zenodo_traffic_video3_lane_prior.json`) đạt `metric_reliable` true, phát hiện 3 COLLISION + 4 NEAR_MISS; cold-path vẫn `insufficient_evidence` vì cửa sổ trước/sau ngắn hơn 8 mẫu. Đây không phải điểm đối chiếu khảo sát hiện trường.
+* Bộ va chạm thật: CBP/A1/Hughes chủ yếu hậu quả hoặc cửa sổ ngắn; `rear_end_hood_blown.webm` có chuỗi ego đâm đuôi liên tục. Với prior làn 3,5 m và đủ khung: metric true, DRPF 2 COLLISION + 1 NEAR_MISS; cold-path `insufficient_evidence` vì quỹ đạo đứt khi nắp capo che kính. Đối chiếu thủ công: `data/runs/MANUAL_COLLISION_STEPTHROUGH.md`. ConfVE Dreamview bị loại.
+* Case mô phỏng trong catalog đi qua cùng cổng `gate_collision_tracks`. Hai case va chạm được chấp nhận; case giờ cao điểm bị loại vì RMSE quỹ đạo 3,625 m.
+* Ba luồng mô phỏng dùng hạt giống cố định; đường MP4 offline bỏ ring-buffer chết, cửa sổ bằng chứng ±2 giây trong `cold_path`.
 
 Chưa hoàn thành:
 
-* Số liệu FPS/VRAM thực tế trên GTX 1650 và quyết định YOLO-OBB.
-* Còn thiếu hai video thật nữa, gồm cảnh ùn tắc và cắt mặt.
-* C4 vẫn cần đối chiếu DRPF/FSM trên các video thật đó.
+* **GTX 1650 đã đo**: Torch `2.14.1+cu126`. E2E YOLO11n+BoostTrack (warmup) trên Zenodo @960×540: **~49.3 FPS**, VRAM peak **56.2 MB** (`gtx1650_e2e_boosttrack.json`). YOLO-OBB: **`defer_keep_yolo11n_aabb`** (poly2d heading n=12, MAE≈80°).
+* Cold-path `accepted` trên clip va chạm thật, đối chiếu thủ công, và điểm đối chiếu khảo sát thay prior 3,5 m — vẫn thiếu GCP khảo sát.
+* **11/12 tối:** `/api/upload-mp4` không còn cắt cứng 180 khung (~6 s). Dùng `resolve_upload_max_frames` theo metadata (trần `UPLOAD_MAX_PROCESS_FRAMES=1200`) để không bỏ va chạm muộn trên clip ngắn–trung.
+* **11/12 tối:** UI upload có công tắc **Prior 3,5 m** gửi `calibration_json` (giả định, không phải GCP) — khớp C2 nhánh đối chiếu thủ công.
 
 ---
 
@@ -303,7 +307,7 @@ Chưa hoàn thành:
 
 ### Công việc
 
-* Dùng ring-buffer để cắt cửa sổ trước/sau sự kiện.
+* Cắt cửa sổ trước/sau sự kiện (±2 giây) từ khung đã giữ trên đường offline; ring-buffer live chỉ cần khi có luồng thời gian thực.
 * Xác định cặp phương tiện, thời điểm va chạm và độ tin cậy.
 * Truyền quỹ đạo thực vào Piecewise RTS và bộ giải va chạm.
 * Kiểm tra điều kiện vật lý trước khi chấp nhận nghiệm.
@@ -314,12 +318,13 @@ Chưa hoàn thành:
 
 ### Quyết định về SAMURAI
 
-SAMURAI/SAM2 chỉ được tích hợp nếu baseline cho thấy đổi ID hoặc dính bbox quanh va chạm làm sai đáng kể kết quả. Khi tích hợp:
+SAMURAI/SAM2 chỉ được tích hợp nếu baseline cho thấy đổi ID hoặc dính bbox quanh va chạm làm sai đáng kể kết quả. **Quyết định Phase D (10/12/2026, bằng chứng inventory):** **giữ `not_enabled`** — không bật feature flag. Chi tiết: `data/runs/SAMURAI_ABLATION_DECISION.md`.
 
-* Chạy sau khi giải phóng YOLO khỏi GPU.
-* Chỉ xử lý ROI của cặp xe và cửa sổ sự kiện.
-* Có feature flag để tắt.
-* Có ablation chứng minh lợi ích so với chi phí thời gian/VRAM.
+* Các lần chạy CADP cũ có `fragmented_tracks` cao ở mức toàn cảnh. `id_switches = null` do thiếu nhãn ID theo từng khung. VIVU đã rút do sai cặp xe và thời điểm. PTZ423 đã rút do mốc ở đoạn tua và tiếp xúc chưa xác nhận.
+* **11/12 tối:** đo MOT ID-switch mẫu trên Accid3nD OpenLABEL (có GT): `tumtraf_id_switch_sample.json` — 40 frame camera `s040…16mm`, **id_switches=1** (YOLO11n+BoostTrack, GTX 1650). Không phải MOTChallenge leaderboard.
+* Reject gap/cửa sổ ngắn (`rear_end_hood_blown`, Sector5, 9kj6, 400sb, n3Wfin, …) là `insufficient_evidence` trung thực, không phải nghiệm sai do đổi ID đã chứng minh.
+* Chưa có ablation with/without SAMURAI → chưa đủ điều kiện tích hợp.
+* Nếu sau này tích hợp: chạy sau khi giải phóng YOLO khỏi GPU; chỉ ROI cặp xe + cửa sổ sự kiện; có feature flag; có ablation lợi ích vs thời gian/VRAM.
 
 ### Điều kiện kết thúc
 
@@ -330,17 +335,25 @@ SAMURAI/SAM2 chỉ được tích hợp nếu baseline cho thấy đổi ID ho�
 
 ### Tiến độ 07/12/2026
 
-Đã nối cổng cold-path trong mã, chưa đủ điều kiện kết thúc giai đoạn:
+Đã nối cổng cold-path trong mã. Điều kiện ≥3 clip còn mở sau khi rà soát lại vật chứng. SAMURAI vẫn `not_enabled`.
 
 * `src/crash_forensics/cold_path.py` cắt cửa sổ 2 giây trước/sau sự kiện và chỉ gọi bộ giải khi cả hai quỹ đạo liên tục, đủ 8 mẫu mỗi phía và hiệu chuẩn đạt cổng.
 * Nghiệm có RMSE trên 1,25 m, vận tốc ngoài 0–130 km/h, năng lượng âm hoặc hệ số đàn hồi ngoài 0–1 bị loại. What-If không chạy khi nghiệm bị loại.
-* Ảnh `pre`, `impact`, `post` được cắt từ khung video nguồn. SAMURAI giữ trạng thái `not_enabled`.
+* Ảnh `pre`, `impact`, `post` được cắt từ khung video nguồn. SAMURAI giữ `not_enabled` (ablation 10/12/2026: chưa chứng minh cần — xem `SAMURAI_ABLATION_DECISION.md`).
 * `tests/test_cold_path.py` kiểm tra từ chối hiệu chuẩn, khoảng trống, nghiệm xấu và trường hợp được chấp nhận bằng nghiệm giả lập.
+* Xuất `.rrd` bỏ qua vận tốc `None` khi cổng giữ mét, nên hồ sơ vẫn được đóng gói thay vì lỗi 500. `tests/test_rrd_export.py` kiểm tra cả hai trường hợp.
 
-Chưa hoàn thành:
+Đã có đối chiếu thủ công, tín hiệu DRPF COLLISION và các lần chạy cold-path trên CADP:
 
-* Ba clip va chạm thật đi qua cold-path và một clip đối chiếu thủ công.
-* Chưa được xem là bằng chứng pháp lý hay kết quả hiện trường thật.
+* Cold-path xếp hạng COLLISION theo `peak_drpf` và thử lần lượt (`tests/test_cold_path.py`).
+* Hai lần chạy lịch sử qua cổng kỹ thuật lúc chạy với prior làn 3,5 m giả định. Mốc tiếp xúc vẫn chờ xác nhận.
+  * `l_eiP8sk_KQ` — cặp 253/281, RMSE 0.954 m
+  * `NQnqQ4Txe0s` (I-35 tuyết) — cặp 298/337, RMSE 0.212 m, confidence 0.83
+* Hai kết quả cũ đã rút là PTZ423 và VIVU (`Ac4k5qc-fr0`). [Đối chiếu thủ công](data/runs/MANUAL_COLLISION_STEPTHROUGH.md)
+* Đối chứng thất bại trung thực vẫn giữ: Sector5, MnDOT, Pacheco, 9kj6, hood, 400sb, n3Wfin (cửa sổ ngắn).
+* SAMURAI vẫn `not_enabled` — quyết định dựa inventory: fragmentation toàn cảnh ≠ ID-switch đo được quanh impact; không enable feature flag.
+* Nhãn temporal: `data/labels/cadp/`. Không phải hiện trường Việt Nam; prior 3,5 m không phải điểm khảo sát.
+* Bằng chứng: What-If + snapshots + `data/runs/*_cold_path_report.md` + `MANUAL_COLLISION_STEPTHROUGH.md`.
 
 ---
 
@@ -389,16 +402,31 @@ Chưa hoàn thành:
 
 Đã gắn nguồn và khoảng tin cậy cho các nhóm mô phỏng. Giai đoạn chưa kết thúc:
 
-* `dataset_registry.py` tách ba nhóm: mô phỏng có ground-truth, dữ liệu quốc tế có nhãn, và video Việt Nam thực tiễn. Nhóm quốc tế ở trạng thái `absent`. Video `real_traffic_cctv.mp4` là `present_unlabeled`.
+* `dataset_registry.py` tách ba nhóm: mô phỏng có ground-truth, dữ liệu quốc tế có nhãn, và video thực tiễn. Nhóm quốc tế ở trạng thái `partial` (CADP temporal + practice clips; TUMTraf-Accid3nD **train1_2_3_4_5_cameras_evaluated** — agg **67209** frame F1≈0.71; chưa CADP HD box / nhãn VN). Video thực tiễn là `present_unlabeled`.
 * Thị sai, Piecewise RTS và bộ giải trả số mẫu, độ lệch chuẩn và khoảng tin cậy 95%. ADE, FDE và sai số tốc độ trước va chạm được tính từ quỹ đạo ground-truth. Sai số hướng dùng nhiễu quan sát 2 độ, tách khỏi thí nghiệm vị trí.
 * MAPE dùng vận tốc ground-truth của từng thử nghiệm. Phần dư quỹ đạo của bộ giải được ghi là phần dư khớp trên cùng mô hình, không phải kiểm định độc lập.
 * Lệnh sinh lại bảng: `python -m src.evaluation.benchmark_suite`.
 
+### Tiến độ bổ sung 10/12/2026
+
+* Accid3nD `train1.zip` đủ size + CRC; `--extract-sample` ghi OpenLABEL dưới `data/labels/tumtraf/` (status hiện tại: **train1_2_3_4_5_cameras_evaluated**).
+* `present_sources` = CADP + TUMTraf-Accid3nD; `international_labeled` vẫn **`partial`**.
+* Inventory tái lập: `python -m src.evaluation.tumtraf_sample_coverage` → `data/runs/tumtraf_sample_coverage.json`.
+* Detection sample tái lập (CUDA): `tumtraf_sample_detection.json` (**240 frame** / 3 camera; vehicle F1≈0.74).
+* Sequence stream eval: `tumtraf_sequence_detection.json` — **2975 frame** `r09_s02` north_50mm, vehicle F1≈0.75 (một camera).
+* Train1 all cameras: `tumtraf_train1_detection.json` — **12475 frame** / 5 sequences, vehicle F1≈0.71 / class-aware F1≈0.67 (`--all-train1`).
+* `train2.zip`…`train5.zip` **complete** + eval: 4221 / 16049 / 22540 / **11924** frame; micro-avg train1–5: `tumtraf_trains_present_detection.json` (**67209** frame, F1≈0.7149).
+* Bảng bằng chứng Chương 4: `CHAPTER4_EVIDENCE_TABLE.md` (`international_accuracy_complete=false`; Accid3nD trains present, CADP box/VN still non-claims).
+* GCP gate: `data/runs/GCP_CALIBRATION_GATE.md` + template `GCP_SCOPE_DECISION_TEMPLATE.md` (chưa ký).
+* DoD audit: `data/runs/DOD_AUDIT_A_F_2026-12-11.md` — goal **chưa** complete.
+* Gate snapshot: `data/runs/GOAL_GATE_STATUS_2026-12-11.md`.
+* Advisor pack tối 11/12: `ADVISOR_PITCH_TONIGHT_2026-12-11.md`, `ADVISOR_SPEAKING_SCRIPT_10MIN.md`, `ADVISOR_QA_CHEATSHEET.md`.
+
 Chưa hoàn thành:
 
-* Chưa có tập quốc tế có nhãn và chưa có nhãn độc lập cho video Việt Nam.
-* FPS, độ trễ, RAM và VRAM chưa có số đo trên GTX 1650.
-* Điểm trên tập mô phỏng nội bộ không phải kết quả Chương 4 cuối cùng.
+* CADP không có box GT P/R; Accid3nD train1–5 đã eval nhưng chưa bảng accuracy Chương 4 quốc tế **hoàn chỉnh**; nhãn độc lập Việt Nam vẫn thiếu.
+* Thiếu GCP khảo sát thay prior 3,5 m (hoặc quyết định scope đã ký).
+* Diễn tập tay có đồng hồ (`HUMAN_REHEARSAL_LOG.md` còn pending).
 
 ---
 
@@ -429,18 +457,43 @@ Chưa hoàn thành:
 * Có bản ghi sẵn thay thế cho mọi bước tính toán dài.
 * Luận văn, slide, UI và số liệu không mâu thuẫn.
 
-### Tiến độ 07/12/2026
+### Tiến độ 07/12/2026 (bổ sung 10/12/2026)
 
 Đã bắt đầu đồng bộ lời thoại với những gì repo chứng minh được. Giai đoạn chưa kết thúc:
 
-* `README.md` và đề cương ghi trạng thái 07/12/2026: showroom đã có, video thật bị giữ vận tốc vì hiệu chuẩn thất bại, ba case giao diện là mô phỏng, GTX 1650 chưa được đo.
+* `README.md` và đề cương ghi trạng thái cập nhật: showroom đã có, video thật bị giữ vận tốc vì hiệu chuẩn thất bại, ba case giao diện là mô phỏng, GTX 1650 E2E đã đo (`gtx1650_e2e_boosttrack.json` / `GPU_MEASUREMENT_STATUS.md`).
 * Danh sách camera trên giao diện ghi “Mô phỏng” thay cho tên đường thật. Catalog và bộ sinh luồng dùng cùng nhãn.
-* Lời thoại bảo vệ được phép nằm ở cuối `DE_CUONG_VA_KICH_BAN_THAO_TAC.md`.
+* Lời thoại bảo vệ được phép nằm ở cuối `DE_CUONG_VA_KICH_BAN_THAO_TAC.md` (kèm khối dự phòng offline).
+* Checklist diễn tập ngoại tuyến khớp bằng chứng hiện tại: `DEFENSE_REHEARSAL_CHECKLIST.md` (không invent FPS GTX 1650); ghi chú agent vs human: `data/runs/OFFLINE_REHEARSAL_NOTES.md`.
+* Hai báo cáo kỹ thuật lưu l_eiP và NQ I-35 dùng prior làn 3,5 m giả định. Mốc tiếp xúc chờ xác nhận. PTZ423 và VIVU báo thiếu bằng chứng. SAMURAI giữ `not_enabled` (`SAMURAI_ABLATION_DECISION.md`).
+* `ARCHITECTURE_DEEP_DIVE.md` mục 1 đã khớp mã; GTX 1650 + OBB defer đã cập nhật 11/12/2026. SAMURAI/GeoCalib vẫn ngoài phạm vi chạy.
+* Biên bản không còn câu “đạt chuẩn giám định” hay các mốc 0,45 m và 1,3 giây gán sẵn. Upload không gọi VLM. Thiếu khối lượng không làm hỏng hồ sơ.
+* Nhãn hiệu chuẩn trên hồ sơ không còn `hybrid_satellite_geocalib`. Case mô phỏng ghi là camera thiết kế.
+* `THUYET_MINH_KHOA_LUAN.md` có năm chương và `SLIDE_BAO_VE.md` có mười slide. Cả hai chỉ dùng số trong `benchmark_results.json` và `real_traffic_cctv_report.json`.
+* Biểu đồ ablation không còn đổi sai số mét thành phần trăm bằng hai hệ số khác nhau. Cột là sai số Δv, F1 và báo giả hàng chờ.
+* Màn giám sát ghi “Video mô phỏng” hoặc “Video nguồn”, không còn “Camera hiện trường”.
+* `tests/test_offline_demo_package.py` kiểm tra bốn video, ảnh, tệp `.rrd`, trạng thái cổng đã cache, và các trường đo/độ lệch chuẩn của case mô phỏng. Demo không cần tải mạng khi catalog còn đủ. Checklist đã viết; buổi đọc thành lời trước hội đồng vẫn còn là việc của người bảo vệ.
+
+### Tiến độ bổ sung 10–11/12/2026 (Phase F sync)
+
+* Checklist + offline notes + thuyết minh/slide/README khớp TUMTraf **train1_2_3_4_5_cameras_evaluated** (67209 / F1≈0.71), GTX E2E ~49,3 FPS / 56 MB, OBB deferred.
+* Template diễn tập tay: `HUMAN_REHEARSAL_LOG.md`; API smoke máy: `API_SMOKE_LIVE_2026-12-11.md` (**không** thay diễn tập người).
+* Advisor pack: pitch + script 10′ + QA + phiếu GCP `GCP_SCOPE_DECISION_FOR_ADVISOR_SIGN.md`.
+* Demo package test và pytest liên quan xanh (subset 11/12/2026).
+* **Tối 11/12:** thêm `demo_cadp_ptz423` vào catalog, API/media smoke 200. Kết quả cold-path của bản gốc đã rút. Demo hiện dùng 279 khung lượt đầu và báo thiếu bằng chứng. [Kịch bản demo](data/runs/DEMO_CLICK_PATH_TONIGHT.md)
+* **Tối 11/12:** `DE_CUONG` / QA cheatsheet đồng bộ demo live + Prior 3,5 m; upload UI chỉ nhận `.mp4` (khớp `video_intake`); Ch.4 table regenerate OK (`complete=false`).
+* **Tối 11/12:** FastAPI `lifespan` thay `on_event`; `atomic_write_json` cho `streams_catalog.json`; `ARCHITECTURE_DEEP_DIVE` mục 1 khớp upload prior/max_frames + train1–5.
+* **Tối 11/12:** route `GET /advisor` hub + `/advisor/sign-sheets` + `/api/goal-blockers`; showroom hỗ trợ `?stream=demo_cadp_ptz423`.
+* **Tối 11/12 (~20:10):** `GET /advisor/rehearsal` + `POST /api/advisor/rehearsal` (confirm=true, ≥60s); hub link; `/api/goal-blockers` live-apply; pytest rehearsal smoke xanh. **Không** tự điền thời gian diễn tập.
+* **Tối 11/12 (~20:16):** `/api/streams` thêm `cold_path_status` và `metric_reliable`. Lần kiểm tra `verify_project.ps1` đạt `checked_routes=10`.
+* **Tối 11/12 (map honesty):** lớp `UrbanMapTwin` ENU/GIS minh họa đã được loại bỏ; tái dựng không gian chỉ còn trong tab Pháp y 3D, không gắn với bản đồ hiện trường.
+* **Tối 11/12 (~20:45):** máy sẵn `/advisor/scope` (`advisor_scope.html` + `scope_decision.py` + route/API); close-audit thêm gate scope/rehearsal HTML+route; **chưa** có SIGNED/diễn tập người — `ready_to_mark_goal_complete=false`.
 
 Chưa hoàn thành:
 
-* Chưa có năm chương thuyết minh, slide, sơ đồ kiến trúc chốt và diễn tập ngoại tuyến.
-* Chưa đủ ba clip va chạm thật cho case demo pháp y.
+* Chưa diễn tập ngoại tuyến có đồng hồ trước hội đồng. Dùng `/advisor/rehearsal` hoặc `DEFENSE_REHEARSAL_CHECKLIST.md` + điền `HUMAN_REHEARSAL_LOG.md`. **Việc của người bảo vệ.**
+* Catalog live không có case `accepted`. Hai báo cáo CADP lịch sử qua cổng kỹ thuật lúc chạy, mốc tiếp xúc chờ xác nhận. Vẫn thiếu GCP khảo sát (hoặc scope ký). SAMURAI `not_enabled`, Accid3nD train1–5 đã eval và Ch.4 `international_accuracy_complete=false`.
+* Sơ đồ mục 1 của `ARCHITECTURE_DEEP_DIVE.md` đã khớp mã. Các mục sau vẫn còn phương án chưa cài và phải được đọc cùng cảnh báo.
 
 ---
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 from pathlib import Path
-from typing import Dict, Sequence
+from typing import Dict, Mapping, Sequence
 import cv2
 import numpy as np
 
@@ -17,6 +17,8 @@ FOCAL_MIN_RATIO = 0.55
 FOCAL_MAX_RATIO = 2.4
 SCALE_CV_LIMIT = 0.22
 CAR_LENGTH_M = 4.55
+GCP_GROUND_RMSE_LIMIT_M = 1.0
+GCP_REPROJECTION_RMSE_LIMIT_PX = 12.0
 
 
 @dataclass
@@ -28,10 +30,13 @@ class CalibrationAssessment:
     method: str
     scale_samples: int
     camera_height_m: float
+    ground_rmse_m: float | None = None
+    reprojection_rmse_px: float | None = None
+    scale_source: str = "unresolved"
 
     def to_public_dict(self) -> Dict:
         calibration = self.calibration
-        return {
+        payload = {
             "mode": calibration.calibration_mode,
             "method": self.method,
             "cam_pos_enu_m": [round(float(v), 3) for v in calibration.cam_pos_enu_m],
@@ -43,7 +48,164 @@ class CalibrationAssessment:
             "warnings": list(self.warnings),
             "scale_samples": int(self.scale_samples),
             "camera_height_m": round(float(self.camera_height_m), 3),
+            "ground_rmse_m": round(float(self.ground_rmse_m), 3) if self.ground_rmse_m is not None else None,
+            "reprojection_rmse_px": round(float(self.reprojection_rmse_px), 3) if self.reprojection_rmse_px is not None else None,
+            "scale_source": self.scale_source,
         }
+        if calibration.H_pixel_to_ground is not None:
+            payload["ground_homography"] = np.round(calibration.H_pixel_to_ground, 9).tolist()
+            payload["camera_pose_reliable"] = False
+        return payload
+
+
+def validate_ground_control_points(
+    raw_points: object, img_w: int, img_h: int, surveyed: object
+) -> tuple[list[dict], list[str]]:
+    errors: list[str] = []
+    if type(surveyed) is not bool:
+        errors.append("surveyed must be a JSON boolean.")
+    if not isinstance(raw_points, (list, tuple)):
+        return [], errors + ["ground_control_points must be a JSON array."]
+
+    points: list[dict] = []
+    seen_ids: set[str] = set()
+    seen_pixels: dict[tuple[float, float], str] = {}
+    seen_ground: dict[tuple[float, float], str] = {}
+    for index, raw in enumerate(raw_points, start=1):
+        if not isinstance(raw, Mapping):
+            errors.append(f"GCP #{index} must be an object.")
+            continue
+        point_id = str(raw.get("id") or f"gcp_{index:02d}")
+        if point_id in seen_ids:
+            errors.append(f"Duplicate GCP id: {point_id}.")
+        seen_ids.add(point_id)
+        role = str(raw.get("role") or "fit").strip().lower()
+        if role in {"validate", "val", "test"}:
+            role = "validation"
+        if role not in {"fit", "validation"}:
+            errors.append(f"{point_id}: role must be fit or validation.")
+            continue
+        pixel = _gcp_pair(raw.get("pixel"))
+        ground = _gcp_pair(raw.get("ground"))
+        if pixel is None or ground is None:
+            errors.append(f"{point_id}: pixel and ground must each contain two finite numbers.")
+            continue
+        if not (0 <= pixel[0] < img_w and 0 <= pixel[1] < img_h):
+            errors.append(f"{point_id}: pixel must be inside the {img_w}×{img_h} image.")
+        for coords, seen, label in ((pixel, seen_pixels, "pixel"), (ground, seen_ground, "ground")):
+            if coords in seen:
+                errors.append(f"{point_id}: duplicate {label} coordinates from {seen[coords]}.")
+            else:
+                seen[coords] = point_id
+        source = raw.get("measurement_source")
+        if surveyed is True and (not isinstance(source, str) or not source.strip()):
+            errors.append(f"{point_id}: surveyed GCP requires a measurement_source.")
+        points.append({"id": point_id, "pixel": pixel, "ground": ground, "role": role, "measurement_source": source})
+    return points, errors
+
+
+def _gcp_pair(value: object) -> tuple[float, float] | None:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        return None
+    if any(isinstance(coordinate, bool) for coordinate in value):
+        return None
+    try:
+        x, y = map(float, value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return (x, y) if np.isfinite(x) and np.isfinite(y) else None
+
+
+def calibrate_from_ground_control_points(
+    points: Sequence[dict],
+    img_w: int,
+    img_h: int,
+    origin_lat: float = 10.80122,
+    origin_lon: float = 106.71142,
+    location_name: str = "Video tai len",
+    source_id: str = "upload",
+    surveyed: bool = False,
+) -> CalibrationAssessment:
+    """Fit pixel-to-ground homography and validate it on held-out GCPs."""
+    parsed, errors = validate_ground_control_points(points, img_w, img_h, surveyed)
+    if errors:
+        raise ValueError(" ".join(errors))
+    fit = [point for point in parsed if point["role"] == "fit"]
+    validation = [point for point in parsed if point["role"] == "validation"]
+    if len(fit) < 4:
+        raise ValueError("Can it nhat 4 GCP fit de tinh homography.")
+
+    try:
+        homography, _ = cv2.findHomography(
+            np.asarray([point["pixel"] for point in fit], dtype=np.float64),
+            np.asarray([point["ground"] for point in fit], dtype=np.float64),
+            method=0,
+        )
+    except cv2.error as exc:
+        raise ValueError("Khong tinh duoc homography tu cac GCP da cung cap.") from exc
+    if homography is None or not np.all(np.isfinite(homography)) or np.linalg.matrix_rank(homography) < 3:
+        raise ValueError("Khong tinh duoc homography tu cac GCP da cung cap.")
+    mode = "surveyed_ground_control_homography" if surveyed else "manual_ground_control_homography"
+    calibration = IntersectionCalibration(
+        intersection_id=source_id,
+        location_name=location_name,
+        origin_lat=origin_lat,
+        origin_lon=origin_lon,
+        image_width=img_w,
+        image_height=img_h,
+        fx=0.9 * img_w,
+        fy=0.9 * img_w,
+        cam_pos_enu_m=(0.0, -3.0, 8.5),
+        look_at_enu_m=(0.0, 0.5, 7.5),
+        calibration_mode=mode,
+        ground_homography=tuple(tuple(float(value) for value in row) for row in homography),
+    )
+
+    warnings: list[str] = []
+    ground_rmse = None
+    reprojection_rmse = None
+    if validation:
+        truth_pixels = np.asarray([point["pixel"] for point in validation], dtype=np.float64)
+        truth_ground = np.asarray([point["ground"] for point in validation], dtype=np.float64)
+        predicted_ground = calibration.pixel_to_ground_plane(truth_pixels)
+        ground_rmse = float(np.sqrt(np.mean(np.sum((predicted_ground - truth_ground) ** 2, axis=1))))
+        predicted_pixels, _ = calibration.world_to_pixel(
+            np.column_stack([truth_ground, np.zeros(len(truth_ground), dtype=np.float64)])
+        )
+        reprojection_rmse = float(np.sqrt(np.mean(np.sum((predicted_pixels - truth_pixels) ** 2, axis=1))))
+        if not np.isfinite(ground_rmse) or not np.isfinite(reprojection_rmse):
+            raise ValueError("Sai so GCP validation khong huu han.")
+    else:
+        warnings.append("Chua co GCP validation doc lap; khong cong bo van toc theo met.")
+
+    if ground_rmse is not None and ground_rmse > GCP_GROUND_RMSE_LIMIT_M:
+        warnings.append(f"Sai so mat duong {ground_rmse:.2f} m vuot nguong {GCP_GROUND_RMSE_LIMIT_M:.2f} m.")
+    if reprojection_rmse is not None and reprojection_rmse > GCP_REPROJECTION_RMSE_LIMIT_PX:
+        warnings.append(f"Sai so chieu lai {reprojection_rmse:.1f} px vuot nguong {GCP_REPROJECTION_RMSE_LIMIT_PX:.1f} px.")
+    if not surveyed:
+        warnings.append("Chua xac nhan nguon do GCP; chi dung phep chieu de tham khao.")
+    reliable = bool(
+        surveyed
+        and len(validation) >= 2
+        and ground_rmse is not None
+        and ground_rmse <= GCP_GROUND_RMSE_LIMIT_M
+        and reprojection_rmse is not None
+        and reprojection_rmse <= GCP_REPROJECTION_RMSE_LIMIT_PX
+    )
+    if not reliable:
+        warnings.append("Khong cong bo van toc theo met/giay cho den khi GCP validation dat cong.")
+    return CalibrationAssessment(
+        calibration=calibration,
+        confidence=0.95 if reliable else 0.25,
+        metric_reliable=reliable,
+        warnings=_unique(warnings),
+        method="ground_control_homography",
+        scale_samples=len(fit),
+        camera_height_m=float(calibration.cam_pos_enu_m[2]),
+        ground_rmse_m=ground_rmse,
+        reprojection_rmse_px=reprojection_rmse,
+        scale_source="surveyed_gcp" if surveyed else "manual_ground_control",
+    )
 
 
 def assess_vanishing_point_calibration(
@@ -117,6 +279,7 @@ def assess_vanishing_point_calibration(
         method="auto_vanishing_point",
         scale_samples=len(scales),
         camera_height_m=float(calibration.cam_pos_enu_m[2]),
+        scale_source="semantic_vehicle_prior",
     )
 
 
@@ -129,6 +292,7 @@ def calibrate_from_ground_references(
     location_name: str = "Video tải lên",
     source_id: str = "upload",
     camera_height_m: float | None = None,
+    surveyed: bool = True,
 ) -> CalibrationAssessment:
     """Build a manual calibration from pixel segments whose ground length is known."""
     warnings: list[str] = []
@@ -180,7 +344,9 @@ def calibrate_from_ground_references(
         warnings.append("Chỉ có một đoạn đối chiếu; tỉ lệ mét phụ thuộc hoàn toàn vào số đo thủ công.")
     if max_error > 0.15:
         warnings.append("Các đoạn đối chiếu không cùng một tỉ lệ mét.")
-    metric_reliable = bool(plausible_height and max_error <= 0.15)
+    metric_reliable = bool(plausible_height and max_error <= 0.15 and surveyed)
+    if not surveyed:
+        warnings.append("Doan doi chieu la prior gia dinh, chua phai so do/GCP khao sat doc lap.")
     confidence = 0.9 if len(parsed) >= 2 and metric_reliable else (0.74 if metric_reliable else 0.28)
     if not metric_reliable:
         warnings.append("Không công bố vận tốc theo mét/giây cho đến khi hiệu chuẩn đạt cổng.")
@@ -193,6 +359,7 @@ def calibrate_from_ground_references(
         method="manual_ground_reference",
         scale_samples=len(parsed),
         camera_height_m=camera_height,
+        scale_source="surveyed_ground_reference" if surveyed else "assumed_ground_reference",
     )
 
 
@@ -205,6 +372,7 @@ def assessment_from_provided(calibration: IntersectionCalibration) -> Calibratio
         method=calibration.calibration_mode,
         scale_samples=0,
         camera_height_m=float(calibration.cam_pos_enu_m[2]),
+        scale_source="designed_simulation" if "simulation" in calibration.calibration_mode else "provided_calibration",
     )
 
 
@@ -218,6 +386,17 @@ def resolve_video_calibration(
     img_h: int,
 ) -> CalibrationAssessment:
     """Choose manual references, supplied vanishing points, or an estimated pair."""
+    if hint and "ground_control_points" in hint:
+        if "image_size" in hint and hint["image_size"] != {"width": img_w, "height": img_h}:
+            raise ValueError(f"image_size must match the {img_w}×{img_h} tracking image.")
+        return calibrate_from_ground_control_points(
+            hint["ground_control_points"],
+            img_w,
+            img_h,
+            location_name=location_name,
+            source_id=source_id,
+            surveyed=hint.get("surveyed", False),
+        )
     if hint and hint.get("ground_references"):
         return calibrate_from_ground_references(
             hint["ground_references"],
@@ -226,10 +405,11 @@ def resolve_video_calibration(
             location_name=location_name,
             source_id=source_id,
             camera_height_m=hint.get("camera_height_m"),
+            surveyed=hint.get("surveyed", False) is True,
         )
     if hint and hint.get("vanishing_points"):
         first, second = hint["vanishing_points"]
-        return assess_vanishing_point_calibration(
+        assessment = assess_vanishing_point_calibration(
             tuple(first),
             tuple(second),
             img_w,
@@ -238,6 +418,7 @@ def resolve_video_calibration(
             location_name=location_name,
             source_id=source_id,
         )
+        return _withhold_semantic_prior_metric(assessment)
 
     estimated = estimate_orthogonal_vanishing_points(frame_bgr) if frame_bgr is not None else None
     if estimated is None:
@@ -258,8 +439,9 @@ def resolve_video_calibration(
             method="unresolved",
             scale_samples=len(car_segments),
             camera_height_m=float(fallback.cam_pos_enu_m[2]),
+            scale_source="unresolved",
         )
-    return assess_vanishing_point_calibration(
+    assessment = assess_vanishing_point_calibration(
         estimated[0],
         estimated[1],
         img_w,
@@ -268,6 +450,18 @@ def resolve_video_calibration(
         location_name=location_name,
         source_id=source_id,
     )
+    return _withhold_semantic_prior_metric(assessment)
+
+
+def _withhold_semantic_prior_metric(assessment: CalibrationAssessment) -> CalibrationAssessment:
+    assessment.metric_reliable = False
+    assessment.scale_source = "semantic_vehicle_prior"
+    assessment.warnings = _unique(
+        assessment.warnings
+        + ["Ty le dua tren diem tu/kich thuoc xe gia dinh, chua co GCP validation doc lap; khong cong bo km/h."]
+    )
+    assessment.confidence = min(assessment.confidence, 0.45)
+    return assessment
 
 
 def estimate_orthogonal_vanishing_points(

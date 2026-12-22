@@ -1,0 +1,107 @@
+{
+  "machine_gates": [
+    {
+      "id": "A_baseline",
+      "ok": true,
+      "evidence": "BASELINE_2026-12-04.md + requirements.txt"
+    },
+    {
+      "id": "B_showroom_viewports",
+      "ok": true,
+      "evidence": "data/runs/UI_VIEWPORT_SMOKE_2026-12-11_2036.json + theme.ts"
+    },
+    {
+      "id": "C_cal_gate_and_intake",
+      "ok": true,
+      "evidence": "quality_gate.py + tests"
+    },
+    {
+      "id": "C_gtx_e2e",
+      "ok": true,
+      "evidence": "gtx1650_e2e_boosttrack.json"
+    },
+    {
+      "id": "D_cold_path_accepted_ge3",
+      "ok": false,
+      "evidence": "Current inventory accepted real-collision clips=[]; archived reports are not current accepted results"
+    },
+    {
+      "id": "D_samurai_policy",
+      "ok": true,
+      "evidence": "SAMURAI_ABLATION_DECISION.md"
+    },
+    {
+      "id": "E_accid3nd_train1_5",
+      "ok": true,
+      "evidence": "tumtraf_trains_present_detection.json trains=[1, 2, 3, 4, 5] frames=67209"
+    },
+    {
+      "id": "E_ch4_table_regenerable",
+      "ok": true,
+      "evidence": "chapter4_evidence_table.json (complete flag remains false until scope policy)"
+    },
+    {
+      "id": "F_docs_and_api_smoke",
+      "ok": true,
+      "evidence": "thuy\u1ebft minh + API_SMOKE_LIVE"
+    },
+    {
+      "id": "F_live_real_cadp_demo",
+      "ok": true,
+      "evidence": "demo_cadp_ptz423.mp4 + DEMO_CLICK_PATH_TONIGHT.md"
+    },
+    {
+      "id": "F_advisor_rehearsal_ui",
+      "ok": true,
+      "evidence": "advisor_rehearsal.html + hub + sign sheets + /advisor/rehearsal route"
+    },
+    {
+      "id": "F_advisor_scope_ui",
+      "ok": true,
+      "evidence": "advisor_scope.html + /advisor/scope route in server.py"
+    },
+    {
+      "id": "F_scope_decision_module",
+      "ok": true,
+      "evidence": "src/reporting/scope_decision.py"
+    }
+  ],
+  "optional_machine_gates": [
+    {
+      "id": "F_waiting_on_human_note",
+      "ok": true,
+      "present": true,
+      "evidence": "data/runs/WAITING_ON_HUMAN_2026-12-11.md"
+    }
+  ],
+  "human_gates": [
+    {
+      "id": "C_gcp_scope_signed",
+      "ok": false,
+      "detail": "option=None",
+      "note": "Option A clears; Option B stays blocked until survey artifacts exist"
+    },
+    {
+      "id": "E_ch4_scope_signed",
+      "ok": false,
+      "detail": "option=None",
+      "note": "Option A scoped accept; Option B needs listed extras done"
+    },
+    {
+      "id": "F_human_timed_rehearsal",
+      "ok": false,
+      "detail": "pending",
+      "note": "HUMAN_REHEARSAL_LOG.md must replace _pending_"
+    }
+  ],
+  "machine_fail": [
+    "D_cold_path_accepted_ge3"
+  ],
+  "human_fail": [
+    "C_gcp_scope_signed",
+    "E_ch4_scope_signed",
+    "F_human_timed_rehearsal"
+  ],
+  "ready_to_mark_goal_complete": false,
+  "next": "See data/runs/POST_ADVISOR_CLOSE_GOAL.md"
+}

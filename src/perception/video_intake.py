@@ -19,6 +19,9 @@ MAX_DURATION_S = 180.0
 MIN_FPS = 5.0
 MAX_FPS = 120.0
 ALLOWED_SUFFIXES = {".mp4"}
+# Offline tracker keeps decoded BGR frames for evidence/MP4 export. Cap protects RAM
+# while still covering late collisions (old upload hard-cap 180 ≈ 6 s @ 30 fps missed them).
+UPLOAD_MAX_PROCESS_FRAMES = 1200
 
 
 class VideoValidationError(ValueError):
@@ -105,6 +108,19 @@ def inspect_video(video_path: Path) -> VideoMetadata:
         duration_s=round(duration_s, 3),
         codec=codec or "unknown",
     )
+
+
+def resolve_upload_max_frames(frame_count: int, *, hard_cap: int = UPLOAD_MAX_PROCESS_FRAMES) -> int:
+    """How many frames `/api/upload-mp4` should decode for YOLO+BoostTrack.
+
+    Uses the validated metadata frame count, not a fixed short window, so collisions
+    after ~6 s are still reachable. Hard-cap bounds peak RAM from the raw-frame buffer.
+    """
+    count = int(frame_count or 0)
+    if count <= 0:
+        raise VideoValidationError("Không xác định được số khung hình để xử lý.")
+    cap = max(1, int(hard_cap))
+    return max(1, min(count, cap))
 
 
 def create_analysis_job(video_path: Path, jobs_dir: Path) -> AnalysisJob:

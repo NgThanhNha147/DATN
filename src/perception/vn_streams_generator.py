@@ -1,7 +1,7 @@
 """
-Bộ Khởi Tạo Dữ Liệu Luồng Camera Giám Sát Thực Tế & Hồ Sơ Nút Giao Việt Nam:
-1. Tải & xử lý video giao thông thực tế bằng Ultralytics YOLO11n + BoxMOT BoostTrack trên GTX 1650.
-2. Sinh các luồng giám sát nút giao thực tế tại TP.HCM & Hà Nội (có video MP4 nét cao tiếng Việt chuẩn,
+Bộ khởi tạo catalog demo:
+1. Video mẫu ngoài được xử lý bằng YOLO11n + BoostTrack trên thiết bị PyTorch đang có.
+2. Ba luồng mô phỏng, không phải camera tại TP.HCM hay Hà Nội (có video MP4,
    ảnh chụp bằng chứng 3 thời điểm trước/trong/sau va chạm, vệt lốp trượt, dữ liệu GIS WGS84 & tệp .rrd).
 """
 
@@ -11,13 +11,15 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import urllib.request
+import zlib
 import cv2
 import numpy as np
 import torch
 
 from src.calibration.hybrid_calibrator import VEHICLE_DIMENSIONS_VN, IntersectionCalibration
+from src.core.atomic_io import atomic_write_json
 from src.core.vram_guard import render_unicode_overlays_bgr
-from src.crash_forensics.cold_path import gate_collision_tracks
+from src.crash_forensics.cold_path import gate_collision_tracks, run_collision_cold_path
 from src.crash_forensics.differentiable_solver import (
     VehiclePhysicalBody,
     torch_kudlich_slibar_step,
@@ -28,6 +30,7 @@ from src.perception.video_tracker import (
     _create_browser_mp4_writer,
     process_real_mp4_with_yolo_boosttrack,
 )
+from src.perception.vivu_publication import STREAM_ID as VIVU_STREAM_ID, gate_vivu_bundle
 from src.reporting.forensic_reporter import build_forensic_report
 from src.risk_engine.conflict_analyzer import analyze_scene_timeline_with_post_crash_lock
 from src.visualization.rerun_exporter import export_stream_to_rrd
@@ -214,16 +217,19 @@ def _assemble_vn_intersection_stream(
     crashed_pair: Optional[Tuple[int, int]] = None,
 ) -> Dict:
     """Chạy toàn bộ pipeline Toán - Động học - Rủi ro - Pháp y PyTorch - Xuất Video & Keyframes."""
-    rng = np.random.default_rng(abs(hash(stream_id)) % 10000)
+    seed = zlib.crc32(stream_id.encode("utf-8")) % 10_000
+    rng = np.random.default_rng(seed)
     num_f = len(timestamps)
 
     kin_map = {}
+    measured_map = {}
     for ag in raw_agents:
         vid = ag["id"]
         gt = gt_trajs[vid]
         noisy_xy = gt[:, :2] + rng.normal(0.0, 0.055, size=(num_f, 2))
         noisy_h = gt[:, 2] + rng.normal(0.0, 0.012, size=num_f)
         split_k = impact_idx if (crashed_pair and vid in crashed_pair) else None
+        measured_map[vid] = noisy_xy
         kin_map[vid] = smooth_trajectory_piecewise_rts(
             timestamps, noisy_xy, veh_cls=ag["cls"], raw_heading=noisy_h, known_impact_idx=split_k
         )
@@ -235,7 +241,11 @@ def _assemble_vn_intersection_stream(
             vid = ag["id"]
             kin = kin_map[vid]
             dims = VEHICLE_DIMENSIONS_VN[ag["cls"]]
-            lon, lat = cal.local_enu_to_lonlat(float(kin.x_m[i]), float(kin.y_m[i]))
+            smoothed_x = float(kin.x_m[i])
+            smoothed_y = float(kin.y_m[i])
+            measured_x = float(measured_map[vid][i, 0])
+            measured_y = float(measured_map[vid][i, 1])
+            lon, lat = cal.local_enu_to_lonlat(smoothed_x, smoothed_y)
             f_list.append(
                 {
                     "id": vid,
@@ -244,8 +254,12 @@ def _assemble_vn_intersection_stream(
                     "length": dims["length"],
                     "width": dims["width"],
                     "height": dims["height"],
-                    "x": round(float(kin.x_m[i]), 3),
-                    "y": round(float(kin.y_m[i]), 3),
+                    "x": round(smoothed_x, 3),
+                    "y": round(smoothed_y, 3),
+                    "measured_x": round(measured_x, 3),
+                    "measured_y": round(measured_y, 3),
+                    "position_residual_m": round(float(np.hypot(measured_x - smoothed_x, measured_y - smoothed_y)), 3),
+                    "position_std_m": round(float(kin.position_std_m[i]), 3),
                     "lon": lon,
                     "lat": lat,
                     "heading": round(float(kin.heading_rad[i]), 4),
@@ -253,6 +267,8 @@ def _assemble_vn_intersection_stream(
                     "naive_speed_mps": round(float(kin.naive_speed_mps[i]), 3),
                     "accel_mps2": round(float(kin.long_accel_mps2[i]), 3),
                     "yaw_rate": round(float(kin.yaw_rate_radps[i]), 3),
+                    "track_quality": "continuous",
+                    "derivative_valid": True,
                     "fsm_state": "SAFE",
                 }
             )
@@ -351,6 +367,7 @@ def _assemble_vn_intersection_stream(
         "evidence_snapshots": evidence_Urls,
         "calibration": {
             "mode": cal.calibration_mode,
+            "metric_reliable": True,
             "cam_pos_enu_m": list(cal.cam_pos_enu_m),
             "look_at_enu_m": list(cal.look_at_enu_m),
             "fx": cal.fx,
@@ -382,17 +399,105 @@ def _assemble_vn_intersection_stream(
     return bundle
 
 
-def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
-    """Khởi tạo trọn bộ thư viện luồng camera giám sát Việt Nam + luồng Video thực YOLO11 GPU."""
+def _apply_viewer_metadata(catalog: Dict[str, Dict]) -> Dict[str, Dict]:
+    profiles = {
+        "demo_cadp_ptz423": {
+            "type": "highway",
+            "lane_count": 3,
+            "lane_width_m": 3.5,
+            "has_median": True,
+            "scale_source": "assumed_lane_prior",
+        },
+        VIVU_STREAM_ID: {
+            "type": "intersection",
+            "lane_count": 2,
+            "lane_width_m": 3.5,
+            "has_intersection": True,
+            "has_crosswalk": False,
+            "has_traffic_signals": False,
+            "scale_source": "assumed_lane_prior",
+        },
+        "demo_zenodo_intersection": {
+            "type": "intersection",
+            "lane_count": 2,
+            "lane_width_m": 3.5,
+            "has_intersection": True,
+            "has_crosswalk": False,
+            "has_traffic_signals": False,
+            "scale_source": "assumed_lane_prior",
+        },
+        "demo_motor_weaving": {
+            "type": "highway",
+            "lane_count": 3,
+            "lane_width_m": 3.5,
+            "scale_source": "unresolved",
+        },
+        "cam_hcm_phunhuan": {
+            "type": "intersection",
+            "lane_count": 2,
+            "lane_width_m": 3.5,
+            "has_intersection": True,
+            "has_crosswalk": True,
+            "has_traffic_signals": True,
+            "scale_source": "manual_ground_reference",
+        },
+        "cam_hn_khuatduytien": {
+            "type": "intersection",
+            "lane_count": 2,
+            "lane_width_m": 3.5,
+            "has_intersection": True,
+            "has_crosswalk": True,
+            "has_traffic_signals": True,
+            "scale_source": "manual_ground_reference",
+        },
+        "cam_hcm_hangxanh": {
+            "type": "intersection",
+            "lane_count": 2,
+            "lane_width_m": 3.5,
+            "has_intersection": True,
+            "has_crosswalk": True,
+            "has_traffic_signals": True,
+            "scale_source": "manual_ground_reference",
+        },
+    }
+    for stream_id, bundle in catalog.items():
+        calibration = bundle.get("calibration") or {}
+        bundle["scene_profile"] = profiles.get(
+            stream_id,
+            {
+                "type": "generic_forensic",
+                "scale_source": (
+                    "manual_ground_reference"
+                    if calibration.get("metric_reliable")
+                    else "unresolved"
+                ),
+            },
+        )
+        if stream_id == VIVU_STREAM_ID and calibration.get("scale_source") == "surveyed_gcp":
+            bundle["scene_profile"]["scale_source"] = "surveyed_gcp" if calibration.get("metric_reliable") else "unresolved"
+        for field in ("title", "location_name"):
+            value = bundle.get(field)
+            if isinstance(value, str):
+                bundle[field] = value.replace(
+                    " (prior 3,5 m giả định; nền bản đồ minh họa ≠ hiện trường)",
+                    " (prior 3,5 m giả định)",
+                )
+    return catalog
+
+
+def build_all_initial_streams(data_root: Path, *, rebuild_simulations: bool = False) -> Dict[str, Dict]:
+    """Khởi tạo catalog demo. Ba luồng mô phỏng dùng hạt giống cố định theo mã luồng."""
     streams_dir = data_root / "streams"
     streams_dir.mkdir(parents=True, exist_ok=True)
     catalog_file = data_root / "streams_catalog.json"
+    preserved_real = None
 
     if catalog_file.exists():
         try:
             loaded = json.loads(catalog_file.read_text(encoding="utf-8"))
-            if len(loaded) >= 3:
-                return loaded
+            if len(loaded) >= 3 and not rebuild_simulations:
+                return _apply_viewer_metadata(loaded)
+            preserved_real = loaded.get("cam_real_yolo_gpu")
         except Exception:
             pass
 
@@ -401,7 +506,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     ts = np.arange(0.0, 5.2 + dt, dt)
     n = len(ts)
 
-    # --- LUỒNG 1: Nút giao Phú Nhuận (TP.HCM) — Va chạm vuông góc T-Bone & Tái dựng Pháp y ---
+    # --- LUỒNG 1: Mô phỏng va chạm giao cắt, không phải camera Phú Nhuận ---
     cal_pn = IntersectionCalibration(
         intersection_id="CAM-HCM-PHUNHUAN",
         location_name="Kịch bản mô phỏng, không phải camera Phú Nhuận",
@@ -457,7 +562,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     )
     catalog[b_pn["stream_id"]] = b_pn
 
-    # --- LUỒNG 2: Nút giao Nguyễn Trãi – Khuất Duy Tiến (Hà Nội) — Ô tô ép làn va chạm Xe máy ---
+    # --- LUỒNG 2: Mô phỏng va chạm ô tô và xe máy, không phải camera Khuất Duy Tiến ---
     cal_hn = IntersectionCalibration(
         intersection_id="CAM-HN-KHUATDUYTIEN",
         location_name="Kịch bản mô phỏng, không phải camera Khuất Duy Tiến",
@@ -511,7 +616,7 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     )
     catalog[b_hn["stream_id"]] = b_hn
 
-    # --- LUỒNG 3: Nút giao Hàng Xanh (TP.HCM) — Đàn xe máy chờ đèn đỏ + Cảnh báo sớm Near-Miss ---
+    # --- LUỒNG 3: Mô phỏng giờ cao điểm. Nghiệm có thể bị cổng loại, không phải camera Hàng Xanh ---
     cal_hx = IntersectionCalibration(
         intersection_id="CAM-HCM-HANGXANH",
         location_name="Kịch bản mô phỏng, không phải camera Hàng Xanh",
@@ -565,47 +670,56 @@ def build_all_initial_streams(data_root: Path) -> Dict[str, Dict]:
     )
     catalog[b_hx["stream_id"]] = b_hx
 
-    # --- LUỒNG 4: Tải & xử lý Video Camera Giao thông Thực tế bằng YOLO11n + BoostTrack trên GTX 1650 ---
-    raw_dl_dir = data_root / "raw_videos"
-    raw_dl_dir.mkdir(parents=True, exist_ok=True)
-    real_vid = raw_dl_dir / "real_traffic_cctv.mp4"
-    if not real_vid.exists():
-        for url in SAMPLE_TRAFFIC_VIDEO_URLS:
+    # --- LUỒNG 4: Video mẫu ngoài, YOLO11n + BoostTrack trên thiết bị hiện có ---
+    if rebuild_simulations and preserved_real is not None:
+        catalog["cam_real_yolo_gpu"] = preserved_real
+    else:
+        raw_dl_dir = data_root / "raw_videos"
+        raw_dl_dir.mkdir(parents=True, exist_ok=True)
+        real_vid = raw_dl_dir / "real_traffic_cctv.mp4"
+        if not real_vid.exists():
+            for url in SAMPLE_TRAFFIC_VIDEO_URLS:
+                try:
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        real_vid.write_bytes(resp.read())
+                    if real_vid.stat().st_size > 50_000:
+                        break
+                except Exception:
+                    continue
+
+        if real_vid.exists() and real_vid.stat().st_size > 50_000:
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    real_vid.write_bytes(resp.read())
-                if real_vid.stat().st_size > 50_000:
-                    break
-            except Exception:
-                continue
-
-    if real_vid.exists() and real_vid.stat().st_size > 50_000:
-        try:
-            b_real = process_real_mp4_with_yolo_boosttrack(
-                video_path=real_vid,
-                stream_id="cam_real_yolo_gpu",
-                title_vi="CAM-04 • Video mẫu ngoài, đo trên thiết bị hiện có",
-                output_dir=streams_dir,
-                max_frames=165,
-            )
-            if b_real.get("cold_path", {}).get("status") == "insufficient_evidence" and b_real.get("report_markdown"):
-                b_real["report_engine"] = "Cold-path evidence gate"
-            else:
-                rep_real = build_forensic_report(
-                    b_real["title"], b_real["location_name"], b_real["incidents"], None, None, enable_vlm=False
+                b_real = process_real_mp4_with_yolo_boosttrack(
+                    video_path=real_vid,
+                    stream_id="cam_real_yolo_gpu",
+                    title_vi="CAM-04 • Video mẫu ngoài, đo trên thiết bị hiện có",
+                    output_dir=streams_dir,
+                    max_frames=165,
                 )
-                b_real["report_markdown"] = rep_real["markdown"]
-                b_real["report_engine"] = rep_real["engine_used"]
-            rrd_real = data_root / "rrd" / "cam_real_yolo_gpu.rrd"
-            export_stream_to_rrd(b_real, rrd_real)
-            b_real["rrd_url"] = "/media/rrd/cam_real_yolo_gpu.rrd"
-            b_real["evidence_snapshots"] = {"overview": "/media/streams/cam_real_yolo_gpu_thumb.jpg"}
-            catalog[b_real["stream_id"]] = b_real
-        except Exception as exc:
-            print(f"[Warn real video YOLO init]: {exc}")
+                if b_real.get("cold_path", {}).get("status") == "insufficient_evidence" and b_real.get("report_markdown"):
+                    b_real["report_engine"] = "Cold-path evidence gate"
+                else:
+                    rep_real = build_forensic_report(
+                        b_real["title"],
+                        b_real["location_name"],
+                        b_real["incidents"],
+                        b_real.get("forensics"),
+                        b_real.get("what_if"),
+                        enable_vlm=False,
+                    )
+                    b_real["report_markdown"] = rep_real["markdown"]
+                    b_real["report_engine"] = rep_real["engine_used"]
+                rrd_real = data_root / "rrd" / "cam_real_yolo_gpu.rrd"
+                export_stream_to_rrd(b_real, rrd_real)
+                b_real["rrd_url"] = "/media/rrd/cam_real_yolo_gpu.rrd"
+                b_real["evidence_snapshots"] = {"overview": "/media/streams/cam_real_yolo_gpu_thumb.jpg"}
+                catalog[b_real["stream_id"]] = b_real
+            except Exception as exc:
+                print(f"[Warn real video YOLO init]: {exc}")
 
-    catalog_file.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+    catalog = _apply_viewer_metadata(catalog)
+    atomic_write_json(catalog_file, catalog, ensure_ascii=False)
     return catalog
 
 
@@ -633,16 +747,20 @@ def refresh_cached_demo_gates(catalog_path: Path) -> dict[str, str]:
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     summary: dict[str, str] = {}
     for bundle in catalog.values():
+        if bundle.get("stream_id") == VIVU_STREAM_ID:
+            gate_vivu_bundle(bundle)
+            summary[VIVU_STREAM_ID] = bundle["cold_path"]["status"]
+            continue
         reliable = "Mô phỏng" in str(bundle.get("title", ""))
         if not reliable:
             reliable = bool((bundle.get("calibration") or {}).get("metric_reliable"))
-        cold = gate_collision_tracks(
+        cold = run_collision_cold_path(
             bundle["frames"],
             np.array(bundle["timestamps"], dtype=np.float64),
             bundle.get("incidents") or [],
             reliable,
-            float(bundle.get("fps") or 25.0),
-            bundle["stream_id"],
+            stream_id=bundle["stream_id"],
+            fps=float(bundle.get("fps") or 25.0),
         )
         limitations = list(cold["limitations"])
         if "Mô phỏng" in str(bundle.get("title", "")):
@@ -678,6 +796,13 @@ def refresh_cached_demo_gates(catalog_path: Path) -> dict[str, str]:
         elif cold["status"] == "insufficient_evidence":
             bundle["forensics"] = None
             bundle["what_if"] = None
+            bundle["crashed_pair"] = None
+            bundle["impact_frame_idx"] = None
+            bundle["evidence_snapshots"] = {
+                key: value
+                for key, value in (bundle.get("evidence_snapshots") or {}).items()
+                if key == "overview"
+            }
             bundle["report_markdown"] = cold["markdown"]
             bundle["report_engine"] = "Cold-path evidence gate"
         else:
@@ -694,10 +819,16 @@ def refresh_cached_demo_gates(catalog_path: Path) -> dict[str, str]:
             bundle["report_markdown"] = report["markdown"]
             bundle["report_engine"] = report["engine_used"]
         summary[bundle["stream_id"]] = cold["status"]
-    catalog_path.write_text(json.dumps(catalog, ensure_ascii=False), encoding="utf-8")
+    atomic_write_json(catalog_path, catalog, ensure_ascii=False)
     return summary
 
 
 if __name__ == "__main__":
+    import sys
+
     catalog_file = Path(__file__).resolve().parents[2] / "data" / "streams_catalog.json"
-    print(refresh_cached_demo_gates(catalog_file))
+    if "--rebuild-simulations" in sys.argv:
+        rebuilt = build_all_initial_streams(catalog_file.parent, rebuild_simulations=True)
+        print({key: value.get("cold_path", {}).get("status") for key, value in rebuilt.items()})
+    else:
+        print(refresh_cached_demo_gates(catalog_file))

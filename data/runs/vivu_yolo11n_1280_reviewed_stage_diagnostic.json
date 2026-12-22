@@ -1,0 +1,984 @@
+{
+  "tracker": "bytetrack",
+  "detector": "yolo11n",
+  "detector_checkpoint": "D:\\DATN2026_ThanhNha\\data\\weights\\yolo11n.pt",
+  "detector_imgsz": 1280,
+  "detector_confidence": 0.1,
+  "fps": 29.61,
+  "processed_frames": 1744,
+  "track_count": 3,
+  "fragmented_tracks": 0,
+  "longest_gap_frames": 0,
+  "quality_filter": {
+    "input_track_count": 4,
+    "output_track_count": 3,
+    "input_observation_count": 1765,
+    "output_observation_count": 27,
+    "input_border_observation_rate": 0.9847,
+    "output_border_observation_rate": 0.0,
+    "rejected_track_ids": [
+      0
+    ],
+    "rejected_track_reasons": {
+      "0": "static_edge_track"
+    },
+    "class_corrections": 1,
+    "motion_outlier_observations": 0,
+    "duplicate_pairs": [],
+    "fragment_merges": []
+  },
+  "monitoring_overlay": {
+    "minimum_hits": 3,
+    "rendered_track_count": 1,
+    "rendered_observations": 25,
+    "short_segment_count": 0,
+    "actual_detections_only": true,
+    "used_for_risk_or_forensics": false,
+    "included_in_3d": false
+  },
+  "cold_path_status": "insufficient_evidence",
+  "frames_with_two_or_more_tracks_in_review_window": 0,
+  "metric_reliable": false,
+  "reviewed_vehicle_diagnostics": {
+    "status": "diagnostic",
+    "scope": "Reviewed VIVU tracking frames. Box matching is class agnostic, uses IoU, and includes visible vehicles reviewed with an unknown ID. This is a stage diagnostic.",
+    "iou_min": 0.5,
+    "reviewed_frames": 30,
+    "reviewed_vehicle_boxes": 40,
+    "pending_frame_indices": [],
+    "stages": {
+      "detector": {
+        "matched_boxes": 8,
+        "unmatched_output_boxes": 50
+      },
+      "tracker_input": {
+        "matched_boxes": 7,
+        "unmatched_output_boxes": 42
+      },
+      "tracker_output": {
+        "matched_boxes": 0,
+        "unmatched_output_boxes": 28
+      },
+      "quality_filtered_tracks": {
+        "matched_boxes": 0,
+        "unmatched_output_boxes": 0
+      },
+      "viewer_3d_input": {
+        "matched_boxes": 0,
+        "unmatched_output_boxes": 0
+      }
+    },
+    "first_unmatched_stage_for_boxes_missing_in_3d": {
+      "detector": 32,
+      "tracker_input": 1,
+      "tracker_output": 7,
+      "quality_filtered_tracks": 0,
+      "viewer_3d_input": 0
+    },
+    "frames": [
+      {
+        "frame_idx": 180,
+        "timestamp_s": 6.0,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 182,
+        "timestamp_s": 6.067,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 195,
+        "timestamp_s": 6.5,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 196,
+        "timestamp_s": 6.533,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 210,
+        "timestamp_s": 7.0,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 218,
+        "timestamp_s": 7.267,
+        "reviewed_vehicle_boxes": 0,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 224,
+        "timestamp_s": 7.467,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              856,
+              222,
+              960,
+              347
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 225,
+        "timestamp_s": 7.5,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 1,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              793,
+              219,
+              960,
+              347
+            ],
+            "first_unmatched_stage": "tracker_output"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 232,
+        "timestamp_s": 7.733,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              0.0,
+              263,
+              234,
+              403
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              548,
+              204,
+              960,
+              348
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 237,
+        "timestamp_s": 7.9,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              12,
+              214,
+              371,
+              357
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              417,
+              176,
+              829,
+              326
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 238,
+        "timestamp_s": 7.933,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 1,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              18,
+              198,
+              367,
+              347
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              416,
+              180,
+              757,
+              322
+            ],
+            "first_unmatched_stage": "tracker_output"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 1,
+            "reason": "duplicate_iou",
+            "bbox": [
+              0.13213348388671875,
+              217.71519470214844,
+              35.332725524902344,
+              280.82806396484375
+            ],
+            "duplicate_of": 0
+          }
+        ]
+      },
+      {
+        "frame_idx": 239,
+        "timestamp_s": 7.967,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              95,
+              194,
+              407,
+              342
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              405,
+              172,
+              759,
+              313
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 240,
+        "timestamp_s": 8.0,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 1,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              98.0,
+              175.0,
+              380.0,
+              324.0
+            ],
+            "first_unmatched_stage": "tracker_output"
+          },
+          {
+            "reference_bbox": [
+              400.0,
+              175.0,
+              704.0,
+              317.0
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 2,
+            "reason": "duplicate_iou",
+            "bbox": [
+              0.3135795593261719,
+              217.53945922851562,
+              32.85901641845703,
+              274.3136901855469
+            ],
+            "duplicate_of": 0
+          }
+        ]
+      },
+      {
+        "frame_idx": 241,
+        "timestamp_s": 8.033,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              105,
+              194,
+              402,
+              311
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              369,
+              155,
+              690,
+              302
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 242,
+        "timestamp_s": 8.067,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              105,
+              194,
+              402,
+              311
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              369,
+              155,
+              690,
+              302
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 243,
+        "timestamp_s": 8.1,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 2,
+          "tracker_input": 2,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              167,
+              194,
+              397,
+              291
+            ],
+            "first_unmatched_stage": "tracker_output"
+          },
+          {
+            "reference_bbox": [
+              364,
+              151,
+              628,
+              286
+            ],
+            "first_unmatched_stage": "tracker_output"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 244,
+        "timestamp_s": 8.133,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              161.0,
+              189.0,
+              404.0,
+              292.0
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              365,
+              149,
+              637,
+              286
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 245,
+        "timestamp_s": 8.167,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 1,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              262,
+              172,
+              412,
+              271
+            ],
+            "first_unmatched_stage": "tracker_output"
+          },
+          {
+            "reference_bbox": [
+              384,
+              145,
+              553,
+              265
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 246,
+        "timestamp_s": 8.2,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              263,
+              149,
+              416,
+              270
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              389,
+              138,
+              551,
+              266
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 247,
+        "timestamp_s": 8.233,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              305,
+              144,
+              426,
+              264
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              397,
+              134,
+              508,
+              252
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 1,
+            "reason": "outside_road_roi",
+            "bbox": [
+              477.6211853027344,
+              132.05506896972656,
+              505.0102844238281,
+              142.6748046875
+            ]
+          }
+        ]
+      },
+      {
+        "frame_idx": 248,
+        "timestamp_s": 8.267,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              306,
+              152,
+              428,
+              262
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              398,
+              142,
+              508,
+              258
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 1,
+            "reason": "outside_road_roi",
+            "bbox": [
+              477.6815185546875,
+              132.02304077148438,
+              505.0184326171875,
+              142.67364501953125
+            ]
+          }
+        ]
+      },
+      {
+        "frame_idx": 249,
+        "timestamp_s": 8.3,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 1,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              309,
+              144,
+              437,
+              271
+            ],
+            "first_unmatched_stage": "tracker_output"
+          },
+          {
+            "reference_bbox": [
+              404,
+              133,
+              511,
+              260
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 253,
+        "timestamp_s": 8.433,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              366.18143999999995,
+              142.98794999999998,
+              496.40928,
+              245.90493000000004
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 255,
+        "timestamp_s": 8.5,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              299,
+              134,
+              415,
+              227
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              361,
+              141,
+              513,
+              248
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 262,
+        "timestamp_s": 8.733,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              314,
+              118,
+              409,
+              184
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 267,
+        "timestamp_s": 8.9,
+        "reviewed_vehicle_boxes": 2,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              313,
+              115,
+              434,
+              172
+            ],
+            "first_unmatched_stage": "detector"
+          },
+          {
+            "reference_bbox": [
+              337,
+              137,
+              505,
+              249
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 2,
+            "reason": "outside_road_roi",
+            "bbox": [
+              318.667724609375,
+              119.9344253540039,
+              375.693115234375,
+              164.65036010742188
+            ]
+          }
+        ]
+      },
+      {
+        "frame_idx": 270,
+        "timestamp_s": 9.0,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 1,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              322,
+              112,
+              431,
+              179
+            ],
+            "first_unmatched_stage": "tracker_input"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 0,
+            "reason": "outside_road_roi",
+            "bbox": [
+              322.6875,
+              110.962646484375,
+              423.5621337890625,
+              168.9778289794922
+            ]
+          },
+          {
+            "index": 3,
+            "reason": "outside_road_roi",
+            "bbox": [
+              273.7451477050781,
+              96.59037780761719,
+              334.98699951171875,
+              124.55717468261719
+            ]
+          },
+          {
+            "index": 4,
+            "reason": "outside_road_roi",
+            "bbox": [
+              431.5513916015625,
+              149.70114135742188,
+              455.11029052734375,
+              164.22750854492188
+            ]
+          }
+        ]
+      },
+      {
+        "frame_idx": 281,
+        "timestamp_s": 9.367,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              333,
+              106,
+              464,
+              202
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 285,
+        "timestamp_s": 9.5,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              376.29936,
+              96.54795000000001,
+              440.51472,
+              149.66073
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": []
+      },
+      {
+        "frame_idx": 300,
+        "timestamp_s": 10.0,
+        "reviewed_vehicle_boxes": 1,
+        "matched_boxes_by_stage": {
+          "detector": 0,
+          "tracker_input": 0,
+          "tracker_output": 0,
+          "quality_filtered_tracks": 0,
+          "viewer_3d_input": 0
+        },
+        "vehicles_missing_in_3d": [
+          {
+            "reference_bbox": [
+              321,
+              93,
+              423,
+              181
+            ],
+            "first_unmatched_stage": "detector"
+          }
+        ],
+        "pretracker_rejections": [
+          {
+            "index": 2,
+            "reason": "outside_road_roi",
+            "bbox": [
+              460.9221496582031,
+              91.96822357177734,
+              491.90203857421875,
+              109.67053985595703
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

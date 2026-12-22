@@ -18,8 +18,10 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.calibration.hybrid_calibrator import IntersectionCalibration
 from src.calibration.quality_gate import (
     assess_vanishing_point_calibration,
+    calibrate_from_ground_control_points,
     calibrate_from_ground_references,
     estimate_orthogonal_vanishing_points,
+    resolve_video_calibration,
     save_camera_profile,
     suppress_untrusted_metric_speeds,
 )
@@ -67,6 +69,47 @@ def test_manual_references_roundtrip_and_reject_conflict() -> None:
     conflict["distance_m"] = 24.0
     rejected = calibrate_from_ground_references([first, conflict], 960, 540)
     assert rejected.metric_reliable is False
+
+
+def test_ground_control_homography_uses_held_out_validation() -> None:
+    def ground(pixel: tuple[float, float]) -> list[float]:
+        return [0.02 * pixel[0] - 10.0, 0.03 * pixel[1] - 5.0]
+
+    fit_pixels = [(100.0, 100.0), (800.0, 100.0), (100.0, 400.0), (800.0, 400.0)]
+    validation_pixels = [(300.0, 200.0), (600.0, 300.0)]
+    points = [
+        {"pixel": list(pixel), "ground": ground(pixel), "role": "fit", "measurement_source": "test fixture"}
+        for pixel in fit_pixels
+    ] + [
+        {"pixel": list(pixel), "ground": ground(pixel), "role": "validation", "measurement_source": "test fixture"}
+        for pixel in validation_pixels
+    ]
+    assessment = calibrate_from_ground_control_points(points, 960, 540, surveyed=True)
+    assert assessment.metric_reliable, assessment.warnings
+    assert assessment.ground_rmse_m is not None and assessment.ground_rmse_m < 1e-6
+    assert assessment.reprojection_rmse_px is not None and assessment.reprojection_rmse_px < 1e-6
+    recovered = assessment.calibration.pixel_to_ground_plane(np.asarray(validation_pixels))
+    assert np.allclose(recovered, np.asarray([ground(pixel) for pixel in validation_pixels]))
+    footprint, naive = assessment.calibration.bbox_footpoint_parallax_free((250, 150, 350, 200))
+    assert np.allclose(footprint, ground((300, 200)))
+    assert np.allclose(naive, ground((300, 175)))
+    assert assessment.to_public_dict()["camera_pose_reliable"] is False
+
+
+def test_assumed_lane_reference_is_not_published_as_metric_calibration() -> None:
+    camera = _manual_probe_camera()
+    reference = _reference(camera, np.array([1.0, 9.0, 0.0]), np.array([7.0, 9.0, 0.0]))
+    assessment = resolve_video_calibration(
+        None,
+        [],
+        {"ground_references": [reference], "surveyed": False},
+        "assumed",
+        "assumed",
+        960,
+        540,
+    )
+    assert assessment.metric_reliable is False
+    assert assessment.scale_source == "assumed_ground_reference"
 
 
 def test_profile_persistence_and_speed_suppression() -> None:
@@ -168,6 +211,8 @@ def run_calibration_gate_tests() -> None:
     test_bad_vanishing_points_withhold_metric_speed()
     test_inconsistent_car_lengths_fail_the_gate()
     test_manual_references_roundtrip_and_reject_conflict()
+    test_ground_control_homography_uses_held_out_validation()
+    test_assumed_lane_reference_is_not_published_as_metric_calibration()
     test_profile_persistence_and_speed_suppression()
     test_line_image_yields_two_vanishing_points()
 

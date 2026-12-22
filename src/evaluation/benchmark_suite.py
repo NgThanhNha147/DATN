@@ -21,9 +21,16 @@ from src.crash_forensics.differentiable_solver import (
     torch_kudlich_slibar_step,
     torch_rollout_skid_trajectory,
 )
+from src.evaluation.cadp_coverage import write_cadp_label_coverage
 from src.evaluation.conflict_metrics import evaluate_conflict_benchmark
 from src.evaluation.dataset_registry import evaluation_datasets
 from src.evaluation.summary_stats import summarize, wrapped_angle_delta
+from src.evaluation.tumtraf_sample_coverage import write_coverage as write_tumtraf_sample_coverage
+from src.evaluation.tumtraf_sample_detection import write_detection_report as write_tumtraf_sample_detection
+from src.evaluation.chapter4_evidence_table import build_table as build_chapter4_evidence_table
+from src.evaluation.chapter4_evidence_table import render_markdown as render_chapter4_markdown
+from src.evaluation.chapter4_evidence_table import OUT_JSON as CHAPTER4_JSON
+from src.evaluation.chapter4_evidence_table import OUT_MD as CHAPTER4_MD
 from src.kinematics.piecewise_rts import smooth_trajectory_piecewise_rts
 
 
@@ -213,6 +220,31 @@ def run_comprehensive_ablation_benchmarks() -> Dict:
 
 def write_benchmark_results(path: Path = DEFAULT_RESULTS_PATH) -> Dict:
     results = run_comprehensive_ablation_benchmarks()
+    # Refresh CADP Stage-1 coverage artifact (counts only; not accuracy scores).
+    write_cadp_label_coverage()
+    # Refresh TUMTraf sample inventory + YOLO detection (small-n; not Chapter 4 complete).
+    tumtraf_coverage = write_tumtraf_sample_coverage()
+    tumtraf_detection = write_tumtraf_sample_detection()
+    results["international_labeled_sample"] = {
+        "status": "partial",
+        "cadp_coverage": "data/runs/cadp_label_coverage.json",
+        "tumtraf_sample_coverage": "data/runs/tumtraf_sample_coverage.json",
+        "tumtraf_sample_detection": "data/runs/tumtraf_sample_detection.json",
+        "tumtraf_frames_paired": tumtraf_detection.get("frames_paired"),
+        "tumtraf_vehicle_f1": (tumtraf_detection.get("vehicle_class_agnostic_iou") or {}).get("f1"),
+        "tumtraf_class_aware_f1": (tumtraf_detection.get("class_aware_iou") or {}).get("f1"),
+        "tumtraf_device": tumtraf_detection.get("device"),
+        "note": tumtraf_detection.get("note"),
+        "inventory_objects": (tumtraf_coverage.get("inventory") or {}).get("objects_total"),
+    }
+    chapter4 = build_chapter4_evidence_table()
+    CHAPTER4_JSON.write_text(json.dumps(chapter4, indent=2) + "\n", encoding="utf-8")
+    CHAPTER4_MD.write_text(render_chapter4_markdown(chapter4), encoding="utf-8")
+    results["chapter4_evidence_table"] = {
+        "path_json": "data/runs/chapter4_evidence_table.json",
+        "path_md": "data/runs/CHAPTER4_EVIDENCE_TABLE.md",
+        "international_accuracy_complete": False,
+    }
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     return results

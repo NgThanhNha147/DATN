@@ -26,9 +26,29 @@ export interface VehicleFrameState {
   speed_mps: number | null;
   naive_speed_mps?: number | null;
   accel_mps2: number | null;
+  position_std_m?: number | null;
+  detection_confidence?: number | null;
+  border_touch?: boolean;
+  roi_valid?: boolean;
+  derivative_valid?: boolean;
+  render_alpha?: number;
   yaw_rate?: number;
   fsm_state: 'SAFE' | 'DENSE_QUEUE' | 'NEAR_MISS' | 'COLLISION' | 'POST_CRASH';
   bbox?: [number, number, number, number];
+  track_quality?: 'continuous' | 'gapped' | string;
+}
+
+export type SceneProfileType = 'intersection' | 'highway' | 'generic_forensic';
+
+export interface SceneProfile {
+  type: SceneProfileType;
+  lane_count?: number;
+  lane_width_m?: number;
+  has_intersection?: boolean;
+  has_crosswalk?: boolean;
+  has_traffic_signals?: boolean;
+  has_median?: boolean;
+  scale_source?: 'surveyed_gcp' | 'manual_ground_reference' | 'assumed_lane_prior' | 'unresolved' | string;
 }
 
 export interface IncidentRecord {
@@ -87,6 +107,11 @@ export interface WhatIfData {
 }
 
 export interface StreamDetail {
+  perception_roi?: {
+    image_size: [number, number];
+    road_roi: [number, number][];
+    ignore_rois: [number, number][][];
+  };
   stream_id: string;
   title: string;
   location_name: string;
@@ -95,7 +120,14 @@ export interface StreamDetail {
   fps: number;
   duration_s: number;
   video_url: string;
+  scene_profile?: SceneProfile;
   evidence_snapshots?: Record<string, string>;
+  manual_reference?: {
+    kind: 'human_review_only' | string;
+    start_s: number;
+    end_s: number;
+    publish_as_ai_result: boolean;
+  };
   calibration: {
     mode: string;
     cam_pos_enu_m: [number, number, number];
@@ -104,6 +136,7 @@ export interface StreamDetail {
     fy?: number;
     confidence?: number;
     metric_reliable?: boolean;
+    camera_pose_reliable?: boolean;
     warnings?: string[];
   };
   crashed_pair: [number, number] | null;
@@ -128,6 +161,36 @@ export interface StreamDetail {
 }
 
 export interface BenchmarkData {
+  night_cctv_tracking?: {
+    status: string;
+    source: string;
+    coverage?: {
+      required_frames?: number;
+      frames_ready_for_scoring?: number;
+      gt_vehicle_boxes_in_ready_frames?: number;
+    };
+    metrics?: {
+      idf1_iou_0_5?: number | null;
+      hota?: number | null;
+      mota_iou_0_5?: number | null;
+      id_switches_iou_0_5?: number | null;
+      fragmentations_iou_0_5?: number | null;
+    } | null;
+  };
+  event_benchmark?: {
+    status: string;
+    source: string;
+    coverage?: {
+      total_samples?: number;
+      eligible_samples?: number;
+      excluded_samples?: number;
+    };
+    metrics?: {
+      event_precision?: number | null;
+      event_recall?: number | null;
+      correct_crash_pair_accuracy?: number | null;
+    } | null;
+  };
   parallax_ablation: {
     naive_center_mae_m: number;
     parallax_free_mae_m: number;

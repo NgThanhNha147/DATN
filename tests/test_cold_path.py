@@ -38,6 +38,29 @@ def test_unreliable_calibration_never_calls_solver() -> None:
     assert "Hiệu chuẩn" in result["markdown"]
 
 
+def test_publication_blocker_clears_pair_and_never_calls_solver() -> None:
+    called = {"solver": 0}
+
+    def solver(*_args, **_kwargs):
+        called["solver"] += 1
+        raise AssertionError("solver")
+
+    result = run_collision_cold_path(
+        _continuous_frames(),
+        _timestamps(),
+        [_collision()],
+        True,
+        publication_blockers=["manual audit rejected this stream"],
+        solver=solver,
+    )
+    assert called["solver"] == 0
+    assert result["status"] == "insufficient_evidence"
+    assert result["pair"] is None
+    assert result["impact_frame_idx"] is None
+    assert result["forensics"] is None
+    assert result["what_if"] is None
+
+
 def test_gap_inside_window_is_not_interpolated() -> None:
     frames = _continuous_frames()
     for frame in frames[12:20]:
@@ -74,6 +97,26 @@ def test_rejected_solution_does_not_run_what_if() -> None:
     assert result["what_if"] is None
 
 
+def test_real_box_metadata_requires_contact_or_near_evidence() -> None:
+    frames = _continuous_frames()
+    for frame in frames:
+        frame[0]["bbox"] = [50.0, 100.0, 120.0, 200.0]
+        frame[1]["bbox"] = [700.0, 100.0, 780.0, 210.0]
+        frame[0]["border_touch"] = False
+        frame[1]["border_touch"] = False
+    called = {"solver": 0}
+
+    def solver(*_args, **_kwargs):
+        called["solver"] += 1
+        raise AssertionError("solver")
+
+    result = run_collision_cold_path(frames, _timestamps(), [_collision()], True, solver=solver)
+
+    assert called["solver"] == 0
+    assert result["status"] == "insufficient_evidence"
+    assert any("bbox_contact_or_near_missing" in reason for reason in result["reasons"])
+
+
 def test_accepted_solution_runs_what_if_and_saves_window() -> None:
     def what_if(*_args, **_kwargs):
         return WhatIfSimulationResult(50.0, 0.5, True, 2.0, (0.0, 0.0), 0.0, 100.0, [])
@@ -93,8 +136,16 @@ def test_accepted_solution_runs_what_if_and_saves_window() -> None:
         )
         assert result["status"] == "accepted"
         assert result["confidence"] > 0.7
+        assert set(result["confidence_components"]) == {
+            "detection",
+            "tracking",
+            "calibration",
+            "collision_event",
+            "solver_residual",
+        }
         assert result["what_if"]["collision_avoided"] is True
         assert result["samurai"] == "not_enabled"
+        assert result["markdown"] and "NGHIỆM COLD-PATH ĐƯỢC CHẤP NHẬN" in result["markdown"]
         assert (Path(directory) / "case_pre.jpg").is_file()
         assert (Path(directory) / "case_impact.jpg").is_file()
         assert (Path(directory) / "case_post.jpg").is_file()
@@ -125,6 +176,37 @@ def test_no_collision_keeps_monitoring_path() -> None:
     result = run_collision_cold_path(_continuous_frames(), _timestamps(), [], True)
     assert result["status"] == "no_collision"
     assert result["markdown"] is None
+
+
+def test_falls_back_to_lower_drpf_collision_with_continuous_tracks() -> None:
+    """Top peak_drpf may lack pre-window samples; a lower-ranked COLLISION can still be solved."""
+
+    def what_if(*_args, **_kwargs):
+        return WhatIfSimulationResult(50.0, 0.5, True, 2.0, (0.0, 0.0), 0.0, 100.0, [])
+
+    frames = _continuous_frames()
+    early = {
+        "incident_type": "COLLISION",
+        "timestamp_s": 0.3,
+        "vehicle_ids": (1, 2),
+        "peak_drpf": 0.99,
+    }
+    later = {
+        "incident_type": "COLLISION",
+        "timestamp_s": 2.0,
+        "vehicle_ids": (1, 2),
+        "peak_drpf": 0.4,
+    }
+    result = run_collision_cold_path(
+        frames,
+        _timestamps(),
+        [early, later],
+        True,
+        solver=lambda *_args, **_kwargs: _solution(rmse=0.2),
+        what_if_runner=what_if,
+    )
+    assert result["status"] == "accepted"
+    assert result["impact_frame_idx"] == 20
 
 
 def _timestamps() -> np.ndarray:
@@ -190,12 +272,14 @@ def _solution(rmse: float) -> PyTorchForensicResult:
 
 def run_cold_path_tests() -> None:
     test_unreliable_calibration_never_calls_solver()
+    test_publication_blocker_clears_pair_and_never_calls_solver()
     test_gap_inside_window_is_not_interpolated()
     test_rejected_solution_does_not_run_what_if()
     test_accepted_solution_runs_what_if_and_saves_window()
     test_gate_marks_trusted_tracks_before_sampling()
     test_unreliable_scene_without_incident_is_not_called_clear()
     test_no_collision_keeps_monitoring_path()
+    test_falls_back_to_lower_drpf_collision_with_continuous_tracks()
 
 
 if __name__ == "__main__":

@@ -13,10 +13,12 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.perception.video_intake import (
+    UPLOAD_MAX_PROCESS_FRAMES,
     VideoValidationError,
     create_analysis_job,
     inspect_video,
     load_analysis_job,
+    resolve_upload_max_frames,
     write_test_mp4,
 )
 
@@ -63,8 +65,18 @@ def test_non_mp4_is_rejected() -> None:
             inspect_video(video)
 
 
+def test_upload_max_frames_covers_late_collisions() -> None:
+    # Old upload path used 180 frames (~6 s @ 30 fps) and missed late impacts.
+    assert resolve_upload_max_frames(810) == 810  # ~27 s CADP PTZ423-class clip
+    assert resolve_upload_max_frames(5000) == UPLOAD_MAX_PROCESS_FRAMES
+    assert resolve_upload_max_frames(20, hard_cap=180) == 20
+    with unittest.TestCase().assertRaises(VideoValidationError):
+        resolve_upload_max_frames(0)
+
+
 if __name__ == "__main__":
     test_valid_mp4_metadata_and_job_roundtrip()
     test_video_contract_rejections()
     test_non_mp4_is_rejected()
+    test_upload_max_frames_covers_late_collisions()
     print("VIDEO INTAKE TESTS PASSED")

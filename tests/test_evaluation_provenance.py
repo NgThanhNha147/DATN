@@ -20,12 +20,17 @@ def test_three_evidence_groups_stay_distinct() -> None:
     assert groups == {
         "simulation_with_ground_truth",
         "international_labeled",
-        "vietnam_practice",
+        "external_practice_unlabeled",
     }
     international = [item for item in datasets if item["group"] == "international_labeled"]
-    vietnam = [item for item in datasets if item["group"] == "vietnam_practice"]
-    assert len(international) == 1 and international[0]["status"] == "absent"
-    assert vietnam[0]["status"] == "present_unlabeled"
+    practice = [item for item in datasets if item["group"] == "external_practice_unlabeled"]
+    assert len(international) == 1 and international[0]["status"] == "partial"
+    assert international[0]["coverage"] == "data/runs/cadp_label_coverage.json"
+    assert set(international[0]["present_sources"]) == {"CADP", "TUMTraf-Accid3nD"}
+    assert "no Chapter 4 international accuracy table" in international[0]["limits"]
+    assert practice[0]["status"] == "present_unlabeled"
+    assert "signal-queue and cut-in practice present" in practice[0]["limits"]
+    assert "assumed 3.5 m lane-width prior" in practice[0]["limits"]
     assert all(item["status"] == "present" for item in datasets if item["group"] == "simulation_with_ground_truth")
 
 

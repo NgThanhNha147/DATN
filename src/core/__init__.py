@@ -1,1 +1,1 @@
-"""Core utilities: GTX 1650 Sequential VRAM Guard & TrueType Vietnamese Video Renderer."""
+"""Core utilities: sequential VRAM guard when CUDA is available, and TrueType Vietnamese overlays."""

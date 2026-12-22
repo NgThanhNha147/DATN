@@ -32,6 +32,8 @@ from tests.test_cold_path import run_cold_path_tests
 from tests.test_conflict_metrics import run_conflict_metric_tests
 from tests.test_evaluation_provenance import run_evaluation_provenance_tests
 from tests.test_demo_labels import run_demo_label_tests
+from tests.test_rrd_export import test_rrd_export_accepts_withheld_and_metric_speeds as run_rrd_export_tests
+from tests.test_offline_demo_package import run_offline_demo_package_tests
 from tests.test_real_video_report import run_real_video_report_tests
 from tests.test_track_quality import run_track_quality_tests
 from src.risk_engine.conflict_analyzer import analyze_scene_timeline_with_post_crash_lock
@@ -78,6 +80,10 @@ def test_piecewise_rts_preserves_impact_delta_v() -> None:
     jump_naive = abs(kin.naive_speed_mps[imp - 1] - kin.naive_speed_mps[imp + 2])
     assert jump_piecewise > 12.5, f"Expected sharp jump ~14 m/s, got {jump_piecewise}"
     assert jump_piecewise > jump_naive + 2.0, "Piecewise RTS must preserve Δv better than naive smoothing"
+    assert kin.position_std_m.shape == kin.x_m.shape
+    assert np.all(np.isfinite(kin.position_std_m))
+    median_std = float(np.median(kin.position_std_m))
+    assert 0.005 < median_std < 0.5, f"RTS position uncertainty out of range: {median_std}"
 
 
 def test_dense_queue_no_false_alarm_and_post_crash_lock() -> None:
@@ -162,6 +168,15 @@ def test_pytorch_differentiable_solver_and_what_if() -> None:
         ba.name, bb.name, ba.mass_kg, bb.mass_kg, enable_vlm=False
     )
     assert "BIÊN BẢN GIÁM ĐỊNH" in rep["markdown"]
+    assert "Đạt chuẩn giám định" not in rep["markdown"]
+    assert "không phải kết luận pháp lý" in rep["markdown"]
+    empty = build_forensic_report("Không va", "Mô phỏng", [], None, None, enable_vlm=False)
+    assert "0.45m" not in empty["markdown"]
+    assert "1.3 giây" not in empty["markdown"]
+    missing_mass = build_forensic_report(
+        "Test Crash", "Ngã tư Thử nghiệm", [], sol.to_dict(), cf.to_dict(), enable_vlm=False
+    )
+    assert "không có" in missing_mass["markdown"]
 
 
 if __name__ == "__main__":
@@ -176,6 +191,8 @@ if __name__ == "__main__":
     run_evaluation_provenance_tests()
     run_real_video_report_tests()
     run_demo_label_tests()
+    run_rrd_export_tests()
+    run_offline_demo_package_tests()
     print("ALL 4 CORE MATHEMATICAL & FORENSIC TESTS PASSED 100%!")
     print("CALIBRATION GATE TESTS PASSED")
     print("TRACK QUALITY TESTS PASSED")
@@ -184,3 +201,5 @@ if __name__ == "__main__":
     print("EVALUATION PROVENANCE TESTS PASSED")
     print("REAL VIDEO REPORT TESTS PASSED")
     print("DEMO LABEL TESTS PASSED")
+    print("RRD EXPORT TESTS PASSED")
+    print("OFFLINE DEMO PACKAGE TESTS PASSED")

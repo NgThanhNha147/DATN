@@ -2,7 +2,7 @@
 Phân hệ 3 & 4A: Bộ Giải Va chạm Vật lý Khả vi trên Đồ thị Tính toán PyTorch Autograd
 (kế thừa cơ học Kudlich–Slibar / Carpenter–Welcher & trượt lốp từ joe-cormier/pycrash).
 - Giải ngược tốc độ trước va chạm (v_A⁻, v_B⁻), hệ số đàn hồi e, hệ số bám mặt đường μ_tire
-  bằng Gradient Descent (AdamW + L-BFGS) với hàm phạt bảo toàn năng lượng ΔE_k >= 0.
+  bằng AdamW, 160 bước, với hàm phạt bảo toàn năng lượng ΔE_k >= 0.
 - Trích xuất vệt lốp trượt 3D (Tire Skid Marks) của 4 bánh xe sau va chạm để dựng trên sân khấu 3D.
 - Chạy mô phỏng Phản thực tế Nhân quả (Counterfactual What-If) trong < 0.15 giây.
 """

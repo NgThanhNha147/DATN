@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "scope": "30 reviewed VIVU tracking-window images, IoU >= 0.5, stage diagnostic only",
+  "selection": "YOLO11n 640 remains the production baseline. Confidence 0.05 improves IDF1/HOTA on the 30-frame review window but increases false positives and has not been selected for production without an independent validation split.",
+  "trials": [
+    {
+      "configuration": "yolo11n_640_bytetrack",
+      "detector": "yolo11n",
+      "tracker": "bytetrack",
+      "detector_imgsz": 640,
+      "fps": 39.43,
+      "processed_frames": 1744,
+      "reviewed_frames": 30,
+      "reviewed_vehicle_boxes": 40,
+      "matched_boxes": {
+        "detector": 22,
+        "tracker_input": 21,
+        "tracker_output": 7,
+        "quality_filtered_tracks": 7,
+        "viewer_3d_input": 4
+      },
+      "first_unmatched_stage_for_boxes_missing_in_3d": {
+        "detector": 18,
+        "tracker_input": 1,
+        "tracker_output": 14,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 3
+      },
+      "cold_path_status": "insufficient_evidence"
+    },
+    {
+      "configuration": "yolo11s_960_bytetrack",
+      "detector": "yolo11s",
+      "tracker": "bytetrack",
+      "detector_imgsz": 960,
+      "fps": 31.02,
+      "processed_frames": 1744,
+      "reviewed_frames": 30,
+      "reviewed_vehicle_boxes": 40,
+      "matched_boxes": {
+        "detector": 17,
+        "tracker_input": 15,
+        "tracker_output": 5,
+        "quality_filtered_tracks": 5,
+        "viewer_3d_input": 0
+      },
+      "first_unmatched_stage_for_boxes_missing_in_3d": {
+        "detector": 23,
+        "tracker_input": 2,
+        "tracker_output": 10,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 5
+      },
+      "cold_path_status": "insufficient_evidence"
+    },
+    {
+      "configuration": "yolo11n_1280_bytetrack",
+      "detector": "yolo11n",
+      "tracker": "bytetrack",
+      "detector_imgsz": 1280,
+      "fps": 29.61,
+      "processed_frames": 1744,
+      "reviewed_frames": 30,
+      "reviewed_vehicle_boxes": 40,
+      "matched_boxes": {
+        "detector": 8,
+        "tracker_input": 7,
+        "tracker_output": 0,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 0
+      },
+      "first_unmatched_stage_for_boxes_missing_in_3d": {
+        "detector": 32,
+        "tracker_input": 1,
+        "tracker_output": 7,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 0
+      },
+      "cold_path_status": "insufficient_evidence"
+    },
+    {
+      "configuration": "yolo11n_640_bytetrack_conf005",
+      "detector": "yolo11n",
+      "tracker": "bytetrack",
+      "detector_imgsz": 640,
+      "confidence": 0.05,
+      "fps": 42.05,
+      "processed_frames": 1744,
+      "reviewed_frames": 30,
+      "reviewed_vehicle_boxes": 40,
+      "matched_boxes": {
+        "detector": 28,
+        "tracker_input": 27,
+        "tracker_output": 9,
+        "quality_filtered_tracks": 9,
+        "viewer_3d_input": 6
+      },
+      "first_unmatched_stage_for_boxes_missing_in_3d": {
+        "detector": 11,
+        "tracker_input": 1,
+        "tracker_output": 19,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 3
+      },
+      "cold_path_status": "insufficient_evidence"
+    },
+    {
+      "configuration": "yolo11n_640_bytetrack_conf020",
+      "detector": "yolo11n",
+      "tracker": "bytetrack",
+      "detector_imgsz": 640,
+      "confidence": 0.2,
+      "fps": 44.24,
+      "processed_frames": 1744,
+      "reviewed_frames": 30,
+      "reviewed_vehicle_boxes": 40,
+      "matched_boxes": {
+        "detector": 12,
+        "tracker_input": 11,
+        "tracker_output": 4,
+        "quality_filtered_tracks": 4,
+        "viewer_3d_input": 0
+      },
+      "first_unmatched_stage_for_boxes_missing_in_3d": {
+        "detector": 28,
+        "tracker_input": 1,
+        "tracker_output": 7,
+        "quality_filtered_tracks": 0,
+        "viewer_3d_input": 4
+      },
+      "cold_path_status": "insufficient_evidence"
+    }
+  ],
+  "claims_not_made": [
+    "This is not a full detection mAP benchmark.",
+    "No checkpoint is promoted to production from this 30-frame sample."
+  ],
+  "threshold_trials": [
+    {
+      "confidence": 0.1,
+      "idf1": 0.125,
+      "hota": 0.14158399553323234,
+      "mota": 0.0,
+      "tp": 4,
+      "fp": 4,
+      "fn": 36,
+      "source": "data/runs/night_cctv_tracking_benchmark.json"
+    },
+    {
+      "confidence": 0.05,
+      "idf1": 0.1509433962264151,
+      "hota": 0.1873530360353552,
+      "mota": -0.025,
+      "tp": 6,
+      "fp": 7,
+      "fn": 34,
+      "source": "data/runs/vivu_yolo11n_640_conf005_tracking_benchmark.json"
+    }
+  ]
+}

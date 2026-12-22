@@ -36,15 +36,54 @@ def evaluation_datasets() -> list[dict]:
         {
             "dataset_id": "international_labeled",
             "group": "international_labeled",
-            "status": "absent",
+            "status": "partial",
             "expected_sources": ["TUMTraf-Accid3nD", "CADP"],
-            "limits": "not in the repository; no accuracy number is reported for this group",
+            "present_sources": ["CADP", "TUMTraf-Accid3nD"],
+            "source": "data/labels/cadp/annotations_stage1.json",
+            "coverage": "data/runs/cadp_label_coverage.json",
+            "clips": "data/raw_videos/CADP_NOTICE.md",
+            "manifest": "data/labels/cadp/MANIFEST.md",
+            "tumtraf_notice": "data/raw_videos/TUMTRAF_NOTICE.md",
+            "tumtraf_status": "data/labels/TUMTRAF_STATUS.md",
+            "tumtraf_sample_manifest": "data/labels/tumtraf/SAMPLE_EXTRACT_MANIFEST.json",
+            "tumtraf_sample_coverage": "data/runs/tumtraf_sample_coverage.json",
+            "tumtraf_sample_detection": "data/runs/tumtraf_sample_detection.json",
+            "tumtraf_sequence_detection": "data/runs/tumtraf_sequence_detection.json",
+            "tumtraf_train1_detection": "data/runs/tumtraf_train1_detection.json",
+            "tumtraf_train2_detection": "data/runs/tumtraf_train2_detection.json",
+            "tumtraf_train3_detection": "data/runs/tumtraf_train3_detection.json",
+            "tumtraf_train4_detection": "data/runs/tumtraf_train4_detection.json",
+            "tumtraf_train5_detection": "data/runs/tumtraf_train5_detection.json",
+            "tumtraf_trains_present_detection": "data/runs/tumtraf_trains_present_detection.json",
+            "limits": (
+                "CADP temporal windows and practice clips are present (research/non-commercial); "
+                "coverage counts regenerate via python -m src.evaluation.cadp_coverage "
+                "(label coverage only; no CADP box Precision/Recall or ADE/FDE); "
+                "four measured cold-path accepted practice clips use an assumed 3.5 m lane prior; "
+                "full CADP HD spatio-temporal boxes remain absent; "
+                "TUMTraf-Accid3nD train1–train5 zips complete+evaluated (CC BY-NC-SA 4.0): "
+                "streamed sequence via tumtraf_sequence_detection; "
+                "tumtraf_train1_detection (--all-train1), tumtraf_train2_detection (--all-train2), "
+                "tumtraf_train3_detection (--all-train3), tumtraf_train4_detection (--all-train4), "
+                "tumtraf_train5_detection (--all-train5); "
+                "micro-avg tumtraf_trains_present_detection (~67209 frames, vehicle F1≈0.71); "
+                "Accid3nD train-split eval present; still not a finished Chapter 4 international "
+                "accuracy table (no CADP HD box P/R; no VN independent labels); "
+                "TUMTraf A9 portal still registration-gated; "
+                "website demo MP4 is visualization only, not labeled data; "
+                "no Chapter 4 international accuracy table is claimed complete from this partial ingest"
+            ),
         },
         {
             "dataset_id": "vn_cctv_practice",
-            "group": "vietnam_practice",
+            "group": "external_practice_unlabeled",
             "status": "present_unlabeled",
-            "source": "data/raw_videos/real_traffic_cctv.mp4",
-            "limits": "one external sample without independent labels; not a Chapter 4 accuracy set",
+            "source": "data/runs/real_video_inventory.json",
+            "limits": (
+                "external practice clips without independent labels; "
+                "not Vietnamese field CCTV; signal-queue and cut-in practice present; "
+                "metric DRPF on Zenodo video3 / CADP clips uses an assumed 3.5 m lane-width prior; "
+                "four CADP clips demonstrate cold-path accepted practice, not a Chapter 4 accuracy set"
+            ),
         },
     ]

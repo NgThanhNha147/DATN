@@ -1,13 +1,18 @@
 """
 Máy Chủ Ứng Dụng Trung Tâm (FastAPI Backend — Cổng 8080):
-- Phục vụ trực tiếp Giao diện Hợp nhất React (Ant Design + MapLibre/deck.gl + R3F + ECharts).
-- Cung cấp API luồng Camera, tải lên Video .MP4 mới chạy YOLO11 + BoostTrack trên GTX 1650,
-  chạy lại mô phỏng Phản thực tế What-If trong < 0.15s, xuất báo cáo 3 lớp & mở Rerun Deep Inspector.
+- Phục vụ trực tiếp giao diện React (Ant Design + R3F + ECharts); không tải lớp ENU/GIS.
+- Cung cấp API luồng camera và tải lên MP4. YOLO11n + BoostTrack trên thiết bị PyTorch;
+  GTX 1650 E2E đã đo trong `data/runs/gtx1650_e2e_boosttrack.json`.
+- What-If khi cold-path accepted; xuất báo cáo & Rerun Deep Inspector.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
+from contextlib import asynccontextmanager
+from datetime import date as date_cls
 from pathlib import Path
 import uuid
 import shutil
@@ -18,9 +23,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 import numpy as np
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.calibration.hybrid_calibrator import VEHICLE_DIMENSIONS_VN
+from src.calibration.quality_gate import resolve_video_calibration
 from src.core.vram_guard import VRAMGuard
 from src.crash_forensics.differentiable_solver import (
     PyTorchForensicResult,
@@ -33,10 +39,14 @@ from src.perception.video_intake import (
     create_analysis_job,
     load_analysis_job,
     mark_job_state,
+    resolve_upload_max_frames,
 )
-from src.perception.video_tracker import process_real_mp4_with_yolo_boosttrack
+from src.perception.video_tracker import TRACKING_IMAGE_SIZE, process_real_mp4_with_yolo_boosttrack
+from src.perception.real_video_report import VIDEO_SPECS
 from src.perception.vn_streams_generator import build_all_initial_streams
 from src.reporting.forensic_reporter import build_forensic_report
+from src.reporting.human_rehearsal_log import duration_to_seconds, write_rehearsal_row
+from src.reporting.scope_decision import write_scope_decisions
 from src.visualization.rerun_exporter import export_stream_to_rrd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -44,26 +54,12 @@ DATA_DIR = PROJECT_ROOT / "data"
 UI_DIST_DIR = PROJECT_ROOT / "web_ui" / "dist"
 RERUN_GRPC_URL = "rerun+http://127.0.0.1:9876/proxy"
 
-app = FastAPI(title="V-ForensicTwin API — DATN2026_ThanhNha", version="1.0.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
 STREAMS_DB: Dict[str, Dict] = {}
 BENCHMARK_CACHE: Dict | None = None
 
 
-class WhatIfRequest(BaseModel):
-    speed_limit_kmh: float = 50.0
-    early_brake_s: float = 0.50
-    enable_vlm: bool = True
-
-
-@app.on_event("startup")
-def _startup_init() -> None:
+@asynccontextmanager
+async def _app_lifespan(_app: FastAPI):
     global STREAMS_DB, BENCHMARK_CACHE
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "streams").mkdir(parents=True, exist_ok=True)
@@ -75,6 +71,93 @@ def _startup_init() -> None:
     else:
         BENCHMARK_CACHE = run_comprehensive_ablation_benchmarks()
         bench_file.write_text(json.dumps(BENCHMARK_CACHE, ensure_ascii=False, indent=2), encoding="utf-8")
+    tracking_file = DATA_DIR / "runs" / "night_cctv_tracking_benchmark.json"
+    if tracking_file.is_file():
+        tracking = json.loads(tracking_file.read_text(encoding="utf-8"))
+        BENCHMARK_CACHE["night_cctv_tracking"] = {
+            "status": tracking.get("status"),
+            "coverage": tracking.get("coverage"),
+            "metrics": tracking.get("metrics"),
+            "source": "data/runs/night_cctv_tracking_benchmark.json",
+        }
+    event_file = DATA_DIR / "runs" / "event_benchmark.json"
+    if event_file.is_file():
+        event = json.loads(event_file.read_text(encoding="utf-8"))
+        BENCHMARK_CACHE["event_benchmark"] = {
+            "status": event.get("status"),
+            "coverage": event.get("coverage"),
+            "metrics": event.get("metrics"),
+            "source": "data/runs/event_benchmark.json",
+        }
+    yield
+
+
+app = FastAPI(
+    title="V-ForensicTwin API — DATN2026_ThanhNha",
+    version="1.0.0",
+    lifespan=_app_lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class WhatIfRequest(BaseModel):
+    speed_limit_kmh: float = 50.0
+    early_brake_s: float = 0.50
+    enable_vlm: bool = False
+
+
+class RehearsalLogRequest(BaseModel):
+    confirm: bool = False
+    duration: str
+    date: str | None = None
+    script: str = "ADVISOR_SPEAKING_SCRIPT_10MIN.md"
+    slips: str = "—"
+    next_fix: str = Field(default="—", alias="next_fix")
+
+    model_config = {"populate_by_name": True}
+
+
+class ScopeDecisionRequest(BaseModel):
+    confirm: bool = False
+    gcp: str
+    ch4: str
+    author: str
+    advisor: str
+    date: str | None = None
+    ch4_extras: str = ""
+
+
+def _report_bodies(bundle: dict) -> dict:
+    pair = list(bundle.get("crashed_pair") or [])
+    found: dict = {}
+    if len(pair) == 2:
+        for frame in bundle.get("frames") or []:
+            for vehicle in frame:
+                if vehicle.get("id") in pair and vehicle.get("id") not in found:
+                    found[vehicle["id"]] = vehicle
+            if len(found) == 2:
+                break
+
+    def pack(vehicle) -> tuple[str | None, float | None]:
+        if not vehicle:
+            return None, None
+        dims = VEHICLE_DIMENSIONS_VN.get(vehicle.get("cls"), {})
+        mass = dims.get("mass")
+        return vehicle.get("cls_label"), float(mass) if mass is not None else None
+
+    name_a, mass_a = pack(found.get(pair[0]) if len(pair) == 2 else None)
+    name_b, mass_b = pack(found.get(pair[1]) if len(pair) == 2 else None)
+    return {
+        "body_a_name": name_a,
+        "body_b_name": name_b,
+        "body_a_mass": mass_a,
+        "body_b_mass": mass_b,
+    }
 
 
 @app.get("/api/system-info")
@@ -101,6 +184,8 @@ def list_streams() -> list[Dict]:
     for sid, b in STREAMS_DB.items():
         has_crash = b.get("forensics") is not None
         nm_cnt = sum(1 for x in b.get("incidents", []) if x["incident_type"] == "NEAR_MISS")
+        cold = b.get("cold_path") or {}
+        cal = b.get("calibration") or {}
         out.append(
             {
                 "stream_id": sid,
@@ -113,6 +198,8 @@ def list_streams() -> list[Dict]:
                 "incident_count": len(b.get("incidents", [])),
                 "origin_lat": b["origin_lat"],
                 "origin_lon": b["origin_lon"],
+                "cold_path_status": cold.get("status"),
+                "metric_reliable": cal.get("metric_reliable"),
             }
         )
     return out
@@ -122,7 +209,17 @@ def list_streams() -> list[Dict]:
 def get_stream_detail(stream_id: str) -> Dict:
     if stream_id not in STREAMS_DB:
         raise HTTPException(status_code=404, detail="Không tìm thấy luồng giám sát.")
-    return STREAMS_DB[stream_id]
+    stream = STREAMS_DB[stream_id]
+    if stream_id == "demo_cadp_vivu_tbone":
+        spec = next(spec for spec in VIDEO_SPECS if spec["key"] == "cadp_vivu_Ac4k5qc_tbone")
+        if stream.get("source") == spec["relative_path"]:
+            filters = spec["tracker_overrides"]
+            return {**stream, "perception_roi": {
+                "image_size": TRACKING_IMAGE_SIZE,
+                "road_roi": filters["road_roi"],
+                "ignore_rois": filters["ignore_rois"],
+            }}
+    return stream
 
 
 @app.post("/api/streams/{stream_id}/what-if")
@@ -210,25 +307,42 @@ def upload_and_analyze_mp4(
     mark_job_state(job, jobs_dir, "processing")
     sid = job.stream_id
     try:
+        meta = job.metadata or {}
+        max_frames = resolve_upload_max_frames(int(meta.get("frame_count") or 0))
         bundle = process_real_mp4_with_yolo_boosttrack(
             video_path=raw_path,
             stream_id=sid,
             title_vi=f"Video Tải Lên • {file.filename}",
             output_dir=DATA_DIR / "streams",
-            max_frames=180,
+            max_frames=max_frames,
             calibration_hint=calibration_hint,
             profiles_dir=DATA_DIR / "calibrations",
         )
+        tracking = dict(bundle.get("tracking") or {})
+        tracking["upload_max_frames"] = max_frames
+        tracking["source_frame_count"] = int(meta.get("frame_count") or 0)
+        if tracking["source_frame_count"] > max_frames:
+            tracking["upload_truncated"] = True
+            tracking["upload_truncate_note"] = (
+                f"Chỉ xử lý {max_frames}/{tracking['source_frame_count']} khung "
+                "(trần RAM upload); va chạm sau cửa sổ này có thể bị bỏ sót."
+            )
+        bundle["tracking"] = tracking
         if bundle.get("cold_path", {}).get("status") == "insufficient_evidence" and bundle.get("report_markdown"):
             bundle["report_engine"] = "Cold-path evidence gate"
         else:
+            bodies = _report_bodies(bundle)
             rep = build_forensic_report(
                 bundle["title"],
                 bundle["location_name"],
                 bundle["incidents"],
                 bundle.get("forensics"),
                 bundle.get("what_if"),
-                enable_vlm=True,
+                body_a_name=bodies["body_a_name"],
+                body_b_name=bodies["body_b_name"],
+                body_a_mass=bodies["body_a_mass"],
+                body_b_mass=bodies["body_b_mass"],
+                enable_vlm=False,
             )
             bundle["report_markdown"] = rep["markdown"]
             bundle["report_engine"] = rep["engine_used"]
@@ -256,6 +370,11 @@ def _parse_calibration_hint(payload: str | None) -> Dict | None:
         raise HTTPException(status_code=422, detail={"state": "failed", "message": "JSON hiệu chuẩn không hợp lệ."}) from exc
     if not isinstance(hint, dict):
         raise HTTPException(status_code=422, detail={"state": "failed", "message": "Gợi ý hiệu chuẩn phải là một đối tượng JSON."})
+    if "ground_control_points" in hint:
+        try:
+            resolve_video_calibration(None, [], hint, "upload", "Video tải lên", *TRACKING_IMAGE_SIZE)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail={"state": "failed", "message": str(exc)}) from exc
     return hint
 
 
@@ -286,6 +405,155 @@ def get_benchmarks() -> Dict:
     return BENCHMARK_CACHE or run_comprehensive_ablation_benchmarks()
 
 
+@app.get("/advisor")
+def advisor_hub() -> FileResponse:
+    """Tonight close-path hub: human blockers + print sheets + demo entry."""
+    path = DATA_DIR / "runs" / "advisor_hub.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy advisor hub.")
+    return FileResponse(str(path), media_type="text/html; charset=utf-8")
+
+
+@app.get("/advisor/sign-sheets")
+def advisor_sign_sheets() -> FileResponse:
+    """Printable GCP + Chapter 4 decision sheets for advisor (Ctrl+P)."""
+    path = DATA_DIR / "runs" / "print_advisor_sign_sheets.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy phiếu ký advisor.")
+    return FileResponse(str(path), media_type="text/html; charset=utf-8")
+
+
+@app.get("/advisor/rehearsal")
+def advisor_rehearsal_page() -> FileResponse:
+    path = DATA_DIR / "runs" / "advisor_rehearsal.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang diễn tập.")
+    return FileResponse(str(path), media_type="text/html; charset=utf-8")
+
+
+@app.get("/advisor/scope")
+def advisor_scope_page() -> FileResponse:
+    """Human GCP + Chapter 4 Option A/B form — does not invent selections."""
+    path = DATA_DIR / "runs" / "advisor_scope.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang chốt phạm vi.")
+    return FileResponse(str(path), media_type="text/html; charset=utf-8")
+
+
+@app.post("/api/advisor/rehearsal")
+def advisor_rehearsal_log(req: RehearsalLogRequest) -> Dict:
+    """Record a human-confirmed timed rehearsal. Does not invent duration."""
+    if not req.confirm:
+        raise HTTPException(status_code=400, detail="confirm=true bắt buộc — không ghi log tự động.")
+    try:
+        seconds = duration_to_seconds(req.duration)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if seconds < 60:
+        raise HTTPException(status_code=422, detail="Thời lượng đồng hồ phải ≥ 1 phút.")
+    day = (req.date or date_cls.today().isoformat()).strip()
+    log_path = DATA_DIR / "runs" / "HUMAN_REHEARSAL_LOG.md"
+    try:
+        row = write_rehearsal_row(
+            log_path,
+            date=day,
+            duration=req.duration,
+            script=req.script,
+            slips=req.slips,
+            next_fix=req.next_fix,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "ok": True,
+        "row": row,
+        "path": "data/runs/HUMAN_REHEARSAL_LOG.md",
+        "note": "Rehearsal logged. GCP + Chapter 4 SIGNED files still required to close goal.",
+    }
+
+
+@app.post("/api/advisor/scope")
+def advisor_scope_decision(req: ScopeDecisionRequest) -> Dict:
+    """Record human-confirmed GCP + Ch.4 scope. Does not invent Option A/B."""
+    if not req.confirm:
+        raise HTTPException(
+            status_code=400,
+            detail="confirm=true bắt buộc — không ghi SIGNED tự động / agent tự điền.",
+        )
+    day = (req.date or date_cls.today().isoformat()).strip()
+    runs_dir = DATA_DIR / "runs"
+    try:
+        paths = write_scope_decisions(
+            runs_dir,
+            gcp=req.gcp,
+            ch4=req.ch4,
+            author=req.author,
+            advisor=req.advisor,
+            date=day,
+            ch4_extras=req.ch4_extras,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    apply_script = PROJECT_ROOT / "scripts" / "apply_signed_scope_gates.py"
+    apply_status: Dict | None = None
+    if apply_script.is_file():
+        subprocess.run(
+            [sys.executable, str(apply_script)],
+            cwd=str(PROJECT_ROOT),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        status_path = runs_dir / "SIGNED_SCOPE_APPLY_STATUS.json"
+        if status_path.is_file():
+            try:
+                apply_status = json.loads(status_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                apply_status = None
+
+    return {
+        "ok": True,
+        "gcp_option": req.gcp.strip().upper(),
+        "chapter4_option": req.ch4.strip().upper(),
+        "paths": {
+            "gcp": "data/runs/GCP_SCOPE_DECISION_SIGNED.md",
+            "ch4": "data/runs/CHAPTER4_SCOPE_DECISION_SIGNED.md",
+        },
+        "written": {k: str(v) for k, v in paths.items()},
+        "apply_status": apply_status,
+        "note": "SIGNED written from human confirm. Timed rehearsal still required if pending.",
+    }
+
+
+@app.get("/api/goal-blockers")
+def goal_blockers() -> Dict:
+    """Live snapshot of human/scope blockers — re-runs apply script; never invents signatures."""
+    apply_script = PROJECT_ROOT / "scripts" / "apply_signed_scope_gates.py"
+    if apply_script.is_file():
+        subprocess.run(
+            [sys.executable, str(apply_script)],
+            cwd=str(PROJECT_ROOT),
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    status_path = DATA_DIR / "runs" / "SIGNED_SCOPE_APPLY_STATUS.json"
+    if status_path.is_file():
+        try:
+            return json.loads(status_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    return {
+        "still_blocking_goal_complete": [
+            "missing_GCP_SCOPE_DECISION_SIGNED.md",
+            "missing_CHAPTER4_SCOPE_DECISION_SIGNED.md",
+            "human_timed_rehearsal_unlogged",
+        ],
+        "note": "Run python scripts/apply_signed_scope_gates.py after signed files exist.",
+    }
+
+
 # Mount tệp tĩnh Video & RRD
 (DATA_DIR / "streams").mkdir(parents=True, exist_ok=True)
 (DATA_DIR / "rrd").mkdir(parents=True, exist_ok=True)
@@ -293,6 +561,9 @@ app.mount("/media", StaticFiles(directory=str(DATA_DIR)), name="media")
 
 if UI_DIST_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(UI_DIST_DIR / "assets")), name="assets")
+    models_dir = UI_DIST_DIR / "models"
+    if models_dir.exists():
+        app.mount("/models", StaticFiles(directory=str(models_dir)), name="models")
 
 
 @app.get("/{full_path:path}")
